@@ -27,6 +27,9 @@ jobs:
       - name: Build website
         run: npm run build
 
+      - name: Run RLS policy regression tests
+        run: npm run test:security
+
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
