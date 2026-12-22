@@ -338,6 +338,43 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .primary-nav{min-height:120px;max-height:calc(100dvh - 245px)}
   .trip-list{min-height:40px;max-height:18vh}
 }
+
+/* Laag V1.7 — budget dashboard and print-report entry points */
+.budget-dashboard{margin:16px 0 20px;padding:22px}
+.budget-dashboard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.budget-dashboard-head h3{font:650 19px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.35px;margin:4px 0}
+.budget-dashboard-subtitle{font-size:12px;color:#6e6e73;margin:0}
+.budget-usage-pill{white-space:nowrap;border:1px solid #dcece1;background:#edf6f0;color:#246d49;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:700}
+.budget-usage-pill.over{border-color:#f0d5d5;background:#fff1f1;color:#ad3939}
+.budget-meter{height:9px;background:#eff0f2;border-radius:99px;overflow:hidden;margin:17px 0 12px}
+.budget-meter span{display:block;height:100%;background:#2d8058;border-radius:99px;transition:width .2s ease}
+.budget-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 0 18px;border-bottom:1px solid var(--line)}
+.budget-kpis>div{display:grid;gap:5px;min-width:0}
+.budget-kpis small{font-size:9px;letter-spacing:.6px;font-weight:700;color:#85858d}
+.budget-kpis b{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.budget-insights-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;padding-top:18px}
+.budget-subhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.budget-subhead b{font-size:13px;font-weight:650}
+.budget-subhead span{font-size:10px;color:#85858d}
+.budget-breakdown-list,.budget-member-list{display:grid;gap:12px}
+.budget-breakdown-row{display:grid;gap:5px}
+.budget-breakdown-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px}
+.budget-breakdown-label span{min-width:0;overflow-wrap:anywhere;color:#55555b}
+.budget-breakdown-label b{white-space:nowrap;font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
+.budget-breakdown-track{height:6px;background:#f0f1f2;border-radius:99px;overflow:hidden}
+.budget-breakdown-track span{display:block;height:100%;min-width:2px;background:#8aae94;border-radius:99px}
+.budget-member-row{display:grid;grid-template-columns:30px minmax(70px,1fr) auto auto;align-items:center;gap:8px;min-width:0}
+.budget-member-row .avatar{width:29px;height:29px;font-size:10px}
+.budget-member-name{font-size:11px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.budget-member-name small{font-size:9px;color:#85858d}
+.budget-member-paid,.budget-member-net{display:grid;gap:1px;text-align:right}
+.budget-member-paid small,.budget-member-net small{font-size:9px;color:#85858d}
+.budget-member-paid b,.budget-member-net b{font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.budget-empty{font-size:11px;color:#85858d;margin:4px 0}
+@media(max-width:1000px){.budget-insights-grid{grid-template-columns:1fr;gap:18px}}
+@media(max-width:600px){.budget-dashboard{padding:17px}.budget-dashboard-head{flex-direction:column}.budget-kpis{gap:8px}.budget-kpis b{font-size:14px}.budget-insights-grid{gap:16px}.budget-member-row{grid-template-columns:28px minmax(60px,1fr) auto auto;gap:6px}.budget-member-paid b,.budget-member-net b{font-size:9px}}
+@media print{.budget-dashboard{break-inside:avoid}}
+
 </style>
 </head>
 <body>
@@ -1243,7 +1280,7 @@ function renderItinerary() {
 const groups = new Map();
 state.itinerary.forEach(a=>{const key=a.activity_date||'unscheduled';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(a);});
 const html = [...groups.entries()].map(([date,items])=>`<div class="day-heading"><div><span class="day-label">${date==='unscheduled'?'DATE TO BE CONFIRMED':esc(dateLabel(date,{weekday:'long',month:'long',day:'numeric',year:'numeric'})).toUpperCase()}</span><h3>${date==='unscheduled'?'Unscheduled ideas':`Day ${[...groups.keys()].indexOf(date)+1} · ${items.length} ${items.length===1?'plan':'plans'}`}</h3></div></div>${items.map(a=>`<article class="itinerary-item"><div class="time">${a.start_time?esc(a.start_time.slice(0,5)):'TIME TBD'}${a.end_time?`<br>– ${esc(a.end_time.slice(0,5))}`:''}</div><div class="bar"></div><div class="item-main"><b>${esc(a.title)}</b><p>${esc(a.location||'Location to be confirmed')}${a.notes?` · ${esc(a.notes)}`:''}</p><div class="item-meta"><span>${esc(a.category)}</span>${Number(a.cost)?`<span>${money(a.cost)}</span>`:''}</div></div><div class="item-actions">${a.location?`<a class="small-action" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.location)}">Map ↗</a>`:''}${canEdit()?`<button class="small-action" data-edit-itinerary="${a.id}">Edit</button><button class="small-action" data-delete-itinerary="${a.id}">Delete</button>`:''}</div></article>`).join('')}`).join('');
-$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">A PLAN EVERYONE CAN SEE</div><h1>Itinerary</h1><p class="page-subtitle">Keep the days flowing and the good plans in one place.</p></div><div class="view-actions">${canEdit()?'<button class="btn btn-primary" data-action="add-activity"><span class="btn-plus" aria-hidden="true">+</span> Add activity</button>':''}</div></div>${html||'<div class="empty-state"><div class="empty-symbol">☷</div><h2>Make the first plan.</h2><p>Add a place, a time, and whatever notes your crew needs. Everyone in the trip can see the latest version.</p>'+ (canEdit()?'<button class="btn btn-primary" data-action="add-activity">Add an activity ↗</button>':'') +'</div>'}<div class="footer-note">Leave room for spontaneous detours. <span>✦</span></div>`;
+$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">A PLAN EVERYONE CAN SEE</div><h1>Itinerary</h1><p class="page-subtitle">Keep the days flowing and the good plans in one place.</p></div><div class="view-actions"><button type="button" class="btn btn-outline" data-action="export-report">Export PDF</button>${canEdit()?'<button class="btn btn-primary" data-action="add-activity"><span class="btn-plus" aria-hidden="true">+</span> Add activity</button>':''}</div></div>${html||'<div class="empty-state"><div class="empty-symbol">☷</div><h2>Make the first plan.</h2><p>Add a place, a time, and whatever notes your crew needs. Everyone in the trip can see the latest version.</p>'+ (canEdit()?'<button class="btn btn-primary" data-action="add-activity">Add an activity ↗</button>':'') +'</div>'}<div class="footer-note">Leave room for spontaneous detours. <span>✦</span></div>`;
 bindCommonActions();
 document.querySelectorAll('[data-edit-itinerary]').forEach(b=>b.addEventListener('click',()=>{const item=state.itinerary.find(a=>a.id===b.dataset.editItinerary);if(item)openActivityModal(item);}));
 document.querySelectorAll('[data-delete-itinerary]').forEach(b=>b.addEventListener('click',()=>deleteRow('itinerary_items',b.dataset.deleteItinerary)));
@@ -1474,10 +1511,98 @@ if(item)openReservationModal(item);
 }));
 }
 
+function exportTripReport() {
+if(!state.trip||!state.user)return;
+const popup=window.open('','_blank','width=980,height=780');
+if(!popup){toast('Allow pop-ups to open the trip report.');return;}
+const tripName=String(state.trip.name||'Trip');
+const budget=Number(state.trip.budget_amount||0);
+const spent=state.expenses.reduce((total,expense)=>total+Number(expense.amount||0),0);
+const remaining=budget-spent;
+const balances=getBalances();
+const categories=Object.entries(state.expenses.reduce((totals,expense)=>{
+  const key=String(expense.category||'Other');
+  totals[key]=(totals[key]||0)+Number(expense.amount||0);
+  return totals;
+},{})).sort((a,b)=>b[1]-a[1]);
+const categoryMax=Math.max(1,...categories.map(([,amount])=>amount));
+const categoryRows=categories.map(([category,amount])=>`<tr><td>${esc(category)}</td><td class="amount">${money(amount)}</td><td><div class="bar"><span style="width:${Math.min(100,Math.max(0,amount/categoryMax*100))}%"></span></div></td></tr>`).join('')||'<tr><td colspan="3" class="empty">No expenses recorded.</td></tr>';
+const itineraryRows=[...state.itinerary].sort((a,b)=>String(a.activity_date||'9999').localeCompare(String(b.activity_date||'9999'))||String(a.start_time||'').localeCompare(String(b.start_time||''))).map(item=>`<tr><td>${esc(item.activity_date?dateLabel(item.activity_date):'Date TBD')}</td><td>${esc(item.start_time?String(item.start_time).slice(0,5):'Time TBD')}</td><td><b>${esc(item.title)}</b><small>${esc(item.category||'Activity')}</small></td><td>${esc(item.location||'—')}</td><td>${esc(item.notes||'—')}</td><td class="amount">${Number(item.cost)>0?money(item.cost):'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No itinerary activities yet.</td></tr>';
+const expenseRows=[...state.expenses].sort((a,b)=>String(a.expense_date||'').localeCompare(String(b.expense_date||''))).map(expense=>`<tr><td><b>${esc(expense.title)}</b><small>${esc(expense.notes||'')}</small></td><td>${esc(expense.category||'Other')}</td><td>${esc(expense.expense_date?dateLabel(expense.expense_date):'Date TBD')}</td><td>${esc(memberName(expense.paid_by_user_id))}</td><td class="amount">${money(expense.amount)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No expenses recorded.</td></tr>';
+const balanceRows=state.members.map(member=>{
+  const balance=Number(balances[member.user_id]||0);
+  return `<tr><td>${esc(member.profile?.display_name||'Traveler')}${member.user_id===state.user.id?' (you)':''}</td><td class="amount ${balance>=0?'positive':'negative'}">${balance>=0?'+':'−'}${money(Math.abs(balance))}</td></tr>`;
+}).join('')||'<tr><td colspan="2" class="empty">No member balances available.</td></tr>';
+const activeReservations=state.reservations.filter(item=>item.status!=='cancelled');
+const reservationRows=activeReservations.map(item=>`<tr><td><b>${esc(item.title)}</b><small>${esc(item.reservation_type||'Booking')}</small></td><td>${esc(item.start_at?new Date(item.start_at).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'}):'Date TBD')}</td><td>${esc(item.status||'pending')}</td><td class="amount">${Number(item.amount)>0?money(item.amount):'—'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No active reservations.</td></tr>';
+const repaymentRows=state.settlements.map(item=>`<tr><td>${esc(item.settled_at?new Date(item.settled_at).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'Date not recorded')}</td><td>${esc(memberName(item.from_user_id))}</td><td>${esc(memberName(item.to_user_id))}</td><td class="amount">${money(item.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No repayments recorded.</td></tr>';
+const preparedAt=new Date().toLocaleString('en-PH',{dateStyle:'long',timeStyle:'short'});
+const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(tripName)} — Laag trip report</title><style>
+:root{color-scheme:light;--ink:#202124;--muted:#6e6e73;--line:#dedee3;--green:#287a58;--soft:#edf5ef}
+*{box-sizing:border-box}body{margin:0;padding:32px;color:var(--ink);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:#f5f5f7}
+.toolbar{max-width:1000px;margin:0 auto 18px;display:flex;justify-content:flex-end;gap:8px}.toolbar button{border:1px solid #d2d2d7;border-radius:10px;padding:10px 15px;background:white;font:600 13px inherit;cursor:pointer}
+.report{max-width:1000px;margin:auto;padding:38px 42px;background:white;border:1px solid #e5e5ea;border-radius:16px}
+h1,h2,h3,p{margin-top:0}h1{font-size:32px;line-height:1.15;letter-spacing:-.7px;margin-bottom:6px}h2{font-size:17px;letter-spacing:-.2px;margin:28px 0 11px;padding-bottom:8px;border-bottom:1px solid var(--line)}h3{font-size:13px;margin:0 0 8px}
+.eyebrow{font-size:10px;letter-spacing:1.1px;font-weight:700;color:var(--green);margin-bottom:8px}.muted,small{color:var(--muted)}.meta{display:flex;flex-wrap:wrap;gap:7px 18px;color:var(--muted);margin:12px 0 22px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.kpi{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fbfbfc}.kpi small{display:block;font-size:9px;letter-spacing:.5px;font-weight:700}.kpi b{display:block;font-size:18px;margin-top:5px;letter-spacing:-.3px}
+.summary{padding:14px;border-radius:12px;background:var(--soft);margin:16px 0}.summary p{margin:0 0 8px}.summary p:last-child{margin-bottom:0}
+table{width:100%;border-collapse:collapse;font-size:11px;table-layout:auto}th{text-align:left;font-size:9px;letter-spacing:.45px;color:var(--muted);font-weight:700}th,td{padding:8px 7px;border-bottom:1px solid #ececf0;vertical-align:top}td b{font-weight:650}td small{display:block;font-size:10px;margin-top:2px}.amount{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.empty{color:var(--muted);text-align:center;padding:18px}.bar{height:7px;min-width:70px;background:#edf0ee;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:var(--green);border-radius:99px}
+.positive{color:#26734d}.negative{color:#b63c3c}.section-note{font-size:10px;color:var(--muted);margin-top:8px}.footer{border-top:1px solid var(--line);padding-top:14px;margin-top:28px;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:12px}
+@page{size:A4;margin:12mm}@media print{body{padding:0;background:white;font-size:10px}.toolbar{display:none}.report{max-width:none;padding:0;border:0;border-radius:0}.kpi{break-inside:avoid}h2{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}thead{display:table-header-group}.footer{position:static}}
+@media(max-width:720px){body{padding:12px}.report{padding:20px}.kpis{grid-template-columns:repeat(2,1fr)}h1{font-size:25px}}
+</style></head><body><div class="toolbar"><button type="button" id="printReport">Print / Save as PDF</button><button type="button" id="closeReport">Close</button></div><main class="report">
+<div class="eyebrow">LAAG · GROUP TRIP REPORT</div><h1>${esc(tripName)}</h1><p class="muted">${esc(state.trip.destination||'Destination to be decided')}</p>
+<div class="meta"><span>${esc(dateRange(state.trip))}</span><span>${state.members.length} travelers</span><span>Prepared ${esc(preparedAt)}</span></div>
+<div class="kpis"><div class="kpi"><small>TRIP BUDGET</small><b>${budget>0?money(budget):'Not set'}</b></div><div class="kpi"><small>TOTAL SPENT</small><b>${money(spent)}</b></div><div class="kpi"><small>${budget>0?(remaining>=0?'REMAINING':'OVER BUDGET'):'EXPENSES'}</small><b class="${budget>0&&remaining<0?'negative':'positive'}">${budget>0?money(Math.abs(remaining)):String(state.expenses.length)}</b></div><div class="kpi"><small>TRAVELERS</small><b>${state.members.length}</b></div></div>
+<div class="summary"><p><b>Budget use:</b> ${budget>0?Math.round(spent/budget*100)+'% used':'No trip budget is set.'}</p>${budget>0?'<div class="bar"><span style="width:'+Math.min(100,Math.max(0,spent/budget*100))+'%"></span></div>':''}</div>
+<h2>Spending by category</h2><table><thead><tr><th>Category</th><th class="amount">Total</th><th>Relative spend</th></tr></thead><tbody>${categoryRows}</tbody></table>
+<h2>Trip itinerary</h2><table><thead><tr><th>Date</th><th>Time</th><th>Activity</th><th>Location</th><th>Notes</th><th class="amount">Cost</th></tr></thead><tbody>${itineraryRows}</tbody></table>
+<h2>Expense ledger</h2><table><thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Paid by</th><th class="amount">Amount</th></tr></thead><tbody>${expenseRows}</tbody></table>
+<h2>Member balances</h2><table><thead><tr><th>Traveler</th><th class="amount">Net balance</th></tr></thead><tbody>${balanceRows}</tbody></table><p class="section-note">Positive balances are net amounts owed to a traveler; negative balances are net amounts they owe. These figures include recorded repayments.</p>
+<h2>Reservations</h2><table><thead><tr><th>Booking</th><th>Date / time</th><th>Status</th><th class="amount">Amount</th></tr></thead><tbody>${reservationRows}</tbody></table>
+<h2>Repayment history</h2><table><thead><tr><th>Date</th><th>From</th><th>To</th><th class="amount">Amount</th></tr></thead><tbody>${repaymentRows}</tbody></table>
+<div class="footer"><span>Laag · Group trips, together</span><span>Generated from the current trip workspace</span></div></main></body></html>`;
+try{
+  popup.document.open();
+  popup.document.write(html);
+  popup.document.close();
+  popup.opener=null;
+  popup.document.getElementById('printReport')?.addEventListener('click',()=>popup.print());
+  popup.document.getElementById('closeReport')?.addEventListener('click',()=>popup.close());
+  popup.setTimeout(()=>{try{popup.focus();popup.print();}catch(error){console.warn('Print dialog could not be opened',error);}},450);
+  toast('Trip report opened. Choose Save as PDF in the print dialog.');
+}catch(error){
+  try{popup.close();}catch{}
+  showError(error,'Could not prepare the PDF report.');
+}
+}
+
 function renderExpenses() {
-const spent=state.expenses.reduce((n,e)=>n+Number(e.amount),0),budget=Number(state.trip.budget_amount||0),balances=getBalances();
-$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">NO AWKWARD MATH LATER</div><h1>Shared expenses</h1><p class="page-subtitle">Track what everyone pays and keep the split transparent.</p></div><div class="view-actions">${canEdit()?'<button class="btn btn-primary" data-action="add-expense"><span class="btn-plus" aria-hidden="true">+</span> Add expense</button>':''}</div></div>
+const spent=state.expenses.reduce((n,e)=>n+Number(e.amount||0),0),budget=Number(state.trip.budget_amount||0),balances=getBalances();
+const remaining=budget-spent;
+const budgetPercent=budget>0?Math.round(spent/budget*100):null;
+const meterWidth=budget>0?Math.min(100,Math.max(0,spent/budget*100)):0;
+const categoryTotals=Object.entries(state.expenses.reduce((totals,expense)=>{
+  const key=String(expense.category||'Other');
+  totals[key]=(totals[key]||0)+Number(expense.amount||0);
+  return totals;
+},{})).sort((a,b)=>b[1]-a[1]);
+const categoryMax=Math.max(1,...categoryTotals.map(([,amount])=>amount));
+const categoryRows=categoryTotals.map(([category,amount])=>`<div class="budget-breakdown-row"><div class="budget-breakdown-label"><span>${esc(category)}</span><b>${money(amount)}</b></div><div class="budget-breakdown-track"><span style="width:${Math.min(100,Math.max(0,amount/categoryMax*100))}%"></span></div></div>`).join('')||'<p class="budget-empty">Expenses will appear here by category.</p>';
+const memberSpendRows=state.members.map(member=>{
+  const paid=state.expenses.filter(expense=>expense.paid_by_user_id===member.user_id).reduce((total,expense)=>total+Number(expense.amount||0),0);
+  const balance=Number(balances[member.user_id]||0);
+  return `<div class="budget-member-row"><span class="avatar">${esc(initials(member.profile?.display_name||'Traveler'))}</span><span class="budget-member-name">${esc(member.profile?.display_name||'Traveler')}${member.user_id===state.user.id?' <small>(you)</small>':''}</span><span class="budget-member-paid"><small>Paid</small><b>${money(paid)}</b></span><span class="budget-member-net ${balance>=0?'positive':'negative'}"><small>Net</small><b>${balance>=0?'+':'−'}${money(Math.abs(balance))}</b></span></div>`;
+}).join('')||'<p class="budget-empty">Add trip members to compare contributions.</p>';
+const budgetDashboard=`<section class="budget-dashboard panel" aria-labelledby="budgetDashboardTitle">
+  <div class="budget-dashboard-head"><div><div class="eyebrow small">BUDGET AT A GLANCE</div><h3 id="budgetDashboardTitle">Trip budget</h3><p class="budget-dashboard-subtitle">${budget>0?(remaining>=0?money(remaining)+' left to spend':money(Math.abs(remaining))+' over budget'):'Set a trip budget to track spending.'}</p></div><span class="budget-usage-pill ${budget>0&&remaining<0?'over':''}">${budgetPercent===null?'No budget':budgetPercent+'% used'}</span></div>
+  <div class="budget-meter" role="progressbar" aria-label="Trip budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,budgetPercent||0)}"><span style="width:${meterWidth}%"></span></div>
+  <div class="budget-kpis"><div><small>PLANNED BUDGET</small><b>${budget>0?money(budget):'Not set'}</b></div><div><small>SPENT SO FAR</small><b>${money(spent)}</b></div><div><small>${budget>0?(remaining>=0?'REMAINING':'OVER BUDGET'):'EXPENSE ENTRIES'}</small><b class="${budget>0&&remaining<0?'negative':''}">${budget>0?money(Math.abs(remaining)):String(state.expenses.length)}</b></div></div>
+  <div class="budget-insights-grid"><div><div class="budget-subhead"><b>Spending by category</b><span>${categoryTotals.length} categories</span></div><div class="budget-breakdown-list">${categoryRows}</div></div><div><div class="budget-subhead"><b>Member contributions</b><span>Paid · net balance</span></div><div class="budget-member-list">${memberSpendRows}</div></div></div>
+</section>`;
+$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">NO AWKWARD MATH LATER</div><h1>Shared expenses</h1><p class="page-subtitle">Track what everyone pays and keep the split transparent.</p></div><div class="view-actions"><button type="button" class="btn btn-outline" data-action="export-report">Export PDF</button>${canEdit()?'<button class="btn btn-primary" data-action="add-expense"><span class="btn-plus" aria-hidden="true">+</span> Add expense</button>':''}</div></div>
 <div class="money-grid"><div class="money-box"><small>TOTAL SPENT</small><strong>${money(spent)}</strong><span>${state.expenses.length} expense entries</span></div><div class="money-box"><small>TRIP BUDGET</small><strong>${budget?money(budget):'Not set'}</strong><span>${budget?money(Math.max(0,budget-spent))+' remaining':'Add a budget when editing trip details'}</span></div><div class="money-box"><small>YOUR NET BALANCE</small><strong class="${(balances[state.user.id]||0)>=0?'positive':'negative'}">${money(balances[state.user.id]||0)}</strong><span>${(balances[state.user.id]||0)>=0?'You are owed overall':'Your share is outstanding overall'}</span></div></div>
+${budgetDashboard}
 <div class="content-grid"><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">THE BREAKDOWN</div><h3>Expense history</h3></div><span class="soft-tag">${state.expenses.length} entries</span></div>${state.expenses.length?`<div class="table-wrap"><table><thead><tr><th>EXPENSE</th><th>PAID BY</th><th>CATEGORY</th><th>DATE</th><th class="right">AMOUNT</th>${canEdit()?'<th>ACTIONS</th>':''}</tr></thead><tbody>${state.expenses.map(e=>`<tr><td><b>${esc(e.title)}</b><small>${esc(e.notes||'Shared expense')}</small></td><td>${esc(memberName(e.paid_by_user_id))}</td><td>${esc(e.category)}</td><td>${esc(dateLabel(e.expense_date,{month:'short',day:'numeric'}))}</td><td class="right">${money(e.amount)}</td>${canEdit()?`<td><button type="button" class="small-action" data-edit-expense="${e.id}">Edit</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<div class="empty-inline">No expenses yet. Log the first shared cost when someone pays.</div>'}</div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">SETTLE UP</div><h3>Who's owed what</h3></div></div>${state.members.map(m=>{const v=balances[m.user_id]||0;return `<div class="balance-row"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="balance-name">${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</span><strong class="${v>=0?'positive':'negative'}">${v>=0?'+':'−'}${money(Math.abs(v))}</strong></div>`;}).join('')||'<div class="empty-inline">Balances appear after an expense is added.</div>'}<p class="subtle-note">Amounts use an equal split among current trip members. Net balances include recorded repayments.</p>${canEdit()?'<button class="btn btn-outline btn-small" data-action="settlement"><span class="btn-plus" aria-hidden="true">+</span> Record repayment</button>':''}</div></div>
 <div class="panel section-gap"><div class="panel-heading"><div><div class="eyebrow small">PAYMENT RECORDS</div><h3>Repayment history</h3></div><span class="soft-tag">${state.settlements.length} records</span></div>${state.settlements.length?`<div class="history-list">${state.settlements.map(s=>`<div class="history-item"><div class="history-dot">↔</div><div class="history-copy"><b>${esc(memberName(s.from_user_id))} paid ${esc(memberName(s.to_user_id))}</b><small>${s.settled_at?esc(new Date(s.settled_at).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})):'Date not recorded'}</small></div><strong>${money(s.amount)}</strong><div class="history-actions">${canEdit()&&s.created_by===state.user.id?`<button type="button" class="small-action" data-edit-settlement="${s.id}">Edit</button>`:''}${canEdit()?`<button type="button" class="small-action" data-delete-settlement="${s.id}">Remove</button>`:''}</div></div>`).join('')}</div>`:'<div class="empty-inline">No repayments recorded yet. When someone pays another traveler back, it will appear here.</div>'}</div>`;
@@ -1738,6 +1863,7 @@ if(action==='settlement')openSettlementModal();
 if(action==='view-itinerary')navigate('itinerary');
 if(action==='view-crew')navigate('crew');
 if(action==='view-checklists')navigate('checklists');
+if(action==='export-report')exportTripReport();
 }));
 }
 function bindTaskCheckboxes() {
