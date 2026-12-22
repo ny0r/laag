@@ -392,13 +392,6 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator(".memory-card")).toHaveCount(0);
   expect(await page.evaluate(() => window.__laagMockStore.trip_photos.length)).toBe(0);
   expect(await page.evaluate(() => window.__laagMockStore.storageFiles.length)).toBe(filesBeforePhotoUpload);
-  await page.evaluate((id) => {
-    const store = window.__laagMockStore;
-    const path = id + "/photos/viewer-memory.png";
-    store.storageFiles.push({ path, name: "viewer-memory.png", metadata: { size: 12 }, created_at: new Date().toISOString(), body: new Blob(["viewer-photo"], { type: "image/png" }) });
-    store.trip_photos.push({ id: "viewer-memory-row", trip_id: id, uploaded_by: "mock-user-2", storage_path: path, caption: "Crew ferry ride", created_at: new Date().toISOString() });
-  }, tripId);
-
   await page.locator('.nav-link[data-view="files"]').click();
   await expect(page.locator("#fileUploadForm")).toHaveCount(1);
   await expect(page.locator('#fileUploadForm input[type="file"]')).toHaveCount(1);
@@ -479,6 +472,12 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.getByRole("button", { name: "Save poll changes" }).click();
   await expect(page.locator("#mainContent")).toContainText("CREW VOTE");
 
+  await page.evaluate((id) => {
+    const store = window.__laagMockStore;
+    const path = id + "/photos/viewer-memory.png";
+    store.storageFiles.push({ path, name: "viewer-memory.png", metadata: { size: 12 }, created_at: new Date().toISOString(), body: new Blob(["viewer-photo"], { type: "image/png" }) });
+    store.trip_photos.push({ id: "viewer-memory-row", trip_id: id, uploaded_by: "mock-user-2", storage_path: path, caption: "Crew ferry ride", created_at: new Date().toISOString() });
+  }, tripId);
   await page.evaluate(() => {
     window.__laagMockStore.trip_members[0].role = "viewer";
     window.__laagMockStore.trip_comments.push({ id: "comment-other", trip_id: window.__laagMockStore.trips[0].id, body: "Editor-only note", author_id: "mock-user-2", created_at: new Date().toISOString() });
