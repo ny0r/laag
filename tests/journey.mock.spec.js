@@ -556,17 +556,19 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     });
   }, tripId);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator("#mobileMenu").click();
-  await page.locator('.nav-link[data-view="memories"]').click();
+  await expect(page.locator("#mobileTabBar")).toBeVisible();
+  await expect(page.locator("#mobileMenu")).toBeHidden();
+  await page.locator('[data-mobile-view="memories"]').click();
   const hasMemoriesOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(hasMemoriesOverflow).toBe(false);
-  await page.locator("#mobileMenu").click();
+  await page.locator("#mobileMore").click();
+  await expect(page.locator("#sidebar")).toHaveClass(/open/);
   await page.locator('.nav-link[data-view="files"]').click();
   const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(hasHorizontalOverflow).toBe(false);
 
   await page.evaluate(() => { window.__laagMockStore.trip_members[0].role = "owner"; });
-  await page.locator("#mobileMenu").click();
+  await page.locator("#mobileMore").click();
   await page.locator(".trip-item").click();
   await expect(page.getByRole("button", { name: "Edit trip" })).toBeVisible();
   await page.getByRole("button", { name: "Edit trip" }).click();
