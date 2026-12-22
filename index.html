@@ -121,6 +121,8 @@ let toastTimer = null;
 let refreshTimer = null;
 let tripLoadSequence = 0;
 let modalReturnFocus = null;
+let realtimeTripId = null;
+let realtimePollKey = null;
 const esc = (value='') => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const initials = (name='Traveler') => name.trim().split(/\s+/).slice(0,2).map(x => x[0] || '').join('').toUpperCase() || 'T';
 const today = () => {
@@ -370,11 +372,16 @@ $('sidebar').classList.remove('open');
 function stopRealtime() {
 if(state.channel)db.removeChannel(state.channel);
 state.channel=null;
+realtimeTripId=null;
+realtimePollKey=null;
 }
 function subscribeRealtime() {
 stopRealtime();
 if(!state.trip)return;
 const tripId=state.trip.id;
+const pollKey=state.polls.map(p=>p.id).sort().join('|');
+if(state.channel&&realtimeTripId===tripId&&realtimePollKey===pollKey)return;
+stopRealtime();
 const channel=db.channel(`Laag-trip-${tripId}`);
 const tripScoped=['trip_members','itinerary_items','expenses','checklist_items','reservations','polls','trip_comments'];
 tripScoped.forEach(table=>channel.on('postgres_changes',{event:'*',schema:'public',table,filter:`trip_id=eq.${tripId}`},scheduleRefresh));
@@ -388,6 +395,8 @@ if(status==='SUBSCRIBED')setSyncStatus('synced','Cloud synced');
 else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')setSyncStatus('error','Sync issue');
 else setSyncStatus('connecting','Connecting…');
 });
+realtimeTripId=tripId;
+realtimePollKey=pollKey;
 }
 function scheduleRefresh() {
 clearTimeout(refreshTimer);
@@ -462,7 +471,7 @@ state.role=role;
 state.splits=splits;
 state.options=options;
 state.votes=votes;
-if(!silent)subscribeRealtime();
+subscribeRealtime();
 $('breadcrumbTrip').textContent=state.trip.name;
 renderTripList();
 render();
@@ -893,6 +902,7 @@ try{await navigator.clipboard.writeText(url.toString());toast('Invitation link c
 catch{$('inviteUrlInput').focus();$('inviteUrlInput').select();toast('Select and copy the invitation link.');}
 });
 toast('Invitation link created.');
+if(state.view==='crew')await loadOwnerInvites(tripId);
 }catch(error){showError(error,'Could not create an invite link.');}
 finally{if(!button.disabled)setBusy(button,false);}
 });
