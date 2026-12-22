@@ -1,8 +1,13 @@
-import { brotliDecompressSync } from 'node:zlib';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
-const compressed = await readFile(new URL('./index.html.br', import.meta.url));
-const html = brotliDecompressSync(compressed);
+const sourcePath = new URL('./index.html', import.meta.url);
+const outputPath = new URL('./dist/index.html', import.meta.url);
+const html = await readFile(sourcePath, 'utf8');
+
+if (!/^<!doctype html>/i.test(html.trimStart())) {
+  throw new Error('index.html must be a complete HTML document.');
+}
+
 await mkdir(new URL('./dist/', import.meta.url), { recursive: true });
-await writeFile(new URL('./dist/index.html', import.meta.url), html);
-console.log(`Laag website built: ${html.length.toLocaleString()} bytes`);
+await writeFile(outputPath, html);
+console.log(`Laag website built from readable source: ${Buffer.byteLength(html)} bytes`);

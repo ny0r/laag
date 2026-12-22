@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173e36">
+  <meta name="description" content="Laag helps friends plan trips together with shared itineraries, budgets, bookings, polls and private trip files.">
+  <title>Laag — Group trips, together.</title>
+  <meta property="og:title" content="Laag — Group trips, together.">
+  <meta property="og:description" content="Plan the trip together. Keep the crew, itinerary, budget, bookings and files in one shared space.">
+  <meta name="color-scheme" content="light">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+:root{--ink:#1d2e2a;--muted:#76817c;--line:#e8ece8;--paper:#f7f8f5;--white:#fff;--green:#173e36;--green2:#255a4d;--mint:#eaf2ec;--lime:#d8e9c9;--orange:#f0a178;--peach:#fff0e7;--blue:#e9f0f8;--shadow:0 16px 42px rgba(28,51,43,.08);font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--paper)}*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}[hidden]{display:none!important}.auth-screen{min-height:100vh;display:grid;grid-template-columns:minmax(420px,1fr) minmax(420px,1fr);background:#fff}.auth-art{position:relative;overflow:hidden;min-height:100vh;padding:44px 7vw;background:linear-gradient(140deg,#163c34 0%,#1c5144 56%,#2a6554 100%);color:#fff;display:flex;flex-direction:column;justify-content:space-between}.auth-art:before,.auth-art:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.14);border-radius:50%;pointer-events:none}.auth-art:before{width:620px;height:620px;right:-190px;bottom:-80px}.auth-art:after{width:450px;height:450px;right:-105px;bottom:5px}.auth-art-grain{position:absolute;inset:0;opacity:.17;background-image:radial-gradient(rgba(255,255,255,.42) .6px,transparent .8px);background-size:11px 11px;mask-image:linear-gradient(120deg,transparent 10%,#000 100%)}.auth-brand,.sidebar-brand,.mobile-brand{position:relative;display:flex;align-items:center;gap:12px;font:800 22px Manrope,sans-serif;letter-spacing:-.8px}.brand-mark{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:13px;background:var(--orange);color:#203b32;font:800 22px Manrope,sans-serif;box-shadow:0 5px 15px rgba(0,0,0,.12)}.auth-art-copy{position:relative;z-index:1;max-width:520px;margin:0 0 8vh}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.55px;color:#8b9a92}.eyebrow.light{color:#c7dfd3}.auth-art h1{font:700 clamp(54px,6.5vw,86px)/.99 Manrope,sans-serif;letter-spacing:-5px;margin:27px 0 26px}.auth-art h1 em{font-family:Georgia,serif;font-weight:400;color:#ffc19a}.auth-art-copy p{font-size:16px;line-height:1.7;color:rgba(255,255,255,.76);max-width:360px}.auth-stamp{position:relative;z-index:1;font-size:11px;color:rgba(255,255,255,.62);letter-spacing:.6px}.auth-panel{display:grid;place-items:center;padding:55px 32px}.auth-panel-inner{width:min(100%,390px)}.mobile-brand{display:none;color:var(--green);margin-bottom:48px}.auth-panel h2{font:700 40px/1.13 Manrope,sans-serif;letter-spacing:-1.9px;margin:13px 0}.muted,.page-subtitle{color:var(--muted);line-height:1.6}.auth-form{display:grid;gap:18px;margin:34px 0 20px}.field{display:grid;gap:8px}.field label{font-size:10px;letter-spacing:1.15px;color:#7c8982;font-weight:800}.field input,.field select,.field textarea{width:100%;border:1px solid #e3e8e3;background:#fbfcfa;border-radius:11px;padding:13px 14px;color:var(--ink);outline:none;transition:.15s}.field input:focus,.field select:focus,.field textarea:focus{border-color:#6c9b83;box-shadow:0 0 0 3px rgba(65,123,93,.12)}.field textarea{resize:vertical}.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:16px;transition:transform .15s,background .15s}.btn:hover{transform:translateY(-1px)}.btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:#245748}.btn-wide{width:100%;padding:15px}.btn-wide span{font-size:17px}.btn-dark{background:var(--green);color:white}.btn-small{font-size:12px;padding:10px 14px;border-radius:9px}.btn-soft{background:var(--mint);color:var(--green)}.btn-outline{background:#fff;border:1px solid var(--line);color:var(--ink)}.text-button{border:0;background:transparent;color:var(--green2);font-weight:800;padding:0}.auth-switch{font-size:13px;color:var(--muted)}.auth-legal{font-size:11px;color:#9aa39e;line-height:1.6;margin-top:58px}.app-shell{min-height:100vh}.sidebar{width:252px;position:fixed;inset:0 auto 0 0;background:#fff;border-right:1px solid var(--line);padding:25px 17px 15px;display:flex;flex-direction:column;z-index:20}.sidebar-brand{font-size:21px;color:var(--green);padding:0 8px 35px}.sidebar-brand .brand-mark{width:34px;height:34px;font-size:19px;border-radius:11px}.brand-beta{font:800 8px 'DM Sans';letter-spacing:1px;color:#8b988f;background:#f1f4f0;padding:5px 7px;border-radius:5px;margin-left:2px}.workspace-label,.trip-list-head{font-size:9px;font-weight:800;letter-spacing:1.4px;color:#a2aba5;padding:0 11px 10px}.primary-nav{display:grid;gap:4px}.nav-link{border:0;background:transparent;display:flex;align-items:center;gap:13px;padding:11px 12px;text-align:left;border-radius:9px;color:#69766f;font-size:12px;font-weight:700}.nav-link:hover{background:#f7f9f6;color:var(--green)}.nav-link.active{background:var(--mint);color:var(--green)}.nav-icon{width:18px;text-align:center;font-size:16px;color:#73877c}.nav-link.active .nav-icon{color:var(--green)}.trip-list-head{display:flex;justify-content:space-between;align-items:center;margin-top:30px}.icon-button{width:34px;height:34px;border:1px solid var(--line);background:white;border-radius:9px;color:#6d7a72;font-size:18px;display:grid;place-items:center}.icon-button.tiny{width:24px;height:24px;font-size:16px}.trip-list{display:grid;gap:4px;overflow:auto;max-height:28vh}.trip-item{display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:9px;padding:9px 10px;text-align:left;color:#5c6a62;font-size:11px;font-weight:700}.trip-item:hover,.trip-item.active{background:#f3f6f2;color:var(--green)}.trip-dot{width:8px;height:8px;border-radius:50%;background:#dfa17f;flex:none}.side-empty{font-size:11px;color:#a0aaa4;padding:7px 10px}.sidebar-bottom{margin-top:auto;position:relative}.sidebar-tip{padding:12px 10px;margin-bottom:12px;background:#f7f8f3;border:1px solid #edf0e9;border-radius:10px;display:flex;gap:9px}.sidebar-tip>span{color:#c88761}.sidebar-tip b{display:block;font-size:10px;margin-bottom:3px}.sidebar-tip small{display:block;color:#89958d;font-size:9px;line-height:1.45}.profile-button{width:100%;border:0;border-top:1px solid var(--line);background:white;padding:15px 6px 6px;display:flex;align-items:center;gap:10px;text-align:left}.avatar{width:31px;height:31px;border-radius:50%;display:inline-grid;place-items:center;background:#e9d3c4;color:#5d4435;font-size:11px;font-weight:800;flex:none}.avatar-me{background:#dce9d9;color:#315849}.profile-copy{display:grid;gap:3px;min-width:0;flex:1}.profile-copy b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-copy small{font-size:9px;color:#9aa39e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-menu{font-size:19px;color:#8b968f}.profile-menu-pop{position:absolute;bottom:54px;right:0;left:0;padding:6px;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}.profile-menu-pop button{border:0;background:transparent;padding:10px;width:100%;text-align:left;font-size:12px;color:#7d463d}.main-area{margin-left:252px;min-height:100vh}.topbar{height:70px;background:rgba(255,255,255,.86);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 38px;position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}.breadcrumb{font-size:10px;letter-spacing:1px;color:#99a39c;font-weight:800}.breadcrumb i{font-style:normal;margin:0 12px;color:#c8cec9}.breadcrumb b{color:#44574d;letter-spacing:0}.topbar-right{display:flex;align-items:center;gap:20px}.sync-status{font-size:10px;color:#87948c;display:flex;align-items:center;gap:7px}.sync-status i{width:6px;height:6px;background:#78ad84;border-radius:50%;box-shadow:0 0 0 3px #edf5ed}.mobile-menu{display:none}.main-content{max-width:1440px;margin:auto;padding:34px 40px 50px}.welcome-row,.page-title-row{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:25px}.welcome-row h1,.page-title-row h1{font:700 31px/1.2 Manrope,sans-serif;letter-spacing:-1.2px;margin:8px 0 5px}.page-subtitle{font-size:12px;margin:0}.welcome-actions{display:flex;gap:9px}.trip-hero{position:relative;overflow:hidden;min-height:220px;border-radius:17px;padding:28px 32px;color:white;background:linear-gradient(105deg,rgba(13,44,38,.94),rgba(18,55,45,.77) 55%,rgba(44,74,55,.35)),url('https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1500&q=85') center 52%/cover;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:flex-end}.trip-hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid rgba(255,255,255,.19);border-radius:50%;right:5%;top:-80px;box-shadow:0 0 0 30px rgba(255,255,255,.035),0 0 0 65px rgba(255,255,255,.03)}.hero-copy,.hero-side{position:relative;z-index:1}.hero-overline{font-size:9px;font-weight:800;letter-spacing:1.6px;color:#d1e3d5}.trip-hero h2{font:700 34px Manrope,sans-serif;letter-spacing:-1.4px;margin:10px 0 6px}.hero-destination{font-size:12px;color:rgba(255,255,255,.78)}.hero-dates{display:flex;gap:13px;flex-wrap:wrap;margin-top:20px;font-size:10px;color:#e7f0e8}.hero-side{display:grid;gap:10px;text-align:right}.hero-side .avatar-stack{justify-content:flex-end}.avatar-stack{display:flex;align-items:center}.avatar-stack .avatar{border:2px solid #fff;margin-left:-7px;width:30px;height:30px}.avatar-stack .avatar:first-child{margin-left:0}.hero-side small{font-size:10px;color:rgba(255,255,255,.8)}.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}.stat-card,.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 5px 18px rgba(26,52,42,.025)}.stat-card{padding:17px 18px}.stat-top{display:flex;justify-content:space-between;align-items:center;color:#849088;font-size:9px;font-weight:800;letter-spacing:1px}.stat-icon{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;background:#f1f5ef;color:#54765e;font-size:15px}.stat-value{font:700 23px Manrope,sans-serif;letter-spacing:-.8px;margin:11px 0 3px}.stat-note{font-size:10px;color:#929d96}.content-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.9fr);gap:15px}.panel{padding:19px 20px}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.panel-heading h3{font:700 15px Manrope,sans-serif;letter-spacing:-.4px;margin:5px 0 0}.eyebrow.small{font-size:8px}.inline-link{border:0;background:transparent;color:#517a61;font-size:10px;font-weight:800}.activity-list,.task-list,.reservation-list{display:grid;gap:0}.activity-row{display:grid;grid-template-columns:62px 13px minmax(0,1fr) auto;gap:10px;padding:12px 0;border-top:1px solid #f0f2ef;align-items:start}.activity-row:first-child{border-top:0}.activity-time{font-size:10px;color:#7d8b82;padding-top:2px}.timeline-dot{width:8px;height:8px;border-radius:50%;background:#d89c79;margin-top:4px;box-shadow:0 0 0 4px #fbf0e9}.activity-row:nth-child(2n) .timeline-dot{background:#83a68b;box-shadow:0 0 0 4px #edf4ed}.activity-detail b{font-size:11px}.activity-detail p{font-size:10px;color:#8a968e;margin:4px 0 0;line-height:1.45}.activity-cost{font-size:10px;color:#718279}.empty-inline{text-align:center;padding:25px 14px;color:#8b978f;font-size:11px;line-height:1.6}.empty-inline strong{display:block;color:#53675d;font-size:12px;margin-bottom:4px}.crew-mini{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f1f3f0}.crew-mini:first-child{border-top:0}.crew-mini .crew-text{flex:1;min-width:0}.crew-mini b{font-size:10px;display:block}.crew-mini small{font-size:9px;color:#99a39d}.role-tag,.soft-tag{font-size:8px;font-weight:800;letter-spacing:.5px;padding:5px 7px;border-radius:5px;background:#f0f4ef;color:#6f8274}.budget-bar{height:7px;background:#edf1ed;border-radius:99px;overflow:hidden;margin:13px 0 8px}.budget-bar i{height:100%;display:block;background:#6d9a78;border-radius:99px}.budget-line{display:flex;justify-content:space-between;font-size:10px;color:#8a958e}.task-line{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f1f3f0}.task-line:first-child{border-top:0}.task-line input{accent-color:#376d52;width:14px;height:14px}.task-line span{font-size:10px;flex:1}.task-line.done span{text-decoration:line-through;color:#9aa39e}.task-line small{font-size:9px;color:#9aa39e}.section-gap{margin-top:15px}.view-header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:22px}.view-header h1{font:700 30px Manrope,sans-serif;letter-spacing:-1.2px;margin:8px 0 4px}.view-actions{display:flex;gap:8px}.section-card{margin-top:15px}.day-heading{display:flex;align-items:flex-end;justify-content:space-between;margin:22px 0 10px}.day-heading:first-child{margin-top:0}.day-heading h3{font:700 14px Manrope;margin:5px 0 0}.day-label{font-size:8px;letter-spacing:1px;color:#9aa39e;font-weight:800}.day-weather{font-size:10px;color:#8a988f}.itinerary-item{display:grid;grid-template-columns:64px 4px minmax(0,1fr) auto;gap:13px;padding:15px 12px;border:1px solid var(--line);border-radius:11px;margin:8px 0;background:#fff}.itinerary-item .time{font-size:10px;font-weight:800;color:#718078;padding-top:3px}.itinerary-item .bar{background:#e9ae8e;border-radius:9px}.itinerary-item .item-main b{font-size:12px}.itinerary-item .item-main p{font-size:10px;line-height:1.5;color:#87938b;margin:5px 0}.item-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:9px;color:#87938b}.item-actions{display:flex;gap:5px}.small-action{border:1px solid var(--line);border-radius:7px;background:white;color:#819087;font-size:10px;padding:5px 8px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:540px}th{text-align:left;color:#9aa39d;font-size:8px;letter-spacing:1px;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:12px 8px;border-bottom:1px solid #f0f2ef;font-size:10px;color:#64726a}td b{display:block;color:#334a3f;font-size:10px}td small{display:block;color:#9aa39e;font-size:9px;margin-top:3px}.right{text-align:right}.money-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:15px}.money-box{padding:17px;border:1px solid var(--line);border-radius:12px;background:white}.money-box small{font-size:8px;color:#99a29d;letter-spacing:1px;font-weight:800}.money-box strong{display:block;font:700 21px Manrope;margin:8px 0 4px}.money-box span{font-size:9px;color:#919b94}.balance-list{display:grid;gap:8px}.balance-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f0f2ef}.balance-row:first-child{border-top:0}.balance-row .balance-name{flex:1;font-size:10px}.balance-row strong{font-size:11px}.positive{color:#427b58}.negative{color:#bf755d}.checklist-grid,.reservation-grid,.poll-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.checklist-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #eff2ee}.checklist-item:first-child{border-top:0}.checklist-item input{accent-color:#3c7155}.checklist-item span{font-size:11px;flex:1}.checklist-item.done span{text-decoration:line-through;color:#99a39c}.checklist-item small{display:block;color:#9aa39d;font-size:9px;margin-top:3px}.reservation-card{padding:17px;background:white;border:1px solid var(--line);border-radius:12px}.reservation-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.reservation-icon{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#edf4ed;color:#4d775a}.reservation-card h3{font:700 14px Manrope;margin:7px 0}.reservation-card p{font-size:10px;color:#8b968e;margin:0 0 15px}.reservation-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0;border-top:1px solid #f0f2ef;border-bottom:1px solid #f0f2ef;font-size:9px;color:#8d9991}.reservation-info b{display:block;color:#465b4e;margin-top:4px}.reservation-footer{display:flex;justify-content:space-between;color:#9aa39e;font-size:9px;margin-top:10px}.status{font-size:8px;padding:5px 7px;border-radius:5px;font-weight:800;background:#eef5ed;color:#598066}.status.pending{background:#fff4e7;color:#b17e4e}.status.cancelled{background:#faeded;color:#b06e68}.poll-card{padding:18px}.poll-option{padding:12px 0;border-top:1px solid #f1f3f0}.poll-option:first-child{border-top:0}.poll-option-top{display:flex;justify-content:space-between;font-size:10px}.poll-option-top small{color:#9aa39d}.poll-track{height:7px;border-radius:99px;background:#eef1ed;overflow:hidden;margin:9px 0}.poll-track i{display:block;height:100%;background:#77a081;border-radius:99px}.poll-vote{border:0;background:#edf4ed;color:#416b50;border-radius:7px;padding:7px 10px;font-size:9px;font-weight:800}.crew-table{display:grid;gap:0}.crew-member{display:flex;align-items:center;gap:11px;padding:13px 4px;border-top:1px solid #eff2ef}.crew-member:first-child{border-top:0}.crew-member .member-detail{flex:1}.member-detail b{font-size:11px;display:block}.member-detail small{font-size:9px;color:#9aa49d}.role-select{border:1px solid var(--line);border-radius:7px;background:white;color:#627168;font-size:9px;padding:7px}.file-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.file-card{padding:14px;border:1px solid var(--line);border-radius:11px;background:white;display:grid;gap:8px}.file-icon{font-size:23px;color:#71917a}.file-card b{font-size:10px;overflow-wrap:anywhere}.file-card small{font-size:9px;color:#9aa39d}.file-card button{justify-self:start}.comment-list{display:grid;gap:11px}.comment{display:flex;gap:9px}.comment-body{flex:1;background:#f8faf7;padding:10px 12px;border-radius:0 10px 10px 10px}.comment-body b{font-size:9px}.comment-body small{font-size:8px;color:#9aa39e;margin-left:7px}.comment-body p{font-size:10px;line-height:1.5;margin:5px 0 0;color:#65746b;overflow-wrap:anywhere}.comment-form{display:flex;gap:8px;margin-top:12px}.comment-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:10px}.comment-form button{border:0;background:var(--green);color:white;border-radius:9px;padding:0 13px;font-weight:800}.empty-state{border:1px dashed #d9e2d8;border-radius:14px;background:rgba(255,255,255,.65);padding:52px 22px;text-align:center}.empty-symbol{width:53px;height:53px;margin:0 auto 15px;border-radius:17px;background:#edf4ec;color:#477157;display:grid;place-items:center;font-size:25px}.empty-state h2{font:700 20px Manrope;margin:0 0 8px}.empty-state p{font-size:11px;line-height:1.6;color:#89968e;max-width:370px;margin:0 auto 18px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,18px);opacity:0;pointer-events:none;transition:.2s;background:#203f35;color:white;padding:11px 16px;border-radius:10px;font-size:11px;box-shadow:var(--shadow);z-index:100}.toast.show{opacity:1;transform:translate(-50%,0)}.modal-backdrop{position:fixed;inset:0;background:rgba(20,37,31,.42);display:grid;place-items:center;padding:20px;z-index:60;backdrop-filter:blur(5px)}.modal{width:min(100%,510px);max-height:90vh;overflow:auto;padding:22px;background:white;border-radius:16px;box-shadow:0 30px 80px rgba(11,34,25,.22)}.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:17px}.modal-head h2{font:700 21px Manrope;letter-spacing:-.7px;margin:5px 0 0}.modal-form{display:grid;gap:13px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}.modal-submit{width:100%;margin-top:4px}.helper-note{font-size:9px;line-height:1.5;color:#9aa39e;margin:0}.invite-panel{border:1px solid #e8eee7;background:#f8fbf7;padding:14px;border-radius:11px;margin-bottom:13px}.invite-panel b{font-size:11px}.invite-panel p{font-size:10px;line-height:1.5;color:#829087}.invite-url{font-size:10px;word-break:break-all;padding:10px;background:#fff;border:1px solid #e8ece7;border-radius:8px;color:#52685b}.footer-note{text-align:center;color:#a2aca5;font-size:9px;padding:28px 0}.footer-note span{color:#d79c79}.file-upload{border:1px dashed #cfdacf;border-radius:11px;padding:22px;text-align:center;background:#fafcf9}.file-upload input{max-width:100%;font-size:10px}.subtle-note{font-size:9px;color:#99a39d;line-height:1.5}@media(max-width:1100px){.main-content{padding:28px 25px}.topbar{padding:0 25px}.stats-grid{grid-template-columns:repeat(2,1fr)}.file-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:800px){.auth-screen{grid-template-columns:1fr}.auth-art{display:none}.auth-panel{min-height:100vh;padding:35px 26px}.mobile-brand{display:flex}.auth-legal{margin-top:42px}.sidebar{transform:translateX(-105%);transition:transform .2s;box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}.main-area{margin-left:0}.mobile-menu{display:grid;margin-right:12px}.topbar{padding:0 17px;height:62px}.breadcrumb{font-size:9px}.sync-status{display:none}.main-content{padding:23px 16px 40px}.welcome-row,.page-title-row,.view-header{align-items:flex-start;flex-direction:column}.welcome-actions,.view-actions{width:100%}.welcome-actions .btn,.view-actions .btn{flex:1}.trip-hero{min-height:215px;padding:22px;align-items:flex-start;flex-direction:column;justify-content:flex-end;gap:13px}.trip-hero h2{font-size:28px}.hero-side{text-align:left}.hero-side .avatar-stack{justify-content:flex-start}.content-grid{grid-template-columns:1fr}.checklist-grid,.reservation-grid,.poll-grid{grid-template-columns:1fr}.money-grid{grid-template-columns:1fr 1fr}.money-box:last-child{grid-column:span 2}.file-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.itinerary-item{grid-template-columns:46px 4px minmax(0,1fr);gap:9px}.itinerary-item .item-actions{grid-column:3}.activity-row{grid-template-columns:48px 11px minmax(0,1fr)}.activity-cost{display:none}}@media(max-width:440px){.stats-grid{gap:9px}.stat-card{padding:13px}.stat-value{font-size:19px}.panel{padding:15px}.form-row{grid-template-columns:1fr}.money-grid{grid-template-columns:1fr}.money-box:last-child{grid-column:auto}.file-grid{grid-template-columns:1fr}.topbar-right .btn{padding:9px 10px;font-size:10px}.welcome-row h1,.view-header h1{font-size:27px}}
+  </style>
+</head>
+<body>
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-art">
+      <div class="auth-art-grain"></div>
+      <div class="auth-brand"><span class="brand-mark">L</span><span>Laag</span></div>
+      <div class="auth-art-copy"><span class="eyebrow light">GOOD PLANS. BETTER MEMORIES.</span><h1>The best trips<br>are the ones<br><em>shared.</em></h1><p>One little home for your itinerary, your people, and all the plans in between.</p></div>
+      <div class="auth-stamp">✳ &nbsp; made for going places together</div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-panel-inner">
+        <div class="mobile-brand"><span class="brand-mark">L</span><b>Laag</b></div>
+        <div class="eyebrow" id="authEyebrow">WELCOME BACK</div>
+        <h2 id="authTitle">Pick up where<br>the fun starts.</h2>
+        <p class="muted" id="authSubtitle">Sign in to see what your crew is planning.</p>
+        <form id="authForm" class="auth-form">
+          <div class="field" id="displayNameField" hidden><label for="displayName">YOUR NAME</label><input id="displayName" type="text" autocomplete="name" placeholder="What should friends call you?"></div>
+          <div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+          <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></div>
+          <button class="btn btn-primary btn-wide" id="authSubmit" type="submit">Sign in <span>↗</span></button>
+        </form>
+        <div class="auth-switch"><span id="authSwitchText">New to Laag?</span> <button id="authSwitch" class="text-button" type="button">Create an account</button></div>
+        <p class="auth-legal">By continuing, you agree to use Laag respectfully with your travel crew.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand"><span class="brand-mark">L</span><span>Laag</span><span class="brand-beta">BETA</span></div>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="overview"><span class="nav-icon">⌂</span>Overview</button>
+        <button class="nav-link" data-view="itinerary"><span class="nav-icon">☷</span>Itinerary</button>
+        <button class="nav-link" data-view="expenses"><span class="nav-icon">₱</span>Expenses</button>
+        <button class="nav-link" data-view="checklists"><span class="nav-icon">☑</span>Checklists</button>
+        <button class="nav-link" data-view="reservations"><span class="nav-icon">▣</span>Reservations</button>
+        <button class="nav-link" data-view="decisions"><span class="nav-icon">◉</span>Group polls</button>
+        <button class="nav-link" data-view="files"><span class="nav-icon">↥</span>Files & tickets</button>
+        <button class="nav-link" data-view="crew"><span class="nav-icon">♧</span>Your crew</button>
+      </nav>
+      <div class="trip-list-head"><span>YOUR TRIPS</span><button id="sidebarAddTrip" class="icon-button tiny" aria-label="Create trip">＋</button></div>
+      <div id="tripList" class="trip-list"><div class="side-empty">Your trips will show up here.</div></div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip"><span>✦</span><div><b>A little planning goes a long way.</b><small>Keep the details here. Enjoy the moment out there.</small></div></div>
+        <button id="profileButton" class="profile-button"><span id="userAvatar" class="avatar avatar-me">?</span><span class="profile-copy"><b id="userName">Traveler</b><small id="userEmail">you@example.com</small></span><span class="profile-menu">···</span></button>
+        <div id="profileMenu" class="profile-menu-pop" hidden><button id="signOut">Sign out</button></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button id="mobileMenu" class="icon-button mobile-menu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb"><span>MY SPACE</span><i>/</i><b id="breadcrumbTrip">All trips</b></div>
+        <div class="topbar-right"><span class="sync-status"><i></i> Cloud synced</span><button id="topCreateTrip" class="btn btn-dark btn-small">＋ New trip</button></div>
+      </header>
+      <div id="mainContent" class="main-content"></div>
+    </main>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><div><div class="eyebrow" id="modalEyebrow">LET'S PLAN SOMETHING</div><h2 id="modalTitle">Create a trip</h2></div><button id="modalClose" class="icon-button" aria-label="Close">×</button></div>
+      <div id="modalBody"></div>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script>
+(() => {
+'use strict';
+const SUPABASE_URL = 'https://wjddstgvwjixzpeywjzd.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_otzMxuxiZqSOyzV2tXsazg_HbUnJmah';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const $ = (id) => document.getElementById(id);
+const state = {
+user: null, profile: null, trips: [], trip: null, role: null, members: [],
+view: 'overview', isSignup: false, channel: null, loading: false,
+itinerary: [], expenses: [], splits: [], settlements: [], tasks: [],
+reservations: [], polls: [], options: [], votes: [], comments: [], files: []
+};
+const views = ['overview','itinerary','expenses','checklists','reservations','decisions','files','crew'];
+let toastTimer = null;
+let refreshTimer = null;
+const esc = (value='') => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const initials = (name='Traveler') => name.trim().split(/\s+/).slice(0,2).map(x => x[0] || '').join('').toUpperCase() || 'T';
+const today = () => new Date().toISOString().slice(0,10);
+const money = (value) => {
+const currency = state.trip?.currency_code || 'PHP';
+try { return new Intl.NumberFormat('en-PH',{style:'currency',currency,maximumFractionDigits:2}).format(Number(value || 0)); }
+catch { return '₱' + Number(value || 0).toLocaleString('en-PH',{maximumFractionDigits:2}); }
+};
+const dateLabel = (date, options={month:'short',day:'numeric',year:'numeric'}) => {
+if (!date) return 'Date to be confirmed';
+const d = new Date(`${date.slice(0,10)}T00:00:00`);
+return Number.isNaN(d.getTime()) ? 'Date to be confirmed' : d.toLocaleDateString('en-PH',options);
+};
+const dateRange = (trip) => {
+if (!trip?.start_date && !trip?.end_date) return 'Dates to be confirmed';
+if (trip.start_date && trip.end_date) return `${dateLabel(trip.start_date,{month:'short',day:'numeric'})} – ${dateLabel(trip.end_date,{month:'short',day:'numeric',year:'numeric'})}`;
+return dateLabel(trip.start_date || trip.end_date);
+};
+const memberName = (id) => state.members.find(m => m.user_id === id)?.profile?.display_name || (id === state.user?.id ? state.profile?.display_name : 'Traveler') || 'Traveler';
+const canEdit = () => ['owner','editor'].includes(state.role);
+const isOwner = () => state.role === 'owner';
+function toast(message) {
+$('toast').textContent = message;
+$('toast').classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2800);
+}
+function showError(error, fallback='Something went wrong. Please try again.') {
+console.error(error);
+toast(error?.message || fallback);
+}
+function setBusy(button, busy, label='Saving…') {
+if (!button) return;
+if (busy) {
+button.dataset.originalText = button.innerHTML;
+button.disabled = true;
+button.textContent = label;
+} else {
+button.disabled = false;
+if (button.dataset.originalText) button.innerHTML = button.dataset.originalText;
+delete button.dataset.originalText;
+}
+}
+function setAuthMode(signup) {
+state.isSignup = signup;
+$('displayNameField').hidden = !signup;
+$('authEyebrow').textContent = signup ? 'LET’S GET YOU GOING' : 'WELCOME BACK';
+$('authTitle').innerHTML = signup ? 'Your next trip<br>starts here.' : 'Pick up where<br>the fun starts.';
+$('authSubtitle').textContent = signup ? 'Create an account and bring your crew together.' : 'Sign in to see what your crew is planning.';
+$('authSubmit').innerHTML = signup ? 'Create account <span>↗</span>' : 'Sign in <span>↗</span>';
+$('authSwitchText').textContent = signup ? 'Already have an account?' : 'New to Laag?';
+$('authSwitch').textContent = signup ? 'Sign in' : 'Create an account';
+$('password').autocomplete = signup ? 'new-password' : 'current-password';
+}
+$('authSwitch').addEventListener('click', () => setAuthMode(!state.isSignup));
+$('authForm').addEventListener('submit', async (event) => {
+event.preventDefault();
+const button = $('authSubmit');
+setBusy(button,true,'Please wait…');
+try {
+const email = $('email').value.trim();
+const password = $('password').value;
+if (state.isSignup) {
+const displayName = $('displayName').value.trim();
+if (!displayName) throw new Error('Please enter your name.');
+const {data,error} = await db.auth.signUp({
+email, password,
+options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin + window.location.pathname }
+});
+if (error) throw error;
+if (data.session) {
+toast('Welcome to Laag!');
+await startSession(data.session);
+} else {
+toast('Check your email to confirm your account, then sign in.');
+setAuthMode(false);
+$('password').value = '';
+}
+} else {
+const {data,error} = await db.auth.signInWithPassword({email,password});
+if (error) throw error;
+await startSession(data.session);
+}
+} catch (error) { showError(error,'Unable to authenticate.'); }
+finally { setBusy(button,false); }
+});
+async function startSession(session) {
+if (!session?.user || state.loading) return;
+if (state.user?.id === session.user.id && !$('appShell').hidden) return;
+state.loading = true;
+try {
+state.user = session.user;
+$('authScreen').hidden = true;
+$('appShell').hidden = false;
+await ensureProfile();
+await acceptInviteFromUrl();
+await loadTrips();
+} finally { state.loading = false; }
+}
+async function ensureProfile() {
+const {data,error} = await db.from('profiles').select('*').eq('id',state.user.id).maybeSingle();
+if (error) throw error;
+if (data) state.profile = data;
+else {
+const preferred = state.user.user_metadata?.display_name || state.user.email?.split('@')[0] || 'Traveler';
+const {data:created,error:createError} = await db.from('profiles').insert({id:state.user.id,display_name:preferred}).select().single();
+if (createError) throw createError;
+state.profile = created;
+}
+$('userName').textContent = state.profile.display_name;
+$('userEmail').textContent = state.user.email || '';
+$('userAvatar').textContent = initials(state.profile.display_name);
+}
+async function hashToken(token) {
+const bytes = new TextEncoder().encode(token);
+const digest = await crypto.subtle.digest('SHA-256',bytes);
+return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+async function acceptInviteFromUrl() {
+const params = new URLSearchParams(window.location.search);
+const raw = params.get('invite');
+if (!raw) return;
+try {
+const tokenHash = await hashToken(raw);
+const {data,error} = await db.rpc('join_trip_with_invite',{p_token_hash:tokenHash});
+if (error) throw error;
+const url = new URL(window.location.href); url.searchParams.delete('invite');
+window.history.replaceState({},'',url.toString());
+toast('You joined the trip! Welcome aboard.');
+state.pendingTripId = data;
+} catch (error) {
+const url = new URL(window.location.href); url.searchParams.delete('invite');
+window.history.replaceState({},'',url.toString());
+toast(error.message || 'That invitation link is no longer valid.');
+}
+}
+async function loadTrips() {
+$('breadcrumbTrip').textContent = 'Your trips';
+const {data,error} = await db.from('trips').select('*').order('created_at',{ascending:false});
+if (error) throw error;
+state.trips = data || [];
+if (state.pendingTripId) {
+state.trip = state.trips.find(t => t.id === state.pendingTripId) || null;
+state.pendingTripId = null;
+} else if (state.trip) {
+state.trip = state.trips.find(t => t.id === state.trip.id) || null;
+}
+if (!state.trip && state.trips.length) state.trip = state.trips[0];
+renderTripList();
+if (state.trip) await loadTripData();
+else { stopRealtime(); state.members=[]; render(); }
+}
+function renderTripList() {
+$('tripList').innerHTML = state.trips.length ? state.trips.map(trip => `
+<button class="trip-item ${state.trip?.id===trip.id?'active':''}" data-trip-id="${trip.id}">
+<span class="trip-dot"></span><span>${esc(trip.name)}</span>
+</button>`).join('') : '<div class="side-empty">No trips yet. Create one to begin.</div>';
+document.querySelectorAll('[data-trip-id]').forEach(button => button.addEventListener('click', async () => {
+const next = state.trips.find(t => t.id === button.dataset.tripId);
+if (!next) return;
+state.trip = next; state.view = 'overview'; renderTripList(); await loadTripData();
+$('sidebar').classList.remove('open');
+}));
+}
+function stopRealtime() {
+if (state.channel) db.removeChannel(state.channel);
+state.channel = null;
+}
+function subscribeRealtime() {
+stopRealtime();
+if (!state.trip) return;
+const tripId = state.trip.id;
+const channel = db.channel(`Laag-trip-${tripId}`);
+const tripScoped = ['trip_members','itinerary_items','expenses','checklist_items','reservations','polls','trip_comments'];
+tripScoped.forEach(table => channel.on('postgres_changes',{event:'*',schema:'public',table,filter:`trip_id=eq.${tripId}`},scheduleRefresh));
+['poll_votes','poll_options'].forEach(table => channel.on('postgres_changes',{event:'*',schema:'public',table},scheduleRefresh));
+channel.on('postgres_changes',{event:'*',schema:'public',table:'trips',filter:`id=eq.${tripId}`},scheduleRefresh);
+state.channel = channel.subscribe();
+}
+function scheduleRefresh() {
+clearTimeout(refreshTimer);
+refreshTimer = setTimeout(() => loadTripData({silent:true}).catch(error => console.warn(error)),450);
+}
+async function loadTripData({silent=false}={}) {
+if (!state.trip) return;
+const id = state.trip.id;
+if (!silent) $('mainContent').innerHTML = '<div class="empty-inline">Loading your trip workspace…</div>';
+const queries = await Promise.all([
+db.from('trip_members').select('trip_id,user_id,role,joined_at').eq('trip_id',id),
+db.from('itinerary_items').select('*').eq('trip_id',id).order('activity_date',{ascending:true}).order('start_time',{ascending:true}),
+db.from('expenses').select('*').eq('trip_id',id).order('expense_date',{ascending:false}),
+db.from('settlements').select('*').eq('trip_id',id).order('created_at',{ascending:false}),
+db.from('checklist_items').select('*').eq('trip_id',id).order('created_at',{ascending:true}),
+db.from('reservations').select('*').eq('trip_id',id).order('start_at',{ascending:true,nullsFirst:false}),
+db.from('polls').select('*').eq('trip_id',id).order('created_at',{ascending:false}),
+db.from('trip_comments').select('*').eq('trip_id',id).order('created_at',{ascending:false}).limit(30)
+]);
+const failed = queries.find(q => q.error);
+if (failed?.error) throw failed.error;
+[state.members,state.itinerary,state.expenses,state.settlements,state.tasks,state.reservations,state.polls,state.comments] = queries.map(q=>q.data||[]);
+state.role = state.members.find(m=>m.user_id===state.user.id)?.role || null;
+const userIds = [...new Set([...state.members.map(m=>m.user_id),...state.expenses.map(e=>e.paid_by_user_id),...state.tasks.map(t=>t.assigned_to).filter(Boolean)])];
+if (userIds.length) {
+const {data,error} = await db.from('profiles').select('id,display_name,avatar_url').in('id',userIds);
+if (error) throw error;
+const byId = Object.fromEntries((data||[]).map(p=>[p.id,p]));
+state.members = state.members.map(m=>({...m,profile:byId[m.user_id] || {display_name:'Traveler'}}));
+} else state.members = [];
+const expenseIds = state.expenses.map(e=>e.id);
+if (expenseIds.length) {
+const {data,error} = await db.from('expense_splits').select('*').in('expense_id',expenseIds);
+if (error) throw error;
+state.splits = data || [];
+} else state.splits=[];
+const pollIds = state.polls.map(p=>p.id);
+if (pollIds.length) {
+const [options,votes] = await Promise.all([
+db.from('poll_options').select('*').in('poll_id',pollIds),
+db.from('poll_votes').select('*').in('poll_id',pollIds)
+]);
+if (options.error) throw options.error;
+if (votes.error) throw votes.error;
+state.options = options.data || []; state.votes = votes.data || [];
+} else { state.options=[]; state.votes=[]; }
+if (!silent) subscribeRealtime();
+if (state.trip) $('breadcrumbTrip').textContent = state.trip.name;
+renderTripList();
+render();
+}
+function navigate(view) {
+if (!views.includes(view)) return;
+state.view = view;
+document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+$('sidebar').classList.remove('open');
+render();
+window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav-link').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
+$('mobileMenu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+$('sidebarAddTrip').addEventListener('click',openTripModal);
+$('topCreateTrip').addEventListener('click',openTripModal);
+$('profileButton').addEventListener('click',()=>$('profileMenu').hidden=!$('profileMenu').hidden);
+$('signOut').addEventListener('click',async()=>{await db.auth.signOut();stopRealtime();state.user=null;state.trip=null;$('appShell').hidden=true;$('authScreen').hidden=false;setAuthMode(false);});
+function render() {
+if (!state.trip) { renderNoTrips(); return; }
+if (state.view==='overview') renderOverview();
+if (state.view==='itinerary') renderItinerary();
+if (state.view==='expenses') renderExpenses();
+if (state.view==='checklists') renderChecklists();
+if (state.view==='reservations') renderReservations();
+if (state.view==='decisions') renderPolls();
+if (state.view==='files') renderFiles();
+if (state.view==='crew') renderCrew();
+document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===state.view));
+}
+function renderNoTrips() {
+$('breadcrumbTrip').textContent='Your trips';
+$('mainContent').innerHTML = `
+<div class="welcome-row"><div><div class="eyebrow">YOUR LITTLE TRAVEL HQ</div><h1>Good things are ahead, ${esc(state.profile?.display_name?.split(' ')[0]||'traveler')}.</h1><p class="page-subtitle">A trip feels better when everyone knows the plan.</p></div><button class="btn btn-primary" data-action="new-trip">＋ Create your first trip</button></div>
+<div class="empty-state"><div class="empty-symbol">✳</div><h2>Your next adventure starts here.</h2><p>Create a shared trip, invite your friends, and keep the plans, bookings, checklist and expenses in one place. No more searching through a hundred chat messages.</p><button class="btn btn-primary" data-action="new-trip">Create a trip <span>↗</span></button></div>
+<div class="footer-note">Made for the memories, not the group chat. <span>✦</span></div>`;
+$('mainContent').querySelectorAll('[data-action="new-trip"]').forEach(b=>b.addEventListener('click',openTripModal));
+}
+function avatarStack() {
+const people = state.members.slice(0,5);
+if (!people.length) return '';
+return `<div class="avatar-stack">${people.map(m=>`<span class="avatar" title="${esc(m.profile?.display_name||'Traveler')}">${esc(initials(m.profile?.display_name))}</span>`).join('')}</div>`;
+}
+function getBalances() {
+const balances = Object.fromEntries(state.members.map(m=>[m.user_id,0]));
+state.expenses.forEach(expense=>{
+balances[expense.paid_by_user_id]=(balances[expense.paid_by_user_id]||0)+Number(expense.amount);
+state.splits.filter(s=>s.expense_id===expense.id).forEach(split=>{
+balances[split.user_id]=(balances[split.user_id]||0)-Number(split.share_amount);
+});
+});
+state.settlements.filter(s=>s.settled_at).forEach(settlement=>{
+balances[settlement.from_user_id]=(balances[settlement.from_user_id]||0)+Number(settlement.amount);
+balances[settlement.to_user_id]=(balances[settlement.to_user_id]||0)-Number(settlement.amount);
+});
+return balances;
+}
+function renderOverview() {
+const spent = state.expenses.reduce((n,e)=>n+Number(e.amount),0);
+const done = state.tasks.filter(t=>t.is_done).length;
+const nextActivities = state.itinerary.filter(a=>!a.activity_date||a.activity_date>=today()).slice(0,4);
+const budget = Number(state.trip.budget_amount||0);
+const pct = budget>0 ? Math.min(100,spent/budget*100) : 0;
+$('mainContent').innerHTML = `
+<div class="welcome-row"><div><div class="eyebrow">YOUR LITTLE TRAVEL HQ</div><h1>Let’s make this one count.</h1><p class="page-subtitle">Everything your crew needs, all in one place.</p></div><div class="welcome-actions">${isOwner()?'<button class="btn btn-outline" data-action="edit-trip">Edit trip</button>':''}<button class="btn btn-outline" data-action="invite">♧ Invite friends</button>${canEdit()?'<button class="btn btn-primary" data-action="add-activity">＋ Add to itinerary</button>':''}</div></div>
+<section class="trip-hero"><div class="hero-copy"><div class="hero-overline">✦ THE CREW IS GOING PLACES</div><h2>${esc(state.trip.name)}</h2><div class="hero-destination">${esc(state.trip.destination||'Destination to be decided')} ${state.trip.description?`· ${esc(state.trip.description)}`:''}</div><div class="hero-dates"><span>◷ &nbsp;${esc(dateRange(state.trip))}</span><span>♧ &nbsp;${state.members.length} ${state.members.length===1?'traveler':'travelers'}</span></div></div><div class="hero-side">${avatarStack()}<small>${state.members.length} ${state.members.length===1?'person':'people'} on this trip</small></div></section>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-top">TOTAL SPENT <span class="stat-icon">₱</span></div><div class="stat-value">${money(spent)}</div><div class="stat-note">${state.expenses.length} shared ${state.expenses.length===1?'expense':'expenses'}</div></div>
+<div class="stat-card"><div class="stat-top">TRIP BUDGET <span class="stat-icon">◫</span></div><div class="stat-value">${budget?money(budget):'Not set'}</div><div class="stat-note">${budget?`${Math.max(0,budget-spent).toLocaleString('en-PH')} remaining`:'Add a budget in trip details'}</div></div>
+<div class="stat-card"><div class="stat-top">PLANNED MOMENTS <span class="stat-icon">✦</span></div><div class="stat-value">${state.itinerary.length}</div><div class="stat-note">${state.itinerary.filter(a=>a.activity_date===today()).length} scheduled today</div></div>
+<div class="stat-card"><div class="stat-top">PREP PROGRESS <span class="stat-icon">☑</span></div><div class="stat-value">${state.tasks.length?Math.round(done/state.tasks.length*100):0}%</div><div class="stat-note">${done} of ${state.tasks.length} tasks completed</div></div>
+</div>
+<div class="content-grid">
+<div class="panel"><div class="panel-heading"><div><div class="eyebrow small">THE GOOD STUFF</div><h3>Coming up on the itinerary</h3></div><button class="inline-link" data-action="view-itinerary">View itinerary ↗</button></div>
+${nextActivities.length?`<div class="activity-list">${nextActivities.map(a=>`<div class="activity-row"><div class="activity-time">${a.start_time?esc(a.start_time.slice(0,5)):'Time TBD'}<br><span>${esc(dateLabel(a.activity_date,{month:'short',day:'numeric'}))}</span></div><span class="timeline-dot"></span><div class="activity-detail"><b>${esc(a.title)}</b><p>${esc(a.location||a.notes||'Details to come')}</p></div><div class="activity-cost">${Number(a.cost)?money(a.cost):''}</div></div>`).join('')}</div>`:'<div class="empty-inline"><strong>No itinerary plans yet.</strong>Add the first activity and let the fun begin.</div>'}
+</div>
+<div class="panel"><div class="panel-heading"><div><div class="eyebrow small">YOUR TRAVEL CREW</div><h3>Who’s coming along</h3></div><button class="inline-link" data-action="view-crew">See all ↗</button></div>
+${state.members.slice(0,5).map(m=>`<div class="crew-mini"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="crew-text"><b>${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.role)}</small></span><span class="role-tag">${esc(m.role.toUpperCase())}</span></div>`).join('')||'<div class="empty-inline">Your crew will appear here.</div>'}
+<div class="section-gap"><div class="panel-heading"><div><div class="eyebrow small">BUDGET CHECK</div><h3>Trip spending</h3></div></div><div class="budget-line"><span>${money(spent)} spent</span><span>${budget?money(budget):'No budget set'}</span></div><div class="budget-bar"><i style="width:${pct}%"></i></div><div class="budget-line"><span>${budget?`${pct.toFixed(0)}% of budget used`:'Set a budget to track spending'}</span><span>${budget?money(Math.max(0,budget-spent))+' left':''}</span></div></div>
+</div>
+<div class="panel"><div class="panel-heading"><div><div class="eyebrow small">ONE LESS THING TO REMEMBER</div><h3>Trip checklist</h3></div><button class="inline-link" data-action="view-checklists">Open list ↗</button></div>
+${state.tasks.slice(0,5).map(t=>`<label class="task-line ${t.is_done?'done':''}"><input type="checkbox" data-task-toggle="${t.id}" ${t.is_done?'checked':''}><span>${esc(t.title)}</span><small>${t.is_done?'Done':'To do'}</small></label>`).join('')||'<div class="empty-inline">No tasks yet. Add a few before the trip.</div>'}
+</div>
+<div class="panel"><div class="panel-heading"><div><div class="eyebrow small">KEEP THE CONVERSATION HERE</div><h3>Trip notes</h3></div><span class="soft-tag">CREW SPACE</span></div>
+<div class="comment-list">${state.comments.slice(0,3).map(c=>`<div class="comment"><span class="avatar">${esc(initials(memberName(c.author_id)))}</span><div class="comment-body"><b>${esc(memberName(c.author_id))}</b><small>${esc(new Date(c.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small><p>${esc(c.body)}</p></div></div>`).join('')||'<div class="empty-inline">A place for updates, reminders and little ideas.</div>'}</div>
+<form id="commentForm" class="comment-form"><input name="body" maxlength="2000" placeholder="Leave a note for the crew…" required><button type="submit">Send</button></form>
+</div>
+</div><div class="footer-note">Made for the memories, not the group chat. <span>✦</span></div>`;
+bindCommonActions();
+bindTaskCheckboxes();
+$('commentForm').addEventListener('submit',submitComment);
+}
+function renderItinerary() {
+const groups = new Map();
+state.itinerary.forEach(a=>{const key=a.activity_date||'unscheduled';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(a);});
+const html = [...groups.entries()].map(([date,items])=>`<div class="day-heading"><div><span class="day-label">${date==='unscheduled'?'DATE TO BE CONFIRMED':esc(dateLabel(date,{weekday:'long',month:'long',day:'numeric',year:'numeric'})).toUpperCase()}</span><h3>${date==='unscheduled'?'Unscheduled ideas':`Day ${[...groups.keys()].indexOf(date)+1} · ${items.length} ${items.length===1?'plan':'plans'}`}</h3></div></div>${items.map(a=>`<article class="itinerary-item"><div class="time">${a.start_time?esc(a.start_time.slice(0,5)):'TIME TBD'}${a.end_time?`<br>– ${esc(a.end_time.slice(0,5))}`:''}</div><div class="bar"></div><div class="item-main"><b>${esc(a.title)}</b><p>${esc(a.location||'Location to be confirmed')}${a.notes?` · ${esc(a.notes)}`:''}</p><div class="item-meta"><span>${esc(a.category)}</span>${Number(a.cost)?`<span>${money(a.cost)}</span>`:''}</div></div><div class="item-actions">${a.location?`<a class="small-action" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.location)}">Map ↗</a>`:''}${canEdit()?`<button class="small-action" data-delete-itinerary="${a.id}">Delete</button>`:''}</div></article>`).join('')}`).join('');
+$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">A PLAN EVERYONE CAN SEE</div><h1>Itinerary</h1><p class="page-subtitle">Keep the days flowing and the good plans in one place.</p></div><div class="view-actions">${canEdit()?'<button class="btn btn-primary" data-action="add-activity">＋ Add activity</button>':''}</div></div>${html||'<div class="empty-state"><div class="empty-symbol">☷</div><h2>Make the first plan.</h2><p>Add a place, a time, and whatever notes your crew needs. Everyone in the trip can see the latest version.</p>'+ (canEdit()?'<button class="btn btn-primary" data-action="add-activity">Add an activity ↗</button>':'') +'</div>'}<div class="footer-note">Leave room for spontaneous detours. <span>✦</span></div>`;
+bindCommonActions();
+document.querySelectorAll('[data-delete-itinerary]').forEach(b=>b.addEventListener('click',()=>deleteRow('itinerary_items',b.dataset.deleteItinerary)));
+}
+function renderExpenses() {
+const spent=state.expenses.reduce((n,e)=>n+Number(e.amount),0),budget=Number(state.trip.budget_amount||0),balances=getBalances();
+$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">NO AWKWARD MATH LATER</div><h1>Shared expenses</h1><p class="page-subtitle">Track what everyone pays and keep the split transparent.</p></div><div class="view-actions">${canEdit()?'<button class="btn btn-primary" data-action="add-expense">＋ Add expense</button>':''}</div></div>
+<div class="money-grid"><div class="money-box"><small>TOTAL SPENT</small><strong>${money(spent)}</strong><span>${state.expenses.length} expense entries</span></div><div class="money-box"><small>TRIP BUDGET</small><strong>${budget?money(budget):'Not set'}</strong><span>${budget?money(Math.max(0,budget-spent))+' remaining':'Add a budget when editing trip details'}</span></div><div class="money-box"><small>YOUR NET BALANCE</small><strong class="${(balances[state.user.id]||0)>=0?'positive':'negative'}">${money(balances[state.user.id]||0)}</strong><span>${(balances[state.user.id]||0)>=0?'You are owed overall':'Your share is outstanding overall'}</span></div></div>
+<div class="content-grid"><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">THE BREAKDOWN</div><h3>Expense history</h3></div><span class="soft-tag">${state.expenses.length} entries</span></div>${state.expenses.length?`<div class="table-wrap"><table><thead><tr><th>EXPENSE</th><th>PAID BY</th><th>CATEGORY</th><th>DATE</th><th class="right">AMOUNT</th></tr></thead><tbody>${state.expenses.map(e=>`<tr><td><b>${esc(e.title)}</b><small>${esc(e.notes||'Shared expense')}</small></td><td>${esc(memberName(e.paid_by_user_id))}</td><td>${esc(e.category)}</td><td>${esc(dateLabel(e.expense_date,{month:'short',day:'numeric'}))}</td><td class="right">${money(e.amount)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty-inline">No expenses yet. Log the first shared cost when someone pays.</div>'}</div>
+<div class="panel"><div class="panel-heading"><div><div class="eyebrow small">SETTLE UP</div><h3>Who's owed what</h3></div></div>${state.members.map(m=>{const v=balances[m.user_id]||0;return `<div class="balance-row"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="balance-name">${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</span><strong class="${v>=0?'positive':'negative'}">${v>=0?'+':'−'}${money(Math.abs(v))}</strong></div>`;}).join('')||'<div class="empty-inline">Balances appear after an expense is added.</div>'}<p class="subtle-note">Amounts use an equal split among current trip members. Net balances include recorded repayments.</p>${canEdit()?'<button class="btn btn-outline btn-small" data-action="settlement">＋ Record repayment</button>':''}</div></div>`;
+bindCommonActions();
+}
+function renderChecklists() {
+const groups = [...new Set(state.tasks.map(t=>t.list_name||'Before you go'))];
+const done=state.tasks.filter(t=>t.is_done).length;
+$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">SHARE THE PREP WORK</div><h1>Trip checklists</h1><p class="page-subtitle">No one has to remember everything on their own.</p></div><div class="view-actions">${canEdit()?'<button class="btn btn-primary" data-action="add-task">＋ Add task</button>':''}</div></div><div class="money-grid"><div class="money-box"><small>PROGRESS</small><strong>${state.tasks.length?Math.round(done/state.tasks.length*100):0}%</strong><span>${done} of ${state.tasks.length} tasks done</span></div><div class="money-box"><small>TO DO</small><strong>${state.tasks.length-done}</strong><span>Things left to prepare</span></div><div class="money-box"><small>LISTS</small><strong>${groups.length}</strong><span>Shared checklists</span></div></div>
+<div class="checklist-grid">${groups.map(group=>`<section class="panel"><div class="panel-heading"><div><div class="eyebrow small">GETTING READY</div><h3>${esc(group)}</h3></div><span class="soft-tag">${state.tasks.filter(t=>t.list_name===group&&t.is_done).length}/${state.tasks.filter(t=>t.list_name===group).length}</span></div>${state.tasks.filter(t=>t.list_name===group).map(t=>`<label class="checklist-item ${t.is_done?'done':''}"><input type="checkbox" data-task-toggle="${t.id}" ${t.is_done?'checked':''}><span>${esc(t.title)}<small>${t.assigned_to?`Assigned to ${esc(memberName(t.assigned_to))}`:'Unassigned'}${t.due_date?` · Due ${esc(dateLabel(t.due_date,{month:'short',day:'numeric'}))}`:''}</small></span>${canEdit()?`<button type="button" class="small-action" data-delete-task="${t.id}">×</button>`:''}</label>`).join('')}</section>`).join('')||'<div class="empty-state"><div class="empty-symbol">☑</div><h2>Let’s get ready.</h2><p>Create a shared packing list or pre-trip tasks and assign them to your travel crew.</p>'+ (canEdit()?'<button class="btn btn-primary" data-action="add-task">Add the first task ↗</button>':'') +'</div>'}</div>`;
+bindCommonActions(); bindTaskCheckboxes();
+document.querySelectorAll('[data-delete-task]').forEach(b=>b.addEventListener('click',()=>deleteRow('checklist_items',b.dataset.deleteTask)));
+}
+function renderReservations() {
+$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">ALL THE IMPORTANT DETAILS</div><h1>Reservations</h1><p class="page-subtitle">Flights, stays, tours and booking references together.</p></div><div class="view-actions">${canEdit()?'<button class="btn btn-primary" data-action="add-reservation">＋ Add reservation</button>':''}</div></div><div class="reservation-grid">${state.reservations.map(r=>`<article class="reservation-card"><div class="reservation-top"><span class="reservation-icon">${r.reservation_type==='flight'?'✈':r.reservation_type==='stay'?'⌂':r.reservation_type==='activity'?'✦':'▣'}</span><span class="status ${r.status}">${esc(r.status.toUpperCase())}</span></div><div class="eyebrow small">${esc(r.reservation_type.toUpperCase())}${r.provider?` · ${esc(r.provider)}`:''}</div><h3>${esc(r.title)}</h3><p>${esc(r.location||'Location to be confirmed')}</p><div class="reservation-info"><span>WHEN<b>${r.start_at?esc(new Date(r.start_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):'To be confirmed'}</b></span><span>AMOUNT<b>${Number(r.amount)?money(r.amount):'Not listed'}</b></span></div><div class="reservation-footer"><span>Ref. <b>${esc(r.confirmation_code||'—')}</b></span><span>${esc(memberName(r.created_by))}</span></div>${r.notes?`<p class="subtle-note">${esc(r.notes)}</p>`:''}${canEdit()?`<div style="margin-top:10px"><button class="small-action" data-delete-reservation="${r.id}">Remove</button></div>`:''}</article>`).join('')||`<div class="empty-state"><div class="empty-symbol">▣</div><h2>Your bookings, all together.</h2><p>Add flight details, accommodation, activities and confirmations here so your crew can find them later.</p>${canEdit()?'<button class="btn btn-primary" data-action="add-reservation">Add a reservation ↗</button>':''}</div>`}</div>`;
+bindCommonActions();
+document.querySelectorAll('[data-delete-reservation]').forEach(b=>b.addEventListener('click',()=>deleteRow('reservations',b.dataset.deleteReservation)));
+}
+function renderPolls() {
+$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">DECIDE AS A CREW</div><h1>Group polls</h1><p class="page-subtitle">Get everyone's vote before you lock in the plan.</p></div><div class="view-actions">${canEdit()?'<button class="btn btn-primary" data-action="add-poll">＋ Create a poll</button>':''}</div></div><div class="poll-grid">${state.polls.map(p=>{const opts=state.options.filter(o=>o.poll_id===p.id);const votes=state.votes.filter(v=>v.poll_id===p.id);const myVote=votes.find(v=>v.user_id===state.user.id);return `<section class="panel poll-card"><div class="panel-heading"><div><div class="eyebrow small">${p.is_closed?'POLL CLOSED':'CREW VOTE'}</div><h3>${esc(p.question)}</h3></div><span class="status ${p.is_closed?'cancelled':'confirmed'}">${p.is_closed?'CLOSED':'OPEN'}</span></div>${opts.map(o=>{const count=votes.filter(v=>v.option_id===o.id).length;const pct=votes.length?Math.round(count/votes.length*100):0;return `<div class="poll-option"><div class="poll-option-top"><b>${esc(o.label)}</b><small>${count} vote${count===1?'':'s'} · ${pct}%</small></div><div class="poll-track"><i style="width:${pct}%"></i></div>${!p.is_closed?`<button class="poll-vote" data-vote="${p.id}" data-option="${o.id}">${myVote?.option_id===o.id?'Your vote ✓':'Vote for this'}</button>`:''}</div>`;}).join('')||'<div class="empty-inline">No options were added to this poll.</div>'}</section>`;}).join('')||`<div class="empty-state"><div class="empty-symbol">◉</div><h2>Let the group decide.</h2><p>Make a quick poll for dinner spots, activities, travel dates, or anything your crew can't agree on.</p>${canEdit()?'<button class="btn btn-primary" data-action="add-poll">Create your first poll ↗</button>':''}</div>`}</div>`;
+bindCommonActions();
+document.querySelectorAll('[data-vote]').forEach(b=>b.addEventListener('click',async()=>{
+try { const {error}=await db.from('poll_votes').upsert({poll_id:b.dataset.vote,option_id:b.dataset.option,user_id:state.user.id},{onConflict:'poll_id,user_id'}); if(error)throw error; toast('Your vote is in!'); await loadTripData({silent:true}); }
+catch(error){showError(error);}
+}));
+}
+async function loadFiles() {
+if (!state.trip) return;
+const {data,error}=await db.storage.from('trip-files').list(state.trip.id,{limit:100,sortBy:{column:'created_at',order:'desc'}});
+if(error) throw error;
+state.files=(data||[]).filter(f=>f.name && f.name!=='placeholder');
+}
+async function renderFiles() {
+try { await loadFiles(); } catch(error){showError(error,'Unable to load trip files.');}
+$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">KEEP THE IMPORTANT THINGS CLOSE</div><h1>Files & tickets</h1><p class="page-subtitle">Store booking PDFs, screenshots and useful trip documents privately.</p></div></div><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">PRIVATE TRIP STORAGE</div><h3>Shared documents</h3></div>${canEdit()?'<span class="soft-tag">15 MB MAX PER FILE</span>':''}</div>${canEdit()?`<form id="fileUploadForm" class="file-upload"><p style="font-size:11px;font-weight:700;margin:0 0 10px">Choose a ticket, PDF or trip photo</p><input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><button class="btn btn-primary btn-small" type="submit" style="margin-left:8px">Upload file</button><p class="subtle-note">Only trip members can access files. Keep sensitive identity documents off shared trip storage.</p></form>`:''}<div class="file-grid" style="margin-top:16px">${state.files.map(f=>`<div class="file-card"><span class="file-icon">${f.name.toLowerCase().endsWith('.pdf')?'▤':'▧'}</span><b>${esc(f.name)}</b><small>${(f.metadata?.size?Math.round(f.metadata.size/1024):0).toLocaleString()} KB · ${esc(f.created_at?dateLabel(f.created_at):'Uploaded')}</small><button class="small-action" data-download-file="${esc(f.name)}">Open / download ↗</button></div>`).join('')||'<div class="empty-inline" style="grid-column:1/-1">No files uploaded yet. Add flight confirmations, booking PDFs or activity tickets.</div>'}</div></div>`;
+bindCommonActions();
+const form=$('fileUploadForm');
+if(form) form.addEventListener('submit',async event=>{
+event.preventDefault(); const file=form.elements.file.files[0]; if(!file)return;
+if(file.size>15*1024*1024){toast('That file is over the 15 MB limit.');return;}
+if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){toast('Only JPG, PNG, WEBP and PDF files are allowed.');return;}
+const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-').slice(-100);
+const path=`${state.trip.id}/${crypto.randomUUID()}-${safeName}`;
+const button=form.querySelector('button'); setBusy(button,true,'Uploading…');
+try { const {error}=await db.storage.from('trip-files').upload(path,file,{contentType:file.type,upsert:false}); if(error)throw error; toast('File uploaded to this trip.'); await renderFiles(); }
+catch(error){showError(error,'File upload failed.');} finally {setBusy(button,false);}
+});
+document.querySelectorAll('[data-download-file]').forEach(b=>b.addEventListener('click',async()=>{
+try{const {data,error}=await db.storage.from('trip-files').createSignedUrl(`${state.trip.id}/${b.dataset.downloadFile}`,60);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');}catch(error){showError(error,'Unable to open this file.');}
+}));
+}
+function renderCrew() {
+$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">THE PEOPLE MAKE THE TRIP</div><h1>Your travel crew</h1><p class="page-subtitle">See who's in, and make sure everyone has the right access.</p></div><div class="view-actions">${isOwner()?'<button class="btn btn-primary" data-action="invite">♧ Invite friends</button>':''}</div></div><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">TRIP MEMBERS</div><h3>${state.members.length} ${state.members.length===1?'traveler':'travelers'}</h3></div><span class="soft-tag">${esc(state.role||'member').toUpperCase()}</span></div><div class="crew-table">${state.members.map(m=>`<div class="crew-member"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="member-detail"><b>${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.user_id===state.user.id?state.user.email:'Trip member')} · Joined ${esc(dateLabel(m.joined_at))}</small></span>${isOwner()&&m.user_id!==state.user.id&&m.role!=='owner'?`<select class="role-select" data-member-role="${m.user_id}"><option value="editor" ${m.role==='editor'?'selected':''}>Editor</option><option value="viewer" ${m.role==='viewer'?'selected':''}>Viewer</option></select><button class="small-action" data-remove-member="${m.user_id}">Remove</button>`:`<span class="role-tag">${esc(m.role.toUpperCase())}</span>`}</div>`).join('')}</div><p class="subtle-note">Owners manage the trip and members. Editors can update the itinerary and trip details. Viewers can see trip information, vote in polls and leave comments.</p></div>`;
+bindCommonActions();
+document.querySelectorAll('[data-member-role]').forEach(sel=>sel.addEventListener('change',async()=>{
+try{const {error}=await db.from('trip_members').update({role:sel.value}).eq('trip_id',state.trip.id).eq('user_id',sel.dataset.memberRole);if(error)throw error;toast('Member access updated.');await loadTripData({silent:true});}catch(error){showError(error);}
+}));
+document.querySelectorAll('[data-remove-member]').forEach(b=>b.addEventListener('click',async()=>{
+if(!confirm('Remove this person from the trip? They will lose access to trip details and files.'))return;
+try{const {error}=await db.from('trip_members').delete().eq('trip_id',state.trip.id).eq('user_id',b.dataset.removeMember);if(error)throw error;toast('Member removed.');await loadTripData({silent:true});}catch(error){showError(error);}
+}));
+}
+function bindCommonActions() {
+document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>{
+const action=button.dataset.action;
+if(action==='new-trip')openTripModal();
+if(action==='edit-trip')openEditTripModal();
+if(action==='invite')openInviteModal();
+if(action==='add-activity')openActivityModal();
+if(action==='add-expense')openExpenseModal();
+if(action==='add-task')openTaskModal();
+if(action==='add-reservation')openReservationModal();
+if(action==='add-poll')openPollModal();
+if(action==='settlement')openSettlementModal();
+if(action==='view-itinerary')navigate('itinerary');
+if(action==='view-crew')navigate('crew');
+if(action==='view-checklists')navigate('checklists');
+}));
+}
+function bindTaskCheckboxes() {
+document.querySelectorAll('[data-task-toggle]').forEach(input=>input.addEventListener('change',async()=>{
+try{const {error}=await db.from('checklist_items').update({is_done:input.checked}).eq('id',input.dataset.taskToggle);if(error)throw error;await loadTripData({silent:true});}
+catch(error){input.checked=!input.checked;showError(error);}
+}));
+}
+function openModal(title,eyebrow,html,onSubmit) {
+$('modalTitle').textContent=title; $('modalEyebrow').textContent=eyebrow; $('modalBody').innerHTML=html; $('modalBackdrop').hidden=false;
+$('modalClose').focus();
+const form=$('modalBody').querySelector('form');
+if(form&&onSubmit)form.addEventListener('submit',async event=>{event.preventDefault();const button=form.querySelector('[type="submit"]');setBusy(button,true);try{await onSubmit(new FormData(form));}catch(error){showError(error);}finally{setBusy(button,false);}});
+}
+function closeModal(){ $('modalBackdrop').hidden=true; $('modalBody').innerHTML=''; }
+$('modalClose').addEventListener('click',closeModal);
+$('modalBackdrop').addEventListener('click',event=>{if(event.target===$('modalBackdrop'))closeModal();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal();});
+function openTripModal() {
+openModal('Create a new trip','LET’S PLAN SOMETHING','<form class="modal-form"><div class="field"><label>TRIP NAME</label><input name="name" required maxlength="100" placeholder="e.g. Long weekend in Siquijor"></div><div class="field"><label>DESTINATION</label><input name="destination" placeholder="Where are you headed?"></div><div class="form-row"><div class="field"><label>START DATE</label><input type="date" name="start_date"></div><div class="field"><label>END DATE</label><input type="date" name="end_date"></div></div><div class="form-row"><div class="field"><label>GROUP BUDGET</label><input type="number" name="budget_amount" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>CURRENCY</label><select name="currency_code"><option value="PHP">PHP · Philippine peso</option><option value="USD">USD · US dollar</option><option value="VND">VND · Vietnamese đồng</option><option value="SGD">SGD · Singapore dollar</option><option value="THB">THB · Thai baht</option><option value="JPY">JPY · Japanese yen</option><option value="EUR">EUR · Euro</option></select></div></div><div class="field"><label>A LITTLE NOTE (OPTIONAL)</label><textarea name="description" rows="2" placeholder="The plan, the vibe, or anything the crew should know"></textarea></div><button class="btn btn-primary modal-submit" type="submit">Create trip ↗</button></form>',async form=>{
+const start=form.get('start_date')||null,end=form.get('end_date')||null;
+if(start&&end&&end<start)throw new Error('End date should be on or after the start date.');
+const payload={name:String(form.get('name')).trim(),destination:String(form.get('destination')||'').trim(),description:String(form.get('description')||'').trim(),start_date:start,end_date:end,budget_amount:Number(form.get('budget_amount')||0),currency_code:String(form.get('currency_code')||'PHP'),owner_id:state.user.id};
+const {data,error}=await db.from('trips').insert(payload).select().single();if(error)throw error;
+const {error:memberError}=await db.from('trip_members').insert({trip_id:data.id,user_id:state.user.id,role:'owner'});
+if(memberError){await db.from('trips').delete().eq('id',data.id);throw memberError;}
+closeModal();state.trip=data;state.view='overview';await loadTrips();toast('Your trip workspace is ready.');
+});
+}
+function openEditTripModal() {
+if(!isOwner())return;
+const t=state.trip;
+openModal('Edit trip details','KEEP THE CREW IN THE LOOP',`<form class="modal-form"><div class="field"><label>TRIP NAME</label><input name="name" required maxlength="100" value="${esc(t.name)}"></div><div class="field"><label>DESTINATION</label><input name="destination" value="${esc(t.destination||'')}"></div><div class="form-row"><div class="field"><label>START DATE</label><input type="date" name="start_date" value="${esc(t.start_date||'')}"></div><div class="field"><label>END DATE</label><input type="date" name="end_date" value="${esc(t.end_date||'')}"></div></div><div class="form-row"><div class="field"><label>GROUP BUDGET</label><input type="number" min="0" step="0.01" name="budget_amount" value="${Number(t.budget_amount||0)}"></div><div class="field"><label>CURRENCY</label><select name="currency_code">${['PHP','USD','VND','SGD','THB','JPY','EUR'].map(c=>`<option value="${c}" ${t.currency_code===c?'selected':''}>${c}</option>`).join('')}</select></div></div><div class="field"><label>DESCRIPTION</label><textarea name="description" rows="2">${esc(t.description||'')}</textarea></div><button class="btn btn-primary modal-submit" type="submit">Save trip details ↗</button></form>`,async form=>{
+const start=form.get('start_date')||null,end=form.get('end_date')||null;
+if(start&&end&&end<start)throw new Error('End date should be on or after the start date.');
+const payload={name:String(form.get('name')).trim(),destination:String(form.get('destination')||'').trim(),description:String(form.get('description')||'').trim(),start_date:start,end_date:end,budget_amount:Number(form.get('budget_amount')||0),currency_code:form.get('currency_code'),updated_at:new Date().toISOString()};
+const {data,error}=await db.from('trips').update(payload).eq('id',state.trip.id).select().single();if(error)throw error;
+state.trip=data;closeModal();await loadTrips();toast('Trip details updated.');
+});
+}
+function openActivityModal() {
+if(!canEdit())return;
+openModal('Add an itinerary activity','MAKE SOME MEMORIES','<form class="modal-form"><div class="field"><label>ACTIVITY</label><input name="title" required maxlength="160" placeholder="e.g. Sunset at the beach"></div><div class="form-row"><div class="field"><label>DATE</label><input type="date" name="activity_date"></div><div class="field"><label>CATEGORY</label><select name="category"><option value="activity">Activity</option><option value="food">Food & drinks</option><option value="transport">Transport</option><option value="stay">Stay</option><option value="flight">Flight</option><option value="free time">Free time</option></select></div></div><div class="form-row"><div class="field"><label>START TIME</label><input type="time" name="start_time"></div><div class="field"><label>END TIME</label><input type="time" name="end_time"></div></div><div class="field"><label>LOCATION</label><input name="location" placeholder="Place or meeting point"></div><div class="field"><label>ESTIMATED COST</label><input type="number" min="0" step="0.01" name="cost" placeholder="0.00"></div><div class="field"><label>NOTES</label><textarea name="notes" rows="2" placeholder="Helpful details for the group"></textarea></div><button class="btn btn-primary modal-submit" type="submit">Add to itinerary ↗</button></form>',async form=>{
+const {error}=await db.from('itinerary_items').insert({trip_id:state.trip.id,title:String(form.get('title')).trim(),activity_date:form.get('activity_date')||null,start_time:form.get('start_time')||null,end_time:form.get('end_time')||null,location:String(form.get('location')||'').trim(),category:form.get('category'),cost:Number(form.get('cost')||0),notes:String(form.get('notes')||'').trim(),created_by:state.user.id});if(error)throw error;
+closeModal();await loadTripData({silent:true});toast('Activity added.');
+});
+}
+function openExpenseModal() {
+if(!canEdit())return;
+openModal('Log a group expense','KEEP THE SPLIT TRANSPARENT',`<form class="modal-form"><div class="field"><label>WHAT WAS IT FOR?</label><input name="title" required maxlength="160" placeholder="e.g. Dinner by the beach"></div><div class="form-row"><div class="field"><label>AMOUNT (${esc(state.trip.currency_code)})</label><input type="number" name="amount" required min="0.01" step="0.01" placeholder="0.00"></div><div class="field"><label>DATE</label><input type="date" name="expense_date" value="${today()}"></div></div><div class="form-row"><div class="field"><label>PAID BY</label><select name="paid_by_user_id">${state.members.map(m=>`<option value="${m.user_id}" ${m.user_id===state.user.id?'selected':''}>${esc(m.profile?.display_name||'Traveler')}</option>`).join('')}</select></div><div class="field"><label>CATEGORY</label><select name="category"><option>Food & drinks</option><option>Transport</option><option>Accommodation</option><option>Activities</option><option>Shopping</option><option>Other</option></select></div></div><div class="field"><label>NOTES</label><input name="notes" placeholder="Optional details"></div><p class="helper-note">For now, this expense will be split equally across all current trip members. You can review each person’s net balance after saving.</p><button class="btn btn-primary modal-submit" type="submit">Save expense ↗</button></form>`,async form=>{
+const amount=Math.round(Number(form.get('amount'))*100)/100;
+const {data,error}=await db.from('expenses').insert({trip_id:state.trip.id,title:String(form.get('title')).trim(),amount,category:form.get('category'),paid_by_user_id:form.get('paid_by_user_id'),expense_date:form.get('expense_date')||today(),notes:String(form.get('notes')||'').trim(),created_by:state.user.id}).select().single();if(error)throw error;
+const people=state.members.map(m=>m.user_id);const base=Math.floor((amount/people.length)*100)/100;let remaining=Math.round(amount*100)/100;
+const rows=people.map((uid,index)=>{const share=index===people.length-1?Math.round(remaining*100)/100:base;remaining=Math.round((remaining-share)*100)/100;return {expense_id:data.id,user_id:uid,share_amount:share};});
+const {error:splitError}=await db.from('expense_splits').insert(rows);if(splitError){console.error(splitError);toast('Expense saved, but split setup needs review.');}else toast('Expense and equal split saved.');
+closeModal();await loadTripData({silent:true});
+});
+}
+function openTaskModal() {
+if(!canEdit())return;
+openModal('Add a checklist item','EVERY LITTLE THING COUNTS',`<form class="modal-form"><div class="field"><label>TASK</label><input name="title" required maxlength="180" placeholder="e.g. Confirm everyone's IDs"></div><div class="form-row"><div class="field"><label>LIST</label><select name="list_name"><option>Before you go</option><option>Packing list</option><option>During the trip</option><option>After the trip</option></select></div><div class="field"><label>ASSIGN TO</label><select name="assigned_to"><option value="">No one yet</option>${state.members.map(m=>`<option value="${m.user_id}">${esc(m.profile?.display_name||'Traveler')}</option>`).join('')}</select></div></div><div class="field"><label>DUE DATE</label><input type="date" name="due_date"></div><button class="btn btn-primary modal-submit" type="submit">Add task ↗</button></form>`,async form=>{
+const {error}=await db.from('checklist_items').insert({trip_id:state.trip.id,title:String(form.get('title')).trim(),list_name:form.get('list_name'),assigned_to:form.get('assigned_to')||null,due_date:form.get('due_date')||null,created_by:state.user.id});if(error)throw error;
+closeModal();await loadTripData({silent:true});toast('Task added to the list.');
+});
+}
+function openReservationModal() {
+if(!canEdit())return;
+openModal('Add a reservation','KEEP YOUR BOOKINGS CLOSE','<form class="modal-form"><div class="field"><label>BOOKING / RESERVATION NAME</label><input name="title" required maxlength="160" placeholder="e.g. Flight to Bohol"></div><div class="form-row"><div class="field"><label>TYPE</label><select name="reservation_type"><option value="flight">Flight</option><option value="stay">Accommodation</option><option value="activity">Activity / tour</option><option value="restaurant">Restaurant</option><option value="other">Other</option></select></div><div class="field"><label>STATUS</label><select name="status"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select></div></div><div class="form-row"><div class="field"><label>PROVIDER</label><input name="provider" placeholder="Airline, hotel, tour provider"></div><div class="field"><label>CONFIRMATION CODE</label><input name="confirmation_code" placeholder="Booking reference"></div></div><div class="form-row"><div class="field"><label>DATE / TIME</label><input type="datetime-local" name="start_at"></div><div class="field"><label>AMOUNT</label><input type="number" min="0" step="0.01" name="amount" placeholder="0.00"></div></div><div class="field"><label>LOCATION</label><input name="location" placeholder="Airport, hotel address, meeting point"></div><div class="field"><label>NOTES</label><textarea name="notes" rows="2" placeholder="Check-in details or anything to remember"></textarea></div><button class="btn btn-primary modal-submit" type="submit">Save reservation ↗</button></form>',async form=>{
+const start=form.get('start_at')?new Date(form.get('start_at')).toISOString():null;
+const {error}=await db.from('reservations').insert({trip_id:state.trip.id,title:String(form.get('title')).trim(),reservation_type:form.get('reservation_type'),status:form.get('status'),provider:String(form.get('provider')||'').trim(),confirmation_code:String(form.get('confirmation_code')||'').trim(),start_at:start,amount:Number(form.get('amount')||0),location:String(form.get('location')||'').trim(),notes:String(form.get('notes')||'').trim(),created_by:state.user.id});if(error)throw error;
+closeModal();await loadTripData({silent:true});toast('Reservation saved.');
+});
+}
+function openPollModal() {
+if(!canEdit())return;
+openModal('Create a group poll','LET EVERYONE WEIGH IN','<form class="modal-form"><div class="field"><label>YOUR QUESTION</label><input name="question" required maxlength="240" placeholder="Where should we go for dinner?"></div><div class="field"><label>OPTION 1</label><input name="option1" required maxlength="160" placeholder="Beachside restaurant"></div><div class="field"><label>OPTION 2</label><input name="option2" required maxlength="160" placeholder="Sunset cruise"></div><div class="field"><label>OPTION 3 (OPTIONAL)</label><input name="option3" maxlength="160" placeholder="Another idea"></div><div class="field"><label>OPTION 4 (OPTIONAL)</label><input name="option4" maxlength="160" placeholder="One more idea"></div><button class="btn btn-primary modal-submit" type="submit">Create poll ↗</button></form>',async form=>{
+const {data,error}=await db.from('polls').insert({trip_id:state.trip.id,question:String(form.get('question')).trim(),created_by:state.user.id}).select().single();if(error)throw error;
+const labels=[1,2,3,4].map(n=>String(form.get(`option${n}`)||'').trim()).filter(Boolean);
+const {error:optionError}=await db.from('poll_options').insert(labels.map(label=>({poll_id:data.id,label})));if(optionError){await db.from('polls').delete().eq('id',data.id);throw optionError;}
+closeModal();await loadTripData({silent:true});toast('Poll is ready for the crew.');
+});
+}
+function openSettlementModal() {
+const balances=getBalances();
+const debtors=state.members.filter(m=>(balances[m.user_id]||0)<-.01);
+const creditors=state.members.filter(m=>(balances[m.user_id]||0)>.01);
+if(!debtors.length||!creditors.length){toast('There are no outstanding balances to settle yet.');return;}
+openModal('Record a repayment','KEEP THE BALANCES UP TO DATE',`<form class="modal-form"><div class="field"><label>PAID BY</label><select name="from_user_id">${debtors.map(m=>`<option value="${m.user_id}">${esc(m.profile?.display_name||'Traveler')}</option>`).join('')}</select></div><div class="field"><label>PAID TO</label><select name="to_user_id">${creditors.map(m=>`<option value="${m.user_id}">${esc(m.profile?.display_name||'Traveler')}</option>`).join('')}</select></div><div class="field"><label>AMOUNT (${esc(state.trip.currency_code)})</label><input type="number" name="amount" min="0.01" step="0.01" required placeholder="0.00"></div><p class="helper-note">This records a repayment between two trip members and adjusts their net balances.</p><button class="btn btn-primary modal-submit" type="submit">Save repayment ↗</button></form>`,async form=>{
+const from=form.get('from_user_id'),to=form.get('to_user_id'),amount=Number(form.get('amount'));
+if(from===to)throw new Error('Choose two different people.');
+const {error}=await db.from('settlements').insert({trip_id:state.trip.id,from_user_id:from,to_user_id:to,amount,settled_at:new Date().toISOString(),created_by:state.user.id});if(error)throw error;
+closeModal();await loadTripData({silent:true});toast('Repayment recorded.');
+});
+}
+async function openInviteModal() {
+if(!isOwner()){toast('Only the trip owner can create invitations.');return;}
+openModal('Bring your crew along','GOOD TIMES ARE BETTER TOGETHER','<div class="invite-panel"><b>Private invitation link</b><p>Create a one-time invitation link for a friend. Anyone with the link can join as an editor until it expires in 7 days.</p><div class="invite-url" id="inviteUrl">Create a link below to get started.</div></div><button class="btn btn-primary btn-wide" id="createInvite" type="button">Create invite link ↗</button><p class="subtle-note" style="margin-top:12px">Treat this like a key to your trip. Anyone who has the link can join while it is valid.</p>');
+$('createInvite').addEventListener('click',async()=>{
+const button=$('createInvite');setBusy(button,true,'Creating…');
+try{
+const raw=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const tokenHash=await hashToken(raw);
+const expires=new Date(Date.now()+7*24*60*60*1000).toISOString();
+const {error}=await db.from('trip_invites').insert({trip_id:state.trip.id,token_hash:tokenHash,created_by:state.user.id,expires_at:expires});if(error)throw error;
+const url=new URL(window.location.href);url.search='';url.searchParams.set('invite',raw);
+$('inviteUrl').textContent=url.toString();
+button.textContent='Copy invite link';
+button.onclick=async()=>{try{await navigator.clipboard.writeText(url.toString());toast('Invite link copied.');}catch{toast(url.toString());}};
+toast('Invite link created.');
+}catch(error){showError(error,'Could not create an invite link.');}
+finally{button.disabled=false;}
+});
+}
+async function submitComment(event) {
+event.preventDefault();const input=event.currentTarget.elements.body;const body=input.value.trim();if(!body)return;
+try{const {error}=await db.from('trip_comments').insert({trip_id:state.trip.id,body,author_id:state.user.id});if(error)throw error;input.value='';await loadTripData({silent:true});}
+catch(error){showError(error,'Could not post your note.');}
+}
+async function deleteRow(table,id) {
+if(!canEdit())return;
+if(!confirm('Remove this item from the trip?'))return;
+try{const {error}=await db.from(table).delete().eq('id',id);if(error)throw error;toast('Item removed.');await loadTripData({silent:true});}
+catch(error){showError(error);}
+}
+$('authScreen').hidden=false;
+$('appShell').hidden=true;
+db.auth.onAuthStateChange((event,session)=>{
+if(event==='SIGNED_OUT'){state.user=null;state.trip=null;stopRealtime();$('appShell').hidden=true;$('authScreen').hidden=false;return;}
+if(session?.user && !state.user){setTimeout(()=>startSession(session).catch(error=>showError(error,'Unable to load your account.')),0);}
+});
+db.auth.getSession().then(({data,error})=>{
+if(error)throw error;
+if(data.session)startSession(data.session).catch(error=>showError(error,'Unable to load your account.'));
+}).catch(error=>showError(error,'Unable to connect to Laag.'));
+})();
+  </script>
+</body>
+</html>
