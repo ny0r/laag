@@ -381,11 +381,16 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.getByRole("button", { name: "Save poll changes" }).click();
   await expect(page.locator("#mainContent")).toContainText("CREW VOTE");
 
-  await page.evaluate(() => { window.__laagMockStore.trip_members[0].role = "viewer"; });
+  await page.evaluate(() => {
+    window.__laagMockStore.trip_members[0].role = "viewer";
+    window.__laagMockStore.trip_comments.push({ id: "comment-other", trip_id: window.__laagMockStore.trips[0].id, body: "Editor-only note", author_id: "mock-user-2", created_at: new Date().toISOString() });
+  });
   await page.locator(".trip-item").click();
   await expect(page.locator("#mainContent h1")).toHaveText("Let’s make this one count.");
   await expect(page.locator('[data-action="invite"]')).toHaveCount(0);
   await expect(page.locator("#commentForm")).toBeVisible();
+  await expect(page.locator('[data-edit-comment]')).toHaveCount(0);
+  await expect(page.locator('[data-delete-comment]')).toHaveCount(0);
 
   await page.locator('.nav-link[data-view="itinerary"]').click();
   await expect(page.locator('[data-action="add-activity"]')).toHaveCount(0);
