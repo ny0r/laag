@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const migrationPath = new URL('../supabase/migrations/20261222022139_revoke_public_execute_on_private_helpers.sql', import.meta.url);
-const sql = (await readFile(migrationPath, 'utf8')).replace(/\\s+/g, ' ').toLowerCase();
+const sql = (await readFile(migrationPath, 'utf8')).toLowerCase();
 const helpers = ['is_trip_member', 'can_edit_trip', 'is_trip_owner', 'shares_trip_with'];
 
 test('private helper functions revoke PUBLIC and anon execution', () => {
