@@ -14,6 +14,10 @@ Production: https://laag-tana.vercel.app
 - Workspace loading ignores stale responses when switching trips, and sign-out clears user-scoped data.
 - The sync indicator reflects connection status, and modal forms improve label associations and keyboard focus handling.
 
+## Trip deletion
+
+Trip owners can permanently delete a trip from **Edit trip**. The owner must type the exact trip name to confirm. Laag first marks the trip as pending deletion (which blocks new file uploads), removes its private Storage files through the Storage API in batches, and then invokes an owner-only database function. Related trip records are removed by foreign-key cascades. If cleanup is interrupted, the trip remains available to the owner so deletion can be retried.
+
 ## Stack
 
 - Static HTML/CSS/JavaScript frontend
