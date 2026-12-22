@@ -6,7 +6,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "  let user = { id: 'mock-user-1', email: 'planner@example.test', user_metadata: {} };",
     "  let currentSession = null;",
     "  let sequence = 0;",
-    "  const tables = { profiles: [], trips: [], trip_members: [], trip_invites: [], itinerary_items: [], expenses: [], settlements: [], checklist_items: [], reservations: [], polls: [], trip_comments: [], expense_splits: [], poll_options: [], poll_votes: [], storageFiles: [] };",
+    "  const tables = { profiles: [], trips: [], trip_members: [], trip_invites: [], itinerary_items: [], expenses: [], settlements: [], checklist_items: [], reservations: [], polls: [], trip_comments: [], expense_splits: [], poll_options: [], poll_votes: [], storageFiles: [], rpcCalls: [] };",
     "  const listeners = [];",
     "  class Query {",
     "    constructor(table) { this.table = table; this.mode = 'select'; this.payload = null; this.filters = []; this.returning = false; }",
@@ -15,6 +15,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "    update(payload) { this.mode = 'update'; this.payload = payload; return this; }",
     "    delete() { this.mode = 'delete'; return this; }",
     "    eq(field, value) { this.filters.push(row => row[field] === value); return this; }",
+    "    is(field, value) { this.filters.push(row => value === null ? row[field] == null : row[field] === value); return this; }",
     "    in(field, values) { this.filters.push(row => values.includes(row[field])); return this; }",
     "    order() { return this; }",
     "    limit() { return this; }",
@@ -44,7 +45,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "  window.__laagMockStore = tables;",
     "  window.supabase = { createClient: () => ({",
     "    from: table => new Query(table),",
-    "    rpc: async () => ({ data: null, error: null }),",
+    "    rpc: async (name, args) => { tables.rpcCalls.push({ name, args }); return { data: 'mock-expense-atomic-id', error: null }; },",
     "    auth: {",
     "      onAuthStateChange(callback) { listeners.push(callback); return { data: { subscription: { unsubscribe() {} } } }; },",
     "      async getSession() { return { data: { session: currentSession }, error: null }; },",
@@ -101,7 +102,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator('[data-action="invite"]').click();
   await page.locator("#createInvite").click();
 
-  const shownUrl = await page.locator("#inviteUrl").textContent();
+  const shownUrl = await page.locator("#inviteUrlInput").inputValue();
   expect(shownUrl).toBeTruthy();
   const inviteUrl = new URL(shownUrl);
   const rawToken = inviteUrl.searchParams.get("invite");
@@ -121,6 +122,21 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   expect(mockData.trip_invites).toHaveLength(1);
   expect(mockData.trip_invites[0].token_hash).toMatch(/^[a-f0-9]{64}$/);
   expect(mockData.trip_invites[0].token_hash).not.toBe(rawToken);
+
+  await page.evaluate(() => {
+    window.__copiedInviteLinks = [];
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async value => window.__copiedInviteLinks.push(value) }
+    });
+  });
+  await page.locator("#copyInvite").click();
+  const copyCheck = await page.evaluate(() => ({
+    inviteCount: window.__laagMockStore.trip_invites.length,
+    copied: window.__copiedInviteLinks[0]
+  }));
+  expect(copyCheck.inviteCount).toBe(1);
+  expect(copyCheck.copied).toBe(shownUrl);
 
   const expiresAt = Date.parse(mockData.trip_invites[0].expires_at);
   expect(expiresAt).toBeGreaterThan(Date.now() + 6 * 24 * 60 * 60 * 1000);
@@ -155,6 +171,25 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     await expect(page.locator("#mainContent h1")).toHaveText(heading);
     await expect(page.locator("#mainContent")).toContainText(content);
   }
+
+  await page.locator('.nav-link[data-view="expenses"]').click();
+  await page.locator('[data-action="add-expense"]').click();
+  await page.locator('#modalBody input[name="title"]').fill("Atomic RPC test");
+  await page.locator('#modalBody input[name="amount"]').fill("125.50");
+  await page.getByRole("button", { name: "Save expense" }).click();
+  await expect(page.locator("#toast")).toContainText("Expense and equal split saved");
+  const expenseRpcCalls = await page.evaluate(() => window.__laagMockStore.rpcCalls);
+  expect(expenseRpcCalls).toHaveLength(1);
+  expect(expenseRpcCalls[0].name).toBe("create_expense_with_equal_splits");
+  expect(expenseRpcCalls[0].args.p_amount).toBe(125.5);
+
+  await page.locator('.nav-link[data-view="crew"]').click();
+  await expect(page.locator("#activeInviteList")).toContainText("Unused invite");
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator('[data-revoke-invite]').click();
+  await expect(page.locator("#activeInviteList")).toContainText("No unused invitation links");
+  const revokedInviteCount = await page.evaluate(() => window.__laagMockStore.trip_invites.length);
+  expect(revokedInviteCount).toBe(0);
 
   await page.locator('.nav-link[data-view="checklists"]').click();
   const taskRow = page.locator(".checklist-item").filter({ hasText: "Pack passport" });
