@@ -125,6 +125,7 @@ set search_path = ''
 as $function$
 declare
   v_option_count integer;
+  v_option_labels_count integer;
 begin
   if (select auth.uid()) is null then
     raise exception 'You must sign in to edit a poll.';
@@ -167,8 +168,34 @@ begin
   from public.poll_options
   where poll_id = p_poll_id;
 
-  if v_option_count <> cardinality(p_option_labels) then
-    raise exception 'Poll options changed. Refresh the page and try again.';
+  v_option_labels_count := cardinality(p_option_labels);
+
+  if v_option_count > v_option_labels_count and exists (
+    select 1
+    from (
+      select
+        po.id,
+        row_number() over (order by po.created_at, po.id) as position
+      from public.poll_options po
+      where po.poll_id = p_poll_id
+    ) as ordered_options
+    join public.poll_votes pv on pv.option_id = ordered_options.id
+    where ordered_options.position > v_option_labels_count
+  ) then
+    raise exception 'An option with votes cannot be removed. Rename it or ask the crew to vote again first.';
+  end if;
+
+  if v_option_count > v_option_labels_count then
+    delete from public.poll_options po
+    using (
+      select
+        po_inner.id,
+        row_number() over (order by po_inner.created_at, po_inner.id) as position
+      from public.poll_options po_inner
+      where po_inner.poll_id = p_poll_id
+    ) as ordered_options
+    where po.id = ordered_options.id
+      and ordered_options.position > v_option_labels_count;
   end if;
 
   with ordered_options as (
@@ -187,6 +214,11 @@ begin
   from ordered_options
   join supplied_options using (position)
   where po.id = ordered_options.id;
+
+  insert into public.poll_options (poll_id, label)
+  select p_poll_id, btrim(supplied.label)
+  from unnest(p_option_labels) with ordinality as supplied(label, ordinality)
+  where supplied.ordinality > v_option_count;
 end;
 $function$;
 
