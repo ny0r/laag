@@ -367,7 +367,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator('.nav-link[data-view="decisions"]').click();
   await expect(page.locator('[data-action="add-poll"]')).toHaveCount(0);
   await expect(page.locator('[data-edit-poll]')).toHaveCount(0);
-  await expect(page.locator('[data-vote]')).toHaveCount(1);
+  await expect(page.locator('[data-vote]')).toHaveCount(3);
   await page.locator('.nav-link[data-view="files"]').click();
   await expect(page.locator("#fileUploadForm")).toHaveCount(0);
   await expect(page.locator('[data-remove-file]')).toHaveCount(0);
