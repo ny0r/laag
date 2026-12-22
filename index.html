@@ -375,6 +375,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:600px){.budget-dashboard{padding:17px}.budget-dashboard-head{flex-direction:column}.budget-kpis{gap:8px}.budget-kpis b{font-size:14px}.budget-insights-grid{gap:16px}.budget-member-row{grid-template-columns:28px minmax(60px,1fr) auto auto;gap:6px}.budget-member-paid b,.budget-member-net b{font-size:9px}}
 @media print{.budget-dashboard{break-inside:avoid}}
 
+
+.settlement-suggestions{margin:14px 0;padding:14px;background:#f8faf7;border:1px solid #e8eee7;border-radius:10px}
+.settlement-suggestions>.eyebrow{margin-bottom:8px}
+.suggestion-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #e8eee7;font-size:11px;color:#59675f}
+.suggestion-row strong{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.suggestion-row .small-action{min-height:34px;padding:6px 10px}
+@media(max-width:540px){.suggestion-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}.suggestion-row .small-action{grid-column:1/-1;justify-self:start}}
 </style>
 </head>
 <body>
@@ -1218,6 +1225,28 @@ const people = state.members.slice(0,5);
 if (!people.length) return '';
 return `<div class="avatar-stack">${people.map(m=>`<span class="avatar" title="${esc(m.profile?.display_name||'Traveler')}">${esc(initials(m.profile?.display_name))}</span>`).join('')}</div>`;
 }
+function getSettlementSuggestions() {
+  const balances=getBalances(), cents=value=>Math.round(Number(value||0)*100);
+  const debtors=state.members.map(m=>({id:m.user_id,name:m.profile?.display_name||'Traveler',amount:Math.max(0,-cents(balances[m.user_id]))})).filter(x=>x.amount>0).sort((a,b)=>b.amount-a.amount);
+  const creditors=state.members.map(m=>({id:m.user_id,name:m.profile?.display_name||'Traveler',amount:Math.max(0,cents(balances[m.user_id]))})).filter(x=>x.amount>0).sort((a,b)=>b.amount-a.amount);
+  const out=[];let d=0,c=0;
+  while(d<debtors.length&&c<creditors.length){const amount=Math.min(debtors[d].amount,creditors[c].amount);if(amount>0)out.push({from_user_id:debtors[d].id,to_user_id:creditors[c].id,from_name:debtors[d].name,to_name:creditors[c].name,amount:amount/100});debtors[d].amount-=amount;creditors[c].amount-=amount;if(!debtors[d].amount)d++;if(!creditors[c].amount)c++;}
+  return out;
+}
+function renderSettlementSuggestions() {
+  const suggestions=getSettlementSuggestions();
+  if(!suggestions.length)return '<p class="subtle-note">Everyone is currently settled up.</p>';
+  return '<div class="settlement-suggestions"><div class="eyebrow small">SUGGESTED REPAYMENTS</div>'+suggestions.map(s=>'<div class="suggestion-row"><span>'+esc(s.from_name)+' pays <b>'+esc(s.to_name)+'</b></span><strong>'+money(s.amount)+'</strong>'+ (canEdit()?'<button type="button" class="small-action" data-suggest-settlement="'+s.from_user_id+'|'+s.to_user_id+'|'+s.amount+'">Record</button>':'')+'</div>').join('')+'</div>';
+}
+function exportExpensesCsv() {
+  const q=value=>{const text=String(value??'');const normalized=text.trimStart();const dangerous=['=','+','-','@'].some(prefix=>normalized.startsWith(prefix));const safe=dangerous?"'"+text:text;return '"'+safe.replace(/"/g,'""')+'"';};
+  const rows=[['Date','Expense','Category','Paid by','Amount','Currency','Notes']];
+  state.expenses.slice().sort((a,b)=>String(a.expense_date||'').localeCompare(String(b.expense_date||''))).forEach(e=>rows.push([e.expense_date||'',e.title||'',e.category||'Other',memberName(e.paid_by_user_id),Number(e.amount||0).toFixed(2),state.trip.currency_code||'',e.notes||'']));
+  const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  const name=String(state.trip.name||'trip').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'trip';
+  link.href=url;link.download=name+'-expenses.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Expense CSV exported.');
+}
 function getBalances() {
 const balances = Object.fromEntries(state.members.map(m=>[m.user_id,0]));
 state.expenses.forEach(expense=>{
@@ -1600,13 +1629,14 @@ const budgetDashboard=`<section class="budget-dashboard panel" aria-labelledby="
   <div class="budget-kpis"><div><small>PLANNED BUDGET</small><b>${budget>0?money(budget):'Not set'}</b></div><div><small>SPENT SO FAR</small><b>${money(spent)}</b></div><div><small>${budget>0?(remaining>=0?'REMAINING':'OVER BUDGET'):'EXPENSE ENTRIES'}</small><b class="${budget>0&&remaining<0?'negative':''}">${budget>0?money(Math.abs(remaining)):String(state.expenses.length)}</b></div></div>
   <div class="budget-insights-grid"><div><div class="budget-subhead"><b>Spending by category</b><span>${categoryTotals.length} categories</span></div><div class="budget-breakdown-list">${categoryRows}</div></div><div><div class="budget-subhead"><b>Member contributions</b><span>Paid · net balance</span></div><div class="budget-member-list">${memberSpendRows}</div></div></div>
 </section>`;
-$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">NO AWKWARD MATH LATER</div><h1>Shared expenses</h1><p class="page-subtitle">Track what everyone pays and keep the split transparent.</p></div><div class="view-actions"><button type="button" class="btn btn-outline" data-action="export-report">Export PDF</button>${canEdit()?'<button class="btn btn-primary" data-action="add-expense"><span class="btn-plus" aria-hidden="true">+</span> Add expense</button>':''}</div></div>
+$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">NO AWKWARD MATH LATER</div><h1>Shared expenses</h1><p class="page-subtitle">Track what everyone pays and keep the split transparent.</p></div><div class="view-actions"><button type="button" class="btn btn-outline" data-action="export-csv">Export CSV</button><button type="button" class="btn btn-outline" data-action="export-report">Export PDF</button>${canEdit()?'<button class="btn btn-primary" data-action="add-expense"><span class="btn-plus" aria-hidden="true">+</span> Add expense</button>':''}</div></div>
 <div class="money-grid"><div class="money-box"><small>TOTAL SPENT</small><strong>${money(spent)}</strong><span>${state.expenses.length} expense entries</span></div><div class="money-box"><small>TRIP BUDGET</small><strong>${budget?money(budget):'Not set'}</strong><span>${budget?money(Math.max(0,budget-spent))+' remaining':'Add a budget when editing trip details'}</span></div><div class="money-box"><small>YOUR NET BALANCE</small><strong class="${(balances[state.user.id]||0)>=0?'positive':'negative'}">${money(balances[state.user.id]||0)}</strong><span>${(balances[state.user.id]||0)>=0?'You are owed overall':'Your share is outstanding overall'}</span></div></div>
 ${budgetDashboard}
 <div class="content-grid"><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">THE BREAKDOWN</div><h3>Expense history</h3></div><span class="soft-tag">${state.expenses.length} entries</span></div>${state.expenses.length?`<div class="table-wrap"><table><thead><tr><th>EXPENSE</th><th>PAID BY</th><th>CATEGORY</th><th>DATE</th><th class="right">AMOUNT</th>${canEdit()?'<th>ACTIONS</th>':''}</tr></thead><tbody>${state.expenses.map(e=>`<tr><td><b>${esc(e.title)}</b><small>${esc(e.notes||'Shared expense')}</small></td><td>${esc(memberName(e.paid_by_user_id))}</td><td>${esc(e.category)}</td><td>${esc(dateLabel(e.expense_date,{month:'short',day:'numeric'}))}</td><td class="right">${money(e.amount)}</td>${canEdit()?`<td><button type="button" class="small-action" data-edit-expense="${e.id}">Edit</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<div class="empty-inline">No expenses yet. Log the first shared cost when someone pays.</div>'}</div>
-<div class="panel"><div class="panel-heading"><div><div class="eyebrow small">SETTLE UP</div><h3>Who's owed what</h3></div></div>${state.members.map(m=>{const v=balances[m.user_id]||0;return `<div class="balance-row"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="balance-name">${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</span><strong class="${v>=0?'positive':'negative'}">${v>=0?'+':'−'}${money(Math.abs(v))}</strong></div>`;}).join('')||'<div class="empty-inline">Balances appear after an expense is added.</div>'}<p class="subtle-note">Amounts use an equal split among current trip members. Net balances include recorded repayments.</p>${canEdit()?'<button class="btn btn-outline btn-small" data-action="settlement"><span class="btn-plus" aria-hidden="true">+</span> Record repayment</button>':''}</div></div>
+<div class="panel"><div class="panel-heading"><div><div class="eyebrow small">SETTLE UP</div><h3>Who's owed what</h3></div></div>${state.members.map(m=>{const v=balances[m.user_id]||0;return `<div class="balance-row"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="balance-name">${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</span><strong class="${v>=0?'positive':'negative'}">${v>=0?'+':'−'}${money(Math.abs(v))}</strong></div>`;}).join('')||'<div class="empty-inline">Balances appear after an expense is added.</div>'}<p class="subtle-note">${renderSettlementSuggestions()}Amounts use an equal split among current trip members. Net balances include recorded repayments.</p>${canEdit()?'<button class="btn btn-outline btn-small" data-action="settlement"><span class="btn-plus" aria-hidden="true">+</span> Record repayment</button>':''}</div></div>
 <div class="panel section-gap"><div class="panel-heading"><div><div class="eyebrow small">PAYMENT RECORDS</div><h3>Repayment history</h3></div><span class="soft-tag">${state.settlements.length} records</span></div>${state.settlements.length?`<div class="history-list">${state.settlements.map(s=>`<div class="history-item"><div class="history-dot">↔</div><div class="history-copy"><b>${esc(memberName(s.from_user_id))} paid ${esc(memberName(s.to_user_id))}</b><small>${s.settled_at?esc(new Date(s.settled_at).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})):'Date not recorded'}</small></div><strong>${money(s.amount)}</strong><div class="history-actions">${canEdit()&&s.created_by===state.user.id?`<button type="button" class="small-action" data-edit-settlement="${s.id}">Edit</button>`:''}${canEdit()?`<button type="button" class="small-action" data-delete-settlement="${s.id}">Remove</button>`:''}</div></div>`).join('')}</div>`:'<div class="empty-inline">No repayments recorded yet. When someone pays another traveler back, it will appear here.</div>'}</div>`;
 bindCommonActions();
+document.querySelectorAll('[data-suggest-settlement]').forEach(b=>b.addEventListener('click',()=>{const [from_user_id,to_user_id,amount]=b.dataset.suggestSettlement.split('|');openSettlementModal(null,{from_user_id,to_user_id,amount:Number(amount)});}));
 document.querySelectorAll('[data-edit-expense]').forEach(b=>b.addEventListener('click',()=>{const expense=state.expenses.find(e=>e.id===b.dataset.editExpense);if(expense)openExpenseModal(expense);}));
 document.querySelectorAll('[data-edit-settlement]').forEach(b=>b.addEventListener('click',()=>{const settlement=state.settlements.find(s=>s.id===b.dataset.editSettlement);if(settlement)openSettlementModal(settlement);}));
 document.querySelectorAll('[data-delete-settlement]').forEach(b=>b.addEventListener('click',()=>deleteRow('settlements',b.dataset.deleteSettlement)));
@@ -1864,6 +1894,7 @@ if(action==='view-itinerary')navigate('itinerary');
 if(action==='view-crew')navigate('crew');
 if(action==='view-checklists')navigate('checklists');
 if(action==='export-report')exportTripReport();
+if(action==='export-csv')exportExpensesCsv();
 }));
 }
 function bindTaskCheckboxes() {
@@ -2130,7 +2161,7 @@ const {error:optionError}=await db.from('poll_options').insert(labels.map(label=
 closeModal();await loadTripData({silent:true});toast(editing?'Poll and options updated.':'Poll is ready for the crew.');
 });
 }
-function openSettlementModal(settlement=null) {
+function openSettlementModal(settlement=null,preset=null) {
 if(!canEdit())return;
 if(state.members.length<2){toast('Invite another traveler before recording a repayment.');return;}
 const editing=!!settlement;
@@ -2139,10 +2170,10 @@ const debtors=state.members.filter(m=>(balances[m.user_id]||0)<-.01);
 const creditors=state.members.filter(m=>(balances[m.user_id]||0)>.01);
 if(!editing&&(!debtors.length||!creditors.length)){toast('There are no outstanding balances to settle yet.');return;}
 const people=(selected)=>state.members.map(m=>'<option value="'+esc(m.user_id)+'" '+(selected===m.user_id?'selected':'')+'>'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
-const fromOptions=editing?people(settlement.from_user_id):debtors.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
-const toOptions=editing?people(settlement.to_user_id):creditors.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
+const fromOptions=editing?people(settlement.from_user_id):debtors.map(m=>'<option value="'+esc(m.user_id)+'" '+(preset?.from_user_id===m.user_id?'selected':'')+'>'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
+const toOptions=editing?people(settlement.to_user_id):creditors.map(m=>'<option value="'+esc(m.user_id)+'" '+(preset?.to_user_id===m.user_id?'selected':'')+'>'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
 const localDateTime=value=>{const date=value?new Date(value):new Date();return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);};
-const html='<form class="modal-form"><div class="field"><label>PAID BY</label><select name="from_user_id" required>'+fromOptions+'</select></div><div class="field"><label>PAID TO</label><select name="to_user_id" required>'+toOptions+'</select></div><div class="form-row"><div class="field"><label>AMOUNT ('+esc(state.trip.currency_code)+')</label><input type="number" name="amount" min="0.01" step="0.01" required value="'+(settlement?.amount??'')+'" placeholder="0.00"></div><div class="field"><label>DATE / TIME</label><input type="datetime-local" name="settled_at" required value="'+localDateTime(settlement?.settled_at)+'"></div></div><p class="helper-note">Repayments update the trip’s net balances. Only the person who recorded a repayment can edit it; owners and editors can remove incorrect records.</p><button class="btn btn-primary modal-submit" type="submit">'+(editing?'Save repayment changes ↗':'Save repayment ↗')+'</button></form>';
+const html='<form class="modal-form"><div class="field"><label>PAID BY</label><select name="from_user_id" required>'+fromOptions+'</select></div><div class="field"><label>PAID TO</label><select name="to_user_id" required>'+toOptions+'</select></div><div class="form-row"><div class="field"><label>AMOUNT ('+esc(state.trip.currency_code)+')</label><input type="number" name="amount" min="0.01" step="0.01" required value="'+(settlement?.amount??preset?.amount??'')+'" placeholder="0.00"></div><div class="field"><label>DATE / TIME</label><input type="datetime-local" name="settled_at" required value="'+localDateTime(settlement?.settled_at)+'"></div></div><p class="helper-note">Repayments update the trip’s net balances. Only the person who recorded a repayment can edit it; owners and editors can remove incorrect records.</p><button class="btn btn-primary modal-submit" type="submit">'+(editing?'Save repayment changes ↗':'Save repayment ↗')+'</button></form>';
 openModal(editing?'Edit repayment':'Record a repayment','KEEP THE BALANCES UP TO DATE',html,async form=>{
 const from=String(form.get('from_user_id')),to=String(form.get('to_user_id')),amount=Math.round(Number(form.get('amount'))*100)/100;
 if(from===to)throw new Error('Choose two different people.');
