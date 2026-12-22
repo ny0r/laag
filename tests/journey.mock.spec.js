@@ -221,6 +221,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator("#mainContent")).toContainText("VIEWER");
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#mobileMenu").click();
   await page.locator('.nav-link[data-view="files"]').click();
   const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(hasHorizontalOverflow).toBe(false);
