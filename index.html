@@ -255,10 +255,7 @@ toast('If an account exists for that email, a reset link is on its way.');
 }catch(error){showError(error,'Unable to request a password reset. Please try again.');}
 finally{button.disabled=false;}
 });
-$('authSwitch').addEventListener('click', () => {
-const nextMode=$('authSwitch').textContent.trim()==='Create an account';
-setAuthMode(nextMode);
-});
+$('authSwitch').addEventListener('click', () => setAuthMode(!state.isSignup));
 $('authForm').addEventListener('submit', async (event) => {
 event.preventDefault();
 const button = $('authSubmit');
