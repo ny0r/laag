@@ -6,7 +6,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "  let user = { id: 'mock-user-1', email: 'planner@example.test', user_metadata: {} };",
     "  let currentSession = null;",
     "  let sequence = 0;",
-    "  const tables = { profiles: [], trips: [], trip_members: [], trip_invites: [], itinerary_items: [], expenses: [], settlements: [], checklist_items: [], reservations: [], polls: [], trip_comments: [], expense_splits: [], poll_options: [], poll_votes: [] };",
+    "  const tables = { profiles: [], trips: [], trip_members: [], trip_invites: [], itinerary_items: [], expenses: [], settlements: [], checklist_items: [], reservations: [], polls: [], trip_comments: [], expense_splits: [], poll_options: [], poll_votes: [], storageFiles: [] };",
     "  const listeners = [];",
     "  class Query {",
     "    constructor(table) { this.table = table; this.mode = 'select'; this.payload = null; this.filters = []; this.returning = false; }",
@@ -58,7 +58,13 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "      async signOut() { currentSession = null; listeners.forEach(callback => callback('SIGNED_OUT', null)); return { error: null }; }",
     "    },",
     "    channel: () => ({ on() { return this; }, subscribe() { return this; } }),",
-    "    removeChannel: async () => ({})",
+    "    removeChannel: async () => ({}),",
+    "    storage: { from: () => ({",
+    "      async list(prefix) { const folder = prefix + '/'; return { data: tables.storageFiles.filter(f => f.path.startsWith(folder)).map(f => ({ name: f.name, metadata: f.metadata, created_at: f.created_at })), error: null }; },",
+    "      async upload(path, file) { if (tables.storageFiles.some(f => f.path === path)) return { error: { message: 'The resource already exists', status: 409 } }; const row = { path, name: path.split('/').pop(), metadata: { size: file.size }, created_at: new Date().toISOString() }; tables.storageFiles.push(row); return { data: row, error: null }; },",
+    "      async remove(paths) { const requested = new Set(paths); tables.storageFiles = tables.storageFiles.filter(f => !requested.has(f.path)); return { data: [], error: null }; },",
+    "      async createSignedUrl(path) { return { data: { signedUrl: 'https://signed.example.test/' + encodeURIComponent(path) }, error: null }; }",
+    "    }) }",
     "  }) };",
     "})();"
   ].join("\n");
@@ -117,5 +123,106 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 
   const expiresAt = Date.parse(mockData.trip_invites[0].expires_at);
   expect(expiresAt).toBeGreaterThan(Date.now() + 6 * 24 * 60 * 60 * 1000);
+
+  await page.locator("#modalClose").click();
+
+  const tripId = await page.evaluate(() => window.__laagMockStore.trips[0].id);
+  await page.evaluate((id) => {
+    const store = window.__laagMockStore;
+    store.itinerary_items.push({ id: "activity-1", trip_id: id, title: "Mock beach walk", activity_date: "2026-12-25", start_time: "09:00:00", end_time: "10:00:00", location: "Mactan", category: "activity", cost: 0, notes: "Meet at the lobby", created_by: "mock-user-1" });
+    store.expenses.push({ id: "expense-1", trip_id: id, title: "Mock dinner", amount: 1200, category: "Food & drinks", paid_by_user_id: "mock-user-1", expense_date: "2026-12-22", notes: "Test expense", created_by: "mock-user-1" });
+    store.expense_splits.push({ expense_id: "expense-1", user_id: "mock-user-1", share_amount: 1200 });
+    store.checklist_items.push({ id: "task-1", trip_id: id, title: "Pack passport", list_name: "Before you go", assigned_to: "mock-user-1", due_date: "2026-12-24", is_done: false, created_by: "mock-user-1" });
+    store.reservations.push({ id: "reservation-1", trip_id: id, title: "Flight to Cebu", reservation_type: "flight", status: "confirmed", provider: "Demo Air", confirmation_code: "TEST123", start_at: "2026-12-25T09:00:00.000Z", amount: 500, location: "Mactan airport", notes: "Test booking", created_by: "mock-user-1" });
+    store.polls.push({ id: "poll-1", trip_id: id, question: "Where should we eat?", is_closed: false, created_by: "mock-user-1" });
+    store.poll_options.push({ id: "option-1", poll_id: "poll-1", label: "Beachside cafe" });
+    store.trip_comments.push({ id: "comment-1", trip_id: id, body: "Meet at the lobby", author_id: "mock-user-1", created_at: new Date().toISOString() });
+  }, tripId);
+  await page.locator(".trip-item").click();
+
+  const ownerPages = [
+    ["itinerary", "Itinerary", "Mock beach walk"],
+    ["expenses", "Shared expenses", "Mock dinner"],
+    ["checklists", "Trip checklists", "Pack passport"],
+    ["reservations", "Reservations", "Flight to Cebu"],
+    ["decisions", "Group polls", "Where should we eat?"],
+    ["crew", "Your travel crew", "Demo Planner"],
+    ["files", "Files & tickets", "Shared documents"]
+  ];
+  for (const [view, heading, content] of ownerPages) {
+    await page.locator(`.nav-link[data-view="${view}"]`).click();
+    await expect(page.locator("#mainContent h1")).toHaveText(heading);
+    await expect(page.locator("#mainContent")).toContainText(content);
+  }
+
+  await page.locator('.nav-link[data-view="checklists"]').click();
+  const taskRow = page.locator(".checklist-item").filter({ hasText: "Pack passport" });
+  await expect(taskRow.locator("label.checklist-toggle")).toHaveCount(1);
+  await expect(taskRow.locator("label button")).toHaveCount(0);
+  await expect(taskRow.locator("button[data-delete-task]")).toHaveCount(1);
+
+  await page.locator('.nav-link[data-view="files"]').click();
+  await expect(page.locator("#fileUploadForm")).toHaveCount(1);
+  await expect(page.locator('#fileUploadForm input[type="file"]')).toHaveCount(1);
+  await expect(page.locator("#mainContent input[type=file]")).toHaveCount(1);
+  const ticket = { name: "flight-ticket.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 mock flight ticket") };
+  await page.locator('#fileUploadForm input[type="file"]').setInputFiles(ticket);
+  await page.getByRole("button", { name: "Upload file" }).click();
+  await expect(page.locator(".file-card")).toHaveCount(1);
+  await expect(page.locator(".file-card b")).toHaveText("flight-ticket.pdf");
+
+  await page.locator('#fileUploadForm input[type="file"]').setInputFiles(ticket);
+  await page.getByRole("button", { name: "Upload file" }).click();
+  await expect(page.locator("#toast")).toContainText("already stored");
+  await expect(page.locator(".file-card")).toHaveCount(1);
+  const storedOnce = await page.evaluate(() => window.__laagMockStore.storageFiles.length);
+  expect(storedOnce).toBe(1);
+
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(page.locator(".file-card")).toHaveCount(0);
+  const removedCount = await page.evaluate(() => window.__laagMockStore.storageFiles.length);
+  expect(removedCount).toBe(0);
+
+  await page.locator('#fileUploadForm input[type="file"]').setInputFiles(ticket);
+  await page.getByRole("button", { name: "Upload file" }).click();
+  await expect(page.locator(".file-card")).toHaveCount(1);
+
+  await page.locator('.nav-link[data-view="reservations"]').click();
+  await expect(page.locator('#mainContent input[type="file"]')).toHaveCount(0);
+
+  await page.evaluate(() => { window.__laagMockStore.trip_members[0].role = "viewer"; });
+  await page.locator(".trip-item").click();
+  await expect(page.locator("#mainContent h1")).toHaveText("Let’s make this one count.");
+  await expect(page.locator('[data-action="invite"]')).toHaveCount(0);
+  await expect(page.locator("#commentForm")).toBeVisible();
+
+  await page.locator('.nav-link[data-view="itinerary"]').click();
+  await expect(page.locator('[data-action="add-activity"]')).toHaveCount(0);
+  await page.locator('.nav-link[data-view="expenses"]').click();
+  await expect(page.locator('[data-action="add-expense"]')).toHaveCount(0);
+  await expect(page.locator('[data-action="settlement"]')).toHaveCount(0);
+  await page.locator('.nav-link[data-view="checklists"]').click();
+  await expect(page.locator('[data-action="add-task"]')).toHaveCount(0);
+  await expect(page.locator('[data-delete-task]')).toHaveCount(0);
+  await expect(page.locator('[data-task-toggle]')).toBeDisabled();
+  await page.locator('.nav-link[data-view="reservations"]').click();
+  await expect(page.locator('[data-action="add-reservation"]')).toHaveCount(0);
+  await expect(page.locator('[data-delete-reservation]')).toHaveCount(0);
+  await page.locator('.nav-link[data-view="decisions"]').click();
+  await expect(page.locator('[data-action="add-poll"]')).toHaveCount(0);
+  await expect(page.locator('[data-vote]')).toHaveCount(1);
+  await page.locator('.nav-link[data-view="files"]').click();
+  await expect(page.locator("#fileUploadForm")).toHaveCount(0);
+  await expect(page.locator('[data-remove-file]')).toHaveCount(0);
+  await expect(page.locator(".file-card")).toHaveCount(1);
+  await page.locator('.nav-link[data-view="crew"]').click();
+  await expect(page.locator('[data-action="invite"]')).toHaveCount(0);
+  await expect(page.locator("#mainContent")).toContainText("VIEWER");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.nav-link[data-view="files"]').click();
+  const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(hasHorizontalOverflow).toBe(false);
   expect(expiresAt).toBeLessThan(Date.now() + 8 * 24 * 60 * 60 * 1000);
 });
