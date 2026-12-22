@@ -27,7 +27,7 @@ Owners and editors can reopen existing itinerary activities, expenses, checklist
 
 ## V1.4 smart calendar and routes
 
-- Added a combined month calendar for dated itinerary activities and non-cancelled reservations, with day-by-day details.
+- Added month, week and day calendar views for dated itinerary activities and non-cancelled reservations, with day-by-day details.
 - Owners and editors can drag itinerary activities to a different date. Laag checks the target day for time overlaps with other activities and reservations and asks before proceeding.
 - Reservation dates remain editable in the existing reservation editor; viewers can browse the calendar but cannot move or edit events.
 - Added day-route links to Google Maps with multi-stop waypoints using ordinary map URLs, without a paid Maps API key.
