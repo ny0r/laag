@@ -300,6 +300,35 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(reportPopup.locator("body")).toContainText("Mock dinner");
   await expect(reportPopup.locator("body")).toContainText("Member balances");
   await reportPopup.close();
+
+  const suggestedRepayment=page.locator('[data-suggest-settlement]');
+  await expect(suggestedRepayment).toHaveCount(1);
+  await suggestedRepayment.click();
+  await expect(page.locator('#modalBody select[name="from_user_id"]')).toHaveValue("mock-user-2");
+  await expect(page.locator('#modalBody select[name="to_user_id"]')).toHaveValue("mock-user-1");
+  await expect(page.locator('#modalBody input[name="amount"]')).toHaveValue("450");
+  await page.locator("#modalClose").click();
+  await expect(page.locator("#modalBackdrop")).toBeHidden();
+
+  await page.evaluate(() => {
+    const expense=window.__laagMockStore.expenses.find(row=>row.id==="expense-1");
+    expense.title='=HYPERLINK("https://example.test","unsafe")';
+    expense.notes='@SUM(1,1)';
+  });
+  const csvDownloadPromise=page.waitForEvent("download");
+  await page.locator('#mainContent [data-action="export-csv"]').click();
+  const csvDownload=await csvDownloadPromise;
+  expect(csvDownload.suggestedFilename()).toBe("mock-trip-to-cebu-expenses.csv");
+  const csvText=await readFile(await csvDownload.path(),"utf8");
+  expect(csvText.charCodeAt(0)).toBe(0xFEFF);
+  expect(csvText).toContain("'=HYPERLINK(""https://example.test"",""unsafe"")");
+  expect(csvText).toContain("'@SUM(1,1)");
+  await page.evaluate(() => {
+    const expense=window.__laagMockStore.expenses.find(row=>row.id==="expense-1");
+    expense.title="Mock dinner";
+    expense.notes="Test expense";
+  });
+
   await expect(page.locator("#mainContent")).toContainText("Demo Traveler paid Demo Planner");
   await page.locator('[data-edit-settlement="settlement-1"]').click();
   await expect(page.locator('#modalBody select[name="from_user_id"]')).toHaveValue("mock-user-2");
