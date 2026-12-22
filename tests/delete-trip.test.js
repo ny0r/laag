@@ -10,7 +10,9 @@ const restrictMigration = (await readFile(new URL('../supabase/migrations/202612
 test('delete_trip is an owner-checked SECURITY DEFINER function restricted to authenticated users', () => {
   assert.match(deleteMigration, /create or replace function public\.delete_trip\(p_trip_id uuid\)/);
   assert.match(restrictMigration, /security definer/);
-  assert.match(restrictMigration, /set search_path = ''/);\n  assert.match(restrictMigration, /revoke delete on table public\\.trips from public, anon, authenticated/);
+  assert.match(restrictMigration, /set search_path = ''/);
+  assert.match(restrictMigration, /revoke delete on table public\.trips from public, anon, authenticated/);
+  assert.match(restrictMigration, /t\.owner_id = \(select auth\.uid\(\)\)/);
   assert.match(deleteMigration, /t\.owner_id = \(select auth\.uid\(\)\)/);
   assert.match(deleteMigration, /revoke all on function public\.delete_trip\(uuid\) from public, anon/);
   assert.match(deleteMigration, /grant execute on function public\.delete_trip\(uuid\) to authenticated/);
