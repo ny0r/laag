@@ -1,0 +1,67 @@
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const app = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const deleteMigration = (await readFile(new URL('../supabase/migrations/20261222031533_add_owner_only_trip_deletion.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
+const prepareMigration = (await readFile(new URL('../supabase/migrations/20261222031706_prepare_trip_deletion_and_block_new_uploads.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
+
+test('delete_trip is an authenticated SECURITY INVOKER function restricted to authenticated users', () => {
+  assert.match(deleteMigration, /create or replace function public\.delete_trip\(p_trip_id uuid\)/);
+  assert.match(deleteMigration, /security invoker/);
+  assert.match(deleteMigration, /set search_path = ''/);
+  assert.match(deleteMigration, /t\.owner_id = \(select auth\.uid\(\)\)/);
+  assert.match(deleteMigration, /revoke all on function public\.delete_trip\(uuid\) from public, anon/);
+  assert.match(deleteMigration, /grant execute on function public\.delete_trip\(uuid\) to authenticated/);
+});
+
+test('trip deletion preparation is owner-only and idempotent', () => {
+  assert.match(prepareMigration, /add column if not exists deletion_started_at timestamptz/);
+  assert.match(prepareMigration, /create or replace function public\.begin_trip_deletion/);
+  assert.match(prepareMigration, /owner_id = \(select auth\.uid\(\)\)/);
+  assert.match(prepareMigration, /coalesce\(t\.deletion_started_at, now\(\)\)/);
+  assert.match(prepareMigration, /grant execute on function public\.begin_trip_deletion\(uuid\) to authenticated/);
+});
+
+test('trip deletion finalization requires owner and prepared state', () => {
+  assert.match(prepareMigration, /t\.deletion_started_at is not null/);
+  assert.match(prepareMigration, /grant execute on function public\.delete_trip\(uuid\) to authenticated/);
+});
+
+test('storage uploads are blocked after deletion begins', () => {
+  assert.match(prepareMigration, /drop policy if exists trip_files_editor_upload on storage\.objects/);
+  assert.match(prepareMigration, /t\.deletion_started_at is null/);
+});
+
+test('UI requires an exact trip-name confirmation and warns about shared deletion', () => {
+  const start = app.indexOf('function openEditTripModal()');
+  const end = app.indexOf('function openActivityModal()', start);
+  assert.ok(start >= 0 && end > start);
+  const block = app.slice(start, end);
+  assert.match(block, /Delete this trip/);
+  assert.match(block, /permanently removes the trip for everyone/);
+  assert.match(block, /confirmTripName/);
+  assert.match(block, /\$\('confirmTripName'\)\.value!==t\.name/);
+  assert.match(block, /Only the trip owner can prepare/);
+});
+
+test('client prepares deletion, cleans paginated storage, then invokes database deletion', () => {
+  const start = app.indexOf('function openEditTripModal()');
+  const end = app.indexOf('function openActivityModal()', start);
+  const block = app.slice(start, end);
+  const begin = block.indexOf("db.rpc('begin_trip_deletion'");
+  const list = block.indexOf(".storage.from('trip-files').list");
+  const remove = block.indexOf(".storage.from('trip-files').remove");
+  const finish = block.indexOf("db.rpc('delete_trip'");
+  assert.ok(begin >= 0 && list > begin && remove > list && finish > remove);
+  assert.match(block, /offset\+=pageSize/);
+  assert.match(block, /paths\.slice\(offset,offset\+100\)/);
+  assert.match(block, /Deletion is safely paused/);
+});
+
+test('successful trip deletion clears active client-side trip state', () => {
+  const block = app.slice(app.indexOf("function openEditTripModal()"), app.indexOf("function openActivityModal()"));
+  for (const fragment of ['state.trip=null','state.members=[]','state.itinerary=[]','state.expenses=[]','state.files=[]','await loadTrips()']) {
+    assert.ok(block.includes(fragment), `Missing cleanup step: ${fragment}`);
+  }
+});
