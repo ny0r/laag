@@ -13,14 +13,23 @@ A responsive, private-by-default group trip workspace with email accounts, invit
 - Expanded contract and browser tests for repayment editing, comment moderation, dashboard history, and read-only viewer behavior.
 - Validated owner, editor, viewer, and non-member behavior against live PostgreSQL Row Level Security in a rolled-back test transaction.
 
+## Delivered V1.4 — smart calendar and routes
+
+- Combined month calendar for itinerary activities and non-cancelled reservations.
+- Drag-and-drop date changes for owners and editors, with overlap warnings against other activities and bookings.
+- Day-by-day Google Maps directions with multi-stop waypoints and no paid map SDK.
+- Calendar export as RFC 5545 `.ics` with dated activities and non-cancelled reservations.
+- Reused existing trip-scoped records and RLS policies; no schema migration or paid backend service was required.
+- Added calendar contract and browser coverage for export, mapping, rescheduling, overlap warnings, and viewer restrictions.
+
 ## Next milestones
 
-1. Photo album and trip memories timeline with image limits and private storage.
-2. Notifications when the crew changes a plan.
-3. Calendar export (ICS) and map directions for itinerary items.
-4. Expense settlement suggestions and exportable budget summaries.
-5. Invite revocation, member transfer, trip archive, and data export controls.
-6. Expand the initial browser smoke suite into authenticated end-to-end coverage for sign-up/sign-in, invite joins, role boundaries, expense splits, private file access, and realtime updates. The initial CI suite now checks auth-screen behavior, mobile layout, JavaScript startup, production response, and security headers.
+1. Notifications and reminders when the crew changes a plan.
+2. Photo album and trip memories timeline with image limits and private storage.
+3. Exportable PDF itinerary, expense and budget summaries.
+4. Expense settlement suggestions and data export controls.
+5. Invite revocation, member transfer, and trip archive.
+6. Expand authenticated end-to-end coverage for invite joins, private file access, realtime updates, and multi-user behavior.
 
 ## Security requirements
 
