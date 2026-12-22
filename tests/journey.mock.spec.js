@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase mock", async ({ page }) => {
   const mockSdk = [
@@ -193,7 +194,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     store.expense_splits.push({ expense_id: "expense-1", user_id: "mock-user-1", share_amount: 600 });
     store.expense_splits.push({ expense_id: "expense-1", user_id: "mock-user-2", share_amount: 600 });
     store.checklist_items.push({ id: "task-1", trip_id: id, title: "Pack passport", list_name: "Before you go", assigned_to: "mock-user-1", due_date: "2026-12-24", is_done: false, created_by: "mock-user-1" });
-    store.reservations.push({ id: "reservation-1", trip_id: id, title: "Flight to Cebu", reservation_type: "flight", status: "confirmed", provider: "Demo Air", confirmation_code: "TEST123", start_at: "2026-12-25T09:00:00.000Z", amount: 500, location: "Mactan airport", notes: "Test booking", created_by: "mock-user-1" });
+    store.reservations.push({ id: "reservation-1", trip_id: id, title: "Flight to Cebu", reservation_type: "flight", status: "confirmed", provider: "Demo Air", confirmation_code: "TEST123", start_at: "2026-12-25T11:00:00.000Z", end_at: "2026-12-25T12:00:00.000Z", amount: 500, location: "Mactan airport", notes: "Test booking", created_by: "mock-user-1" });
+    store.reservations.push({ id: "reservation-2", trip_id: id, title: "Mock overlap tour", reservation_type: "activity", status: "confirmed", provider: "Demo Tours", start_at: "2026-12-26T09:30:00.000Z", end_at: "2026-12-26T10:30:00.000Z", amount: 200, location: "Cebu City", notes: "Overlap fixture", created_by: "mock-user-1" });
     store.polls.push({ id: "poll-1", trip_id: id, question: "Where should we eat?", is_closed: false, created_by: "mock-user-1" });
     store.poll_options.push({ id: "option-1", poll_id: "poll-1", label: "Beachside cafe", created_at: "2026-12-22T00:00:00.000Z" });
     store.poll_options.push({ id: "option-2", poll_id: "poll-1", label: "Sunset cruise", created_at: "2026-12-22T00:00:01.000Z" });
@@ -203,6 +205,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 
   const ownerPages = [
     ["itinerary", "Itinerary", "Mock beach walk"],
+    ["calendar", "Calendar & routes", "Mock beach walk"],
     ["expenses", "Shared expenses", "Mock dinner"],
     ["checklists", "Trip checklists", "Pack passport"],
     ["reservations", "Reservations", "Flight to Cebu"],
@@ -215,6 +218,24 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     await expect(page.locator("#mainContent h1")).toHaveText(heading);
     await expect(page.locator("#mainContent")).toContainText(content);
   }
+
+  await page.locator('.nav-link[data-view="calendar"]').click();
+  await page.locator('[data-calendar-date="2026-12-25"]').click();
+  await expect(page.locator("#mainContent")).toContainText("Mock beach walk");
+  await expect(page.locator("#mainContent")).toContainText("Flight to Cebu");
+  await expect(page.locator(".calendar-route-button")).toHaveAttribute("href", /google\.com\/maps\/dir/);
+  const exportPromise = page.waitForEvent("download");
+  await page.locator("#calendarExport").click();
+  const calendarDownload = await exportPromise;
+  expect(calendarDownload.suggestedFilename()).toBe("mock-trip-to-cebu.ics");
+  const calendarFile = await readFile(await calendarDownload.path(), "utf8");
+  expect(calendarFile).toContain("BEGIN:VCALENDAR");
+  expect(calendarFile).toContain("SUMMARY:Mock beach walk");
+  expect(calendarFile).toContain("SUMMARY:Flight to Cebu");
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator('[data-calendar-event="activity-1"]').dragTo(page.locator('[data-calendar-date="2026-12-26"]'));
+  await expect(page.locator("#toast")).toContainText("Activity rescheduled.");
+  expect(await page.evaluate(() => window.__laagMockStore.itinerary_items.find(item => item.id === "activity-1").activity_date)).toBe("2026-12-26");
 
   await page.locator('.nav-link[data-view="itinerary"]').click();
   await page.locator('[data-edit-itinerary="activity-1"]').click();
@@ -401,6 +422,10 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator('[data-action="add-expense"]')).toHaveCount(0);
   await expect(page.locator('[data-edit-expense]')).toHaveCount(0);
   await expect(page.locator('[data-action="settlement"]')).toHaveCount(0);
+  await page.locator('.nav-link[data-view="calendar"]').click();
+  await expect(page.locator('[data-calendar-event="activity-1"]')).toHaveAttribute("draggable", "false");
+  await expect(page.locator('[data-calendar-edit-activity]')).toHaveCount(0);
+  await expect(page.locator('[data-calendar-edit-reservation]')).toHaveCount(0);
   await expect(page.locator('[data-edit-settlement]')).toHaveCount(0);
   await expect(page.locator('[data-delete-settlement]')).toHaveCount(0);
   await page.locator('.nav-link[data-view="checklists"]').click();
