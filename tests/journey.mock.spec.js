@@ -6,7 +6,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "  let user = { id: 'mock-user-1', email: 'planner@example.test', user_metadata: {} };",
     "  let currentSession = null;",
     "  let sequence = 0;",
-    "  const tables = { profiles: [], trips: [], trip_members: [], trip_invites: [], itinerary_items: [], expenses: [], settlements: [], checklist_items: [], reservations: [], polls: [], trip_comments: [], expense_splits: [], poll_options: [], poll_votes: [], storageFiles: [], rpcCalls: [] };",
+    "  const tables = { profiles: [], trips: [], trip_members: [], trip_invites: [], itinerary_items: [], expenses: [], settlements: [], checklist_items: [], reservations: [], polls: [], trip_comments: [], activity_events: [], expense_splits: [], poll_options: [], poll_votes: [], storageFiles: [], rpcCalls: [] };",
     "  const listeners = [];",
     "  class Query {",
     "    constructor(table) { this.table = table; this.mode = 'select'; this.payload = null; this.filters = []; this.returning = false; }",
@@ -184,9 +184,14 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   const tripId = await page.evaluate(() => window.__laagMockStore.trips[0].id);
   await page.evaluate((id) => {
     const store = window.__laagMockStore;
+    store.trip_members.push({ id: "member-2", trip_id: id, user_id: "mock-user-2", role: "editor", joined_at: new Date().toISOString() });
+    store.profiles.push({ id: "mock-user-2", display_name: "Demo Traveler", avatar_url: null });
+    store.settlements.push({ id: "settlement-1", trip_id: id, from_user_id: "mock-user-2", to_user_id: "mock-user-1", amount: 150, settled_at: "2026-12-22T06:00:00.000Z", created_by: "mock-user-1" });
+    store.activity_events.push({ id: "event-1", trip_id: id, actor_id: "mock-user-1", actor_name: "Demo Planner", action: "updated", entity_type: "itinerary", entity_id: "activity-1", summary: "Updated an itinerary activity", created_at: new Date().toISOString() });
     store.itinerary_items.push({ id: "activity-1", trip_id: id, title: "Mock beach walk", activity_date: "2026-12-25", start_time: "09:00:00", end_time: "10:00:00", location: "Mactan", category: "activity", cost: 0, notes: "Meet at the lobby", created_by: "mock-user-1" });
     store.expenses.push({ id: "expense-1", trip_id: id, title: "Mock dinner", amount: 1200, category: "Food & drinks", paid_by_user_id: "mock-user-1", expense_date: "2026-12-22", notes: "Test expense", created_by: "mock-user-1" });
-    store.expense_splits.push({ expense_id: "expense-1", user_id: "mock-user-1", share_amount: 1200 });
+    store.expense_splits.push({ expense_id: "expense-1", user_id: "mock-user-1", share_amount: 600 });
+    store.expense_splits.push({ expense_id: "expense-1", user_id: "mock-user-2", share_amount: 600 });
     store.checklist_items.push({ id: "task-1", trip_id: id, title: "Pack passport", list_name: "Before you go", assigned_to: "mock-user-1", due_date: "2026-12-24", is_done: false, created_by: "mock-user-1" });
     store.reservations.push({ id: "reservation-1", trip_id: id, title: "Flight to Cebu", reservation_type: "flight", status: "confirmed", provider: "Demo Air", confirmation_code: "TEST123", start_at: "2026-12-25T09:00:00.000Z", amount: 500, location: "Mactan airport", notes: "Test booking", created_by: "mock-user-1" });
     store.polls.push({ id: "poll-1", trip_id: id, question: "Where should we eat?", is_closed: false, created_by: "mock-user-1" });
@@ -222,6 +227,24 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   expect(editedActivity).toMatchObject({ title: "Updated beach walk", location: "Shangri-La Mactan" });
 
   await page.locator('.nav-link[data-view="expenses"]').click();
+  await expect(page.locator("#mainContent")).toContainText("Repayment history");
+  await expect(page.locator("#mainContent")).toContainText("Demo Traveler paid Demo Planner");
+  await page.locator('[data-edit-settlement="settlement-1"]').click();
+  await expect(page.locator('#modalBody select[name="from_user_id"]')).toHaveValue("mock-user-2");
+  await expect(page.locator('#modalBody select[name="to_user_id"]')).toHaveValue("mock-user-1");
+  await expect(page.locator('#modalBody input[name="amount"]')).toHaveValue("150");
+  await page.locator('#modalBody input[name="amount"]').fill("200");
+  await page.getByRole("button", { name: "Save repayment changes" }).click();
+  await expect(page.locator("#toast")).toContainText("Repayment updated");
+  expect(await page.evaluate(() => window.__laagMockStore.settlements[0].amount)).toBe(200);
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator('[data-delete-settlement="settlement-1"]').click();
+  await expect(page.locator("#mainContent")).toContainText("No repayments recorded yet");
+  await page.locator('[data-action="settlement"]').click();
+  await page.locator('#modalBody input[name="amount"]').fill("125");
+  await page.getByRole("button", { name: "Save repayment" }).click();
+  await expect(page.locator("#toast")).toContainText("Repayment recorded");
+  expect(await page.evaluate(() => window.__laagMockStore.settlements)).toHaveLength(1);
   await page.locator('[data-action="add-expense"]').click();
   await page.locator('#modalBody input[name="title"]').fill("Atomic RPC test");
   await page.locator('#modalBody input[name="amount"]').fill("125.50");
@@ -238,7 +261,9 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator("#toast")).toContainText("member shares updated");
   const editedExpense = await page.evaluate(() => ({ expense: window.__laagMockStore.expenses[0], splits: window.__laagMockStore.expense_splits }));
   expect(editedExpense.expense).toMatchObject({ title: "Updated mock dinner", amount: 1500.75 });
-  expect(editedExpense.splits[0].share_amount).toBe(1500.75);
+  expect(editedExpense.splits).toHaveLength(2);
+  expect(editedExpense.splits.reduce((total, split) => total + split.share_amount, 0)).toBe(1500.75);
+  expect(editedExpense.splits.map(split => split.share_amount).sort((a, b) => a - b)).toEqual([750.37, 750.38]);
   const expenseUpdateCalls = await page.evaluate(() => window.__laagMockStore.rpcCalls.filter(call => call.name === "update_expense_with_equal_splits"));
   expect(expenseUpdateCalls).toHaveLength(1);
   expect(expenseUpdateCalls[0].args.p_expense_id).toBe("expense-1");
@@ -323,6 +348,21 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   expect(editedReservation.title).toBe("Updated flight to Cebu");
   expect(editedReservation.end_at).toBeTruthy();
 
+  await page.locator('.nav-link[data-view="overview"]').click();
+  await expect(page.locator("#mainContent")).toContainText("WORKSPACE HISTORY");
+  await expect(page.locator("#mainContent")).toContainText("Updated an itinerary activity");
+  await expect(page.locator("#mainContent")).toContainText("NEXT BOOKINGS");
+  await page.locator('[data-edit-comment="comment-1"]').click();
+  await page.locator('#modalBody textarea[name="body"]').fill("Meet by the main lobby");
+  await page.getByRole("button", { name: "Save note" }).click();
+  await expect(page.locator("#mainContent")).toContainText("Meet by the main lobby");
+  const changedNote = await page.evaluate(() => window.__laagMockStore.trip_comments[0].body);
+  expect(changedNote).toBe("Meet by the main lobby");
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator('[data-delete-comment="comment-1"]').click();
+  await expect(page.locator("#mainContent")).toContainText("A place for updates, reminders and little ideas.");
+  expect(await page.evaluate(() => window.__laagMockStore.trip_comments)).toHaveLength(0);
+
   await page.locator('.nav-link[data-view="decisions"]').click();
   await page.locator('[data-edit-poll="poll-1"]').click();
   await expect(page.locator('#modalBody input[name="question"]')).toHaveValue("Where should we eat?");
@@ -343,11 +383,16 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.getByRole("button", { name: "Save poll changes" }).click();
   await expect(page.locator("#mainContent")).toContainText("CREW VOTE");
 
-  await page.evaluate(() => { window.__laagMockStore.trip_members[0].role = "viewer"; });
+  await page.evaluate(() => {
+    window.__laagMockStore.trip_members[0].role = "viewer";
+    window.__laagMockStore.trip_comments.push({ id: "comment-other", trip_id: window.__laagMockStore.trips[0].id, body: "Editor-only note", author_id: "mock-user-2", created_at: new Date().toISOString() });
+  });
   await page.locator(".trip-item").click();
   await expect(page.locator("#mainContent h1")).toHaveText("Let’s make this one count.");
   await expect(page.locator('[data-action="invite"]')).toHaveCount(0);
   await expect(page.locator("#commentForm")).toBeVisible();
+  await expect(page.locator('[data-edit-comment]')).toHaveCount(0);
+  await expect(page.locator('[data-delete-comment]')).toHaveCount(0);
 
   await page.locator('.nav-link[data-view="itinerary"]').click();
   await expect(page.locator('[data-action="add-activity"]')).toHaveCount(0);
@@ -356,6 +401,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator('[data-action="add-expense"]')).toHaveCount(0);
   await expect(page.locator('[data-edit-expense]')).toHaveCount(0);
   await expect(page.locator('[data-action="settlement"]')).toHaveCount(0);
+  await expect(page.locator('[data-edit-settlement]')).toHaveCount(0);
+  await expect(page.locator('[data-delete-settlement]')).toHaveCount(0);
   await page.locator('.nav-link[data-view="checklists"]').click();
   await expect(page.locator('[data-action="add-task"]')).toHaveCount(0);
   await expect(page.locator('[data-edit-task]')).toHaveCount(0);

@@ -18,6 +18,13 @@ Production: https://laag-tana.vercel.app
 
 Owners and editors can reopen existing itinerary activities, expenses, checklist items, reservations, and polls to update their details. Viewers remain read-only. Expense edits recalculate equal member shares atomically; an expense with settled shares must be corrected with a new expense instead. Poll edits preserve votes on retained options and block removal of any option that already has votes.
 
+## V1.3 workspace management
+
+- Repayment history shows who paid whom, when, and how much. Editors can correct their own repayments; owners and editors can remove erroneous records.
+- Trip authors can edit or delete their own notes, and owners can moderate notes while preserving author identity.
+- The overview includes upcoming reservations and a recent activity feed.
+- A database audit trail records creates, edits, and removals for trip details, itinerary activities, expenses, checklists, reservations, polls, repayments, and comments. Only trip members can read it, and clients cannot alter history directly.
+
 ## Trip deletion
 
 Trip owners can permanently delete a trip from **Edit trip**. The owner must type the exact trip name to confirm. Laag first marks the trip as pending deletion (which blocks new file uploads), removes its private Storage files through the Storage API in batches, and then invokes an owner-only database function. Related trip records are removed by foreign-key cascades. If cleanup is interrupted, the trip remains available to the owner so deletion can be retried.
