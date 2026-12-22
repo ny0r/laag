@@ -1,0 +1,56 @@
+name: Restore readable source
+
+on:
+  push:
+    branches:
+      - restore-readable-source
+
+permissions:
+  contents: write
+
+jobs:
+  restore-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: restore-readable-source
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Restore readable HTML and verify build
+        run: |
+          node --input-type=module <<'NODE'
+          import { brotliDecompressSync } from 'node:zlib';
+          import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+
+          if (!existsSync('index.html')) {
+            const html = brotliDecompressSync(readFileSync('index.html.br'));
+            writeFileSync('index.html', html);
+          }
+
+          const html = readFileSync('index.html', 'utf8');
+          if (!/^<!doctype html>/i.test(html.trimStart())) {
+            throw new Error('Restored source is not a valid HTML document.');
+          }
+          console.log(`Restored readable index.html (${Buffer.byteLength(html)} bytes)`);
+          NODE
+
+          npm run build
+          test -s dist/index.html
+          cmp index.html dist/index.html
+
+      - name: Commit readable source to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Restore readable HTML source"
+            git push origin HEAD:restore-readable-source
+          fi
