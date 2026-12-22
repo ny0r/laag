@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const app = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const migration = await readFile(new URL('../supabase/migrations/20261222222700_v2_0_ownership_transfer.sql', import.meta.url), 'utf8');
+const migration = await readFile(new URL('../supabase/migrations/20261222223226_v2_0_ownership_transfer.sql', import.meta.url), 'utf8');
 
 function section(source, startMarker, endMarker) {
   const start = source.indexOf(startMarker);
