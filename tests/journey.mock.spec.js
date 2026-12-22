@@ -234,7 +234,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   expect(calendarFile).toContain("SUMMARY:Flight to Cebu");
   page.once("dialog", dialog => dialog.accept());
   await page.locator('[data-calendar-event="activity-1"]').dragTo(page.locator('[data-calendar-date="2026-12-26"]'));
-  await expect(page.locator("#toast")).toContainText("Activity rescheduled.");
+  await expect(page.locator("#toast")).toContainText("Activity moved with an overlap.");
   expect(await page.evaluate(() => window.__laagMockStore.itinerary_items.find(item => item.id === "activity-1").activity_date)).toBe("2026-12-26");
 
   await page.locator('.nav-link[data-view="itinerary"]').click();
