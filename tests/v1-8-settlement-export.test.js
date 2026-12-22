@@ -25,10 +25,10 @@ test('V1.8 protects CSV export against spreadsheet formula injection',()=>{
     assert.ok(fn.includes(fragment),'Missing CSV safety/export detail: '+fragment);
   }
   const expensesStart=app.indexOf('function renderExpenses()');
-  const expensesEnd=app.indexOf('\\nfunction ',expensesStart+1);
+  const expensesEnd=app.indexOf('\nfunction ',expensesStart+1);
   const expensesView=app.slice(expensesStart,expensesEnd);
   const itineraryStart=app.indexOf('function renderItinerary()');
-  const itineraryEnd=app.indexOf('\\nfunction ',itineraryStart+1);
+  const itineraryEnd=app.indexOf('\nfunction ',itineraryStart+1);
   const itineraryView=app.slice(itineraryStart,itineraryEnd);
   assert.ok(expensesView.includes('data-action="export-csv"'),'CSV control belongs in Shared Expenses.');
   assert.ok(!itineraryView.includes('data-action="export-csv"'),'Expense CSV control must not appear in Itinerary.');
