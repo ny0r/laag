@@ -41,7 +41,47 @@ button:focus-visible,.field input:focus-visible,.field select:focus-visible,.fie
 .delete-trip-status{min-height:16px;color:#9f3f36!important;font-weight:600}
 .btn-danger{background:#9d4038;color:#fff;border:1px solid #9d4038}
 .btn-danger:hover{background:#84342e}
-.btn{gap:9px}.btn .btn-plus{display:inline-flex;align-items:center;justify-content:center;flex:0 0 1em;width:1em;height:1em;line-height:1;font-size:1.15em;font-weight:800;vertical-align:middle;transform:translateY(-.02em)}.btn .btn-plus+span{margin-left:0}.comment-actions{display:flex;gap:8px;margin-top:6px}.history-list{display:flex;flex-direction:column;gap:2px}.history-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border,#e7e4df);min-width:0}.history-item:last-child{border-bottom:0}.history-dot{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-soft,#f2f0ec);font-weight:800;color:var(--text-secondary,#76716b)}.history-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.history-copy b{font-size:13px;overflow-wrap:anywhere}.history-copy small{font-size:11px;color:var(--text-muted,#858078)}.history-item>strong{font-size:13px;white-space:nowrap}.history-actions{display:flex;gap:7px;flex-wrap:wrap}.history-actions .small-action{white-space:nowrap}</style>
+.btn{gap:9px}.btn .btn-plus{display:inline-flex;align-items:center;justify-content:center;flex:0 0 1em;width:1em;height:1em;line-height:1;font-size:1.15em;font-weight:800;vertical-align:middle;transform:translateY(-.02em)}.btn .btn-plus+span{margin-left:0}.comment-actions{display:flex;gap:8px;margin-top:6px}.history-list{display:flex;flex-direction:column;gap:2px}.history-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border,#e7e4df);min-width:0}.history-item:last-child{border-bottom:0}.history-dot{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-soft,#f2f0ec);font-weight:800;color:var(--text-secondary,#76716b)}.history-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.history-copy b{font-size:13px;overflow-wrap:anywhere}.history-copy small{font-size:11px;color:var(--text-muted,#858078)}.history-item>strong{font-size:13px;white-space:nowrap}.history-actions{display:flex;gap:7px;flex-wrap:wrap}.history-actions .small-action{white-space:nowrap}
+/* V1.4 calendar, rescheduling and maps */
+.calendar-shell{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.9fr);gap:16px;align-items:start}
+.calendar-panel,.calendar-day-panel{min-width:0}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.calendar-month-label h2{font-size:20px;margin:0 0 3px;color:var(--ink)}
+.calendar-month-label span{font-size:10px;color:var(--muted)}
+.calendar-controls{display:flex;gap:6px;align-items:center}
+.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-weekdays{margin-bottom:6px}
+.calendar-weekdays span{text-align:center;text-transform:uppercase;font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--muted);padding:5px 0}
+.calendar-day{appearance:none;text-align:left;display:flex;flex-direction:column;gap:5px;min-width:0;min-height:105px;padding:7px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer;overflow:hidden}
+.calendar-day:hover{border-color:#8aab98;background:#fbfdfb}
+.calendar-day.outside-month{background:#f8f8f5;color:#a8ada7}
+.calendar-day.selected{border:2px solid var(--accent);padding:6px;background:#f4f8f4}
+.calendar-day.is-today .calendar-day-number{background:var(--accent);color:#fff}
+.calendar-day-number{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;flex:0 0 24px}
+.calendar-day-events{display:grid;gap:3px;min-width:0}
+.calendar-event-chip{display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:4px;padding:3px 4px;font-size:9px;line-height:1.2;background:#edf3ee;color:#365f47;border-left:2px solid #5c8b6e}
+.calendar-event-chip.reservation{background:#f7efe7;color:#8a5a31;border-left-color:#c18a57}
+.calendar-event-chip[draggable="true"]{cursor:grab}
+.calendar-event-chip[draggable="true"]:active{cursor:grabbing}
+.calendar-more{font-size:9px;color:var(--muted);padding-left:3px}
+.calendar-day.drag-over{outline:2px dashed var(--accent);outline-offset:-3px;background:#eff7ef}
+.calendar-hint{font-size:10px;color:var(--muted);margin:12px 0 0;line-height:1.5}
+.calendar-day-panel{position:sticky;top:18px}
+.calendar-selected-events{display:grid;gap:12px}
+.calendar-detail-item{display:grid;grid-template-columns:72px minmax(0,1fr);gap:9px;padding:12px 0;border-bottom:1px solid var(--line)}
+.calendar-detail-time{font-size:10px;font-weight:800;color:var(--accent);padding-top:2px}
+.calendar-detail-copy{min-width:0;display:grid;gap:4px}
+.calendar-detail-copy b{font-size:12px;overflow-wrap:anywhere}
+.calendar-detail-copy small,.calendar-detail-copy p{font-size:10px;color:var(--muted);line-height:1.5;margin:0;overflow-wrap:anywhere}
+.calendar-detail-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:8px}
+.calendar-route-button{margin-top:14px;width:100%;justify-content:center;text-align:center}
+.calendar-unscheduled{margin-top:16px}
+.calendar-unscheduled-list{display:grid;gap:8px}
+.calendar-unscheduled-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px}
+.calendar-unscheduled-row:last-child{border-bottom:0}
+@media(max-width:950px){.calendar-shell{grid-template-columns:1fr}.calendar-day-panel{position:static}.calendar-day{min-height:90px}}
+@media(max-width:600px){.calendar-weekdays,.calendar-grid{gap:3px}.calendar-day{min-height:75px;padding:4px;border-radius:6px}.calendar-day.selected{padding:3px}.calendar-day-number{width:20px;height:20px;flex-basis:20px;font-size:10px}.calendar-event-chip{font-size:8px;padding:2px}.calendar-toolbar{align-items:flex-start;flex-direction:column}.calendar-controls{width:100%;justify-content:flex-end}.calendar-detail-item{grid-template-columns:58px minmax(0,1fr)}}
+</style>
 </head>
 <body>
   <div id="authScreen" class="auth-screen">
@@ -78,6 +118,7 @@ button:focus-visible,.field input:focus-visible,.field select:focus-visible,.fie
       <nav class="primary-nav" aria-label="Main navigation">
         <button class="nav-link active" data-view="overview"><span class="nav-icon">⌂</span>Overview</button>
         <button class="nav-link" data-view="itinerary"><span class="nav-icon">☷</span>Itinerary</button>
+        <button class="nav-link" data-view="calendar"><span class="nav-icon">▦</span>Calendar & routes</button>
         <button class="nav-link" data-view="expenses"><span class="nav-icon">₱</span>Expenses</button>
         <button class="nav-link" data-view="checklists"><span class="nav-icon">☑</span>Checklists</button>
         <button class="nav-link" data-view="reservations"><span class="nav-icon">▣</span>Reservations</button>
@@ -127,7 +168,9 @@ view: 'overview', isSignup: false, isRecovery: false, channel: null, loading: fa
 itinerary: [], expenses: [], splits: [], settlements: [], tasks: [],
 reservations: [], polls: [], options: [], votes: [], comments: [], activityEvents: [], files: [], invites: []
 };
-const views = ['overview','itinerary','expenses','checklists','reservations','decisions','files','crew'];
+const views = ['overview','itinerary','calendar','expenses','checklists','reservations','decisions','files','crew'];
+let calendarCursor = new Date();
+let calendarSelectedDate = today();
 let toastTimer = null;
 let refreshTimer = null;
 let tripLoadSequence = 0;
@@ -541,6 +584,7 @@ function render() {
 if (!state.trip) { renderNoTrips(); return; }
 if (state.view==='overview') renderOverview();
 if (state.view==='itinerary') renderItinerary();
+if (state.view==='calendar') renderCalendar();
 if (state.view==='expenses') renderExpenses();
 if (state.view==='checklists') renderChecklists();
 if (state.view==='reservations') renderReservations();
@@ -629,6 +673,204 @@ bindCommonActions();
 document.querySelectorAll('[data-edit-itinerary]').forEach(b=>b.addEventListener('click',()=>{const item=state.itinerary.find(a=>a.id===b.dataset.editItinerary);if(item)openActivityModal(item);}));
 document.querySelectorAll('[data-delete-itinerary]').forEach(b=>b.addEventListener('click',()=>deleteRow('itinerary_items',b.dataset.deleteItinerary)));
 }
+function calendarDateKey(date) {
+return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+}
+function calendarParseDate(value) {
+if(!value)return null;
+const parts=String(value).slice(0,10).split('-').map(Number);
+if(parts.length!==3||parts.some(part=>!Number.isFinite(part)))return null;
+const date=new Date(parts[0],parts[1]-1,parts[2]);
+return Number.isNaN(date.getTime())?null:date;
+}
+function calendarLocalDateTime(value) {
+if(!value)return null;
+const date=new Date(value);
+if(Number.isNaN(date.getTime()))return null;
+return {date:calendarDateKey(date),time:String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0')};
+}
+function calendarMinutes(value) {
+if(!value)return null;
+const parts=String(value).slice(0,5).split(':').map(Number);
+if(parts.length!==2||parts.some(part=>!Number.isFinite(part)))return null;
+return parts[0]*60+parts[1];
+}
+function calendarEvents() {
+const activities=state.itinerary.filter(item=>item.activity_date).map(item=>({
+type:'activity',id:item.id,date:String(item.activity_date).slice(0,10),title:item.title||'Itinerary activity',
+location:item.location||'',startTime:item.start_time?String(item.start_time).slice(0,5):'',
+endTime:item.end_time?String(item.end_time).slice(0,5):'',notes:item.notes||'',record:item
+}));
+const reservations=state.reservations.filter(item=>item.start_at&&item.status!=='cancelled').map(item=>{
+const start=calendarLocalDateTime(item.start_at),end=calendarLocalDateTime(item.end_at);
+return {type:'reservation',id:item.id,date:start?.date||'',title:item.title||'Reservation',location:item.location||'',
+startTime:start?.time||'',endTime:end?.date===start?.date?end.time:'',notes:item.notes||'',record:item};
+}).filter(item=>item.date);
+return [...activities,...reservations].sort((a,b)=>a.date.localeCompare(b.date)||(a.startTime||'99:99').localeCompare(b.startTime||'99:99')||a.title.localeCompare(b.title));
+}
+function calendarEventTime(event) {
+if(!event.startTime)return 'All day / time TBD';
+if(event.endTime)return event.startTime+' – '+event.endTime;
+return event.startTime;
+}
+function calendarDirectionsUrl(events) {
+const stops=events.filter(event=>event.location).map(event=>event.location.trim()).filter(Boolean);
+if(!stops.length)return '';
+const params=new URLSearchParams({api:'1',travelmode:'driving'});
+if(stops.length===1)params.set('destination',stops[0]);
+else {
+params.set('origin',stops[0]);
+params.set('destination',stops[stops.length-1]);
+if(stops.length>2)params.set('waypoints',stops.slice(1,-1).join('|'));
+}
+return 'https://www.google.com/maps/dir/?'+params.toString();
+}
+function calendarEscapeIcs(value) {
+return String(value||'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');
+}
+function calendarIcsDate(date,time='') {
+const datePart=String(date).replace(/-/g,'');
+if(!time)return datePart;
+return datePart+'T'+String(time).replace(/:/g,'').replace(/[^0-9]/g,'').padEnd(6,'0').slice(0,6);
+}
+function calendarAddDays(dateString,days) {
+const date=calendarParseDate(dateString);
+if(!date)return dateString;
+date.setDate(date.getDate()+days);
+return calendarDateKey(date);
+}
+function calendarFoldIcsLine(line) {
+let output='',chunk='',bytes=0;
+for(const char of Array.from(line)){
+const length=new TextEncoder().encode(char).length;
+if(bytes+length>73){output+=chunk+'\r\n ';chunk=char;bytes=length;}
+else{chunk+=char;bytes+=length;}
+}
+return output+chunk;
+}
+function exportTripCalendar() {
+const events=calendarEvents();
+if(!events.length){toast('Add a dated activity or reservation before exporting the calendar.');return;}
+const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Laag//Trip Calendar 1.4//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+calendarEscapeIcs(state.trip.name||'Laag trip')];
+events.forEach(event=>{
+lines.push('BEGIN:VEVENT');
+lines.push('UID:'+calendarEscapeIcs(event.type+'-'+event.id+'@laag.app'));
+lines.push('DTSTAMP:'+stamp);
+if(event.startTime){
+lines.push('DTSTART:'+calendarIcsDate(event.date,event.startTime+':00'));
+const endTime=event.endTime||(()=>{const mins=(calendarMinutes(event.startTime)||0)+60;return String(Math.floor(mins/60)%24).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');})();
+lines.push('DTEND:'+calendarIcsDate(event.date,endTime+':00'));
+}else{
+lines.push('DTSTART;VALUE=DATE:'+calendarIcsDate(event.date));
+lines.push('DTEND;VALUE=DATE:'+calendarIcsDate(calendarAddDays(event.date,1)));
+}
+lines.push('SUMMARY:'+calendarEscapeIcs(event.title));
+if(event.location)lines.push('LOCATION:'+calendarEscapeIcs(event.location));
+const description=[event.type==='reservation'?'Reservation':'Itinerary activity',event.notes].filter(Boolean).join(' — ');
+if(description)lines.push('DESCRIPTION:'+calendarEscapeIcs(description));
+lines.push('END:VEVENT');
+});
+lines.push('END:VCALENDAR');
+const body=lines.map(calendarFoldIcsLine).join('\r\n')+'\r\n';
+const blob=new Blob([body],{type:'text/calendar;charset=utf-8'});
+const url=URL.createObjectURL(blob);
+const anchor=document.createElement('a');
+anchor.href=url;
+anchor.download=(String(state.trip.name||'laag-trip').trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'laag-trip')+'.ics';
+document.body.appendChild(anchor);anchor.click();anchor.remove();
+setTimeout(()=>URL.revokeObjectURL(url),30000);
+toast('Calendar export created.');
+}
+function calendarConflictLabels(item,targetDate) {
+const start=calendarMinutes(item.start_time);
+if(start===null)return [];
+const end=calendarMinutes(item.end_time)??Math.min(start+60,1440);
+return calendarEvents().filter(other=>{
+if(other.type==='activity'&&other.id===item.id)return false;
+if(other.date!==targetDate)return false;
+const otherStart=calendarMinutes(other.startTime);
+if(otherStart===null)return false;
+const otherEnd=calendarMinutes(other.endTime)??Math.min(otherStart+60,1440);
+return start<otherEnd&&end>otherStart;
+});
+}
+async function moveCalendarActivity(activityId,targetDate) {
+if(!canEdit())return;
+const item=state.itinerary.find(activity=>activity.id===activityId);
+if(!item||!calendarParseDate(targetDate))return;
+if(String(item.activity_date||'')===targetDate)return;
+const conflicts=calendarConflictLabels(item,targetDate);
+if(conflicts.length){
+const details=conflicts.map(event=>event.title+' ('+calendarEventTime(event)+')').join('\n');
+if(!confirm('This time overlaps with:\n'+details+'\n\nMove the activity anyway?'))return;
+}
+try{
+const {error}=await db.from('itinerary_items').update({activity_date:targetDate,updated_at:new Date().toISOString()}).eq('id',item.id).eq('trip_id',state.trip.id).select('id').single();
+if(error)throw error;
+calendarSelectedDate=targetDate;
+calendarCursor=calendarParseDate(targetDate);
+await loadTripData({silent:true});
+toast(conflicts.length?'Activity moved with an overlap.':'Activity rescheduled.');
+}catch(error){showError(error,'Could not reschedule this activity.');}
+}
+function renderCalendar() {
+const monthStart=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),1);
+const monthEnd=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,0);
+const gridStart=new Date(monthStart);
+gridStart.setDate(gridStart.getDate()-gridStart.getDay());
+const eventList=calendarEvents();
+const selectedEvents=eventList.filter(event=>event.date===calendarSelectedDate);
+const days=Array.from({length:42},(_,index)=>{
+const date=new Date(gridStart);date.setDate(gridStart.getDate()+index);
+const key=calendarDateKey(date),items=eventList.filter(event=>event.date===key);
+const classes=['calendar-day',date.getMonth()===calendarCursor.getMonth()?'in-month':'outside-month',key===calendarSelectedDate?'selected':'',key===today()?'is-today':'',items.length?'has-events':''].filter(Boolean).join(' ');
+const chips=items.slice(0,3).map(event=>'<span class="calendar-event-chip '+event.type+'" title="'+esc(event.title)+'" data-calendar-event="'+esc(event.id)+'" data-calendar-event-type="'+event.type+'" draggable="'+(canEdit()&&event.type==='activity')+'">'+esc(event.title)+'</span>').join('');
+const more=items.length>3?'<span class="calendar-more">+'+(items.length-3)+' more</span>':'';
+return '<button type="button" class="'+classes+'" data-calendar-date="'+key+'" aria-label="'+esc(date.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',year:'numeric'}))+'"><span class="calendar-day-number">'+date.getDate()+'</span><span class="calendar-day-events">'+chips+more+'</span></button>';
+}).join('');
+const monthLabel=monthStart.toLocaleDateString('en-PH',{month:'long',year:'numeric'});
+const selectedDateLabel=calendarParseDate(calendarSelectedDate)?.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',year:'numeric'})||'Choose a date';
+const routeUrl=calendarDirectionsUrl(selectedEvents);
+const selectedHtml=selectedEvents.length?selectedEvents.map(event=>{
+const map=event.location?'<a class="small-action" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.location)+'" target="_blank" rel="noopener">Map ↗</a>':'';
+const edit=canEdit()?(event.type==='activity'?'<button type="button" class="small-action" data-calendar-edit-activity="'+esc(event.id)+'">Edit activity</button>':'<button type="button" class="small-action" data-calendar-edit-reservation="'+esc(event.id)+'">Edit booking</button>'):'';
+return '<article class="calendar-detail-item"><span class="calendar-detail-time">'+esc(calendarEventTime(event))+'</span><div class="calendar-detail-copy"><b>'+esc(event.title)+'</b><small>'+(event.type==='reservation'?'Reservation':'Itinerary activity')+(event.location?' · '+esc(event.location):'')+'</small>'+(event.notes?'<p>'+esc(event.notes)+'</p>':'')+'</div><div class="calendar-detail-actions">'+map+edit+'</div></article>';
+}).join(''):'<div class="empty-inline">Nothing scheduled for this day yet.</div>';
+const unscheduled=state.itinerary.filter(item=>!item.activity_date);
+const unscheduledHtml=unscheduled.length?'<div class="panel calendar-unscheduled"><div class="panel-heading"><div><div class="eyebrow small">NEEDS A DATE</div><h3>Unscheduled ideas</h3></div><span class="soft-tag">'+unscheduled.length+' items</span></div><div class="calendar-unscheduled-list">'+unscheduled.map(item=>'<div class="calendar-unscheduled-row"><span>'+esc(item.title)+'</span>'+(canEdit()?'<button type="button" class="small-action" data-calendar-edit-activity="'+esc(item.id)+'">Set date / edit</button>':'')+'</div>').join('')+'</div></div>':'';
+$('mainContent').innerHTML='<div class="view-header"><div><div class="eyebrow">MAKE EVERY DAY COUNT</div><h1>Calendar & routes</h1><p class="page-subtitle">See activities and bookings together, move plans to another day, and share your schedule with your calendar app.</p></div><div class="view-actions"><button class="btn btn-outline" type="button" id="calendarExport">Export .ics</button>'+(canEdit()?'<button class="btn btn-primary" type="button" data-action="add-activity"><span class="btn-plus" aria-hidden="true">+</span> Add activity</button>':'')+'</div></div><div class="calendar-shell"><section class="panel calendar-panel"><div class="calendar-toolbar"><div class="calendar-month-label"><h2>'+esc(monthLabel)+'</h2><span>'+eventList.filter(event=>event.date.startsWith(calendarCursor.getFullYear()+'-'+String(calendarCursor.getMonth()+1).padStart(2,'0'))).length+' scheduled items</span></div><div class="calendar-controls"><button type="button" class="small-action" id="calendarToday">Today</button><button type="button" class="small-action" id="calendarPrev" aria-label="Previous month">←</button><button type="button" class="small-action" id="calendarNext" aria-label="Next month">→</button></div></div><div class="calendar-weekdays">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day=>'<span>'+day+'</span>').join('')+'</div><div class="calendar-grid">'+days+'</div>'+(canEdit()?'<p class="calendar-hint">Drag an itinerary activity to another date to reschedule it. Reservations stay fixed; edit them from the day details.</p>':'<p class="calendar-hint">You have read-only calendar access. Ask an owner or editor to change the schedule.</p>')+'</section><aside class="panel calendar-day-panel"><div class="panel-heading"><div><div class="eyebrow small">DAY PLAN</div><h3>'+esc(selectedDateLabel)+'</h3></div><span class="soft-tag">'+selectedEvents.length+' events</span></div><div class="calendar-selected-events">'+selectedHtml+'</div>'+(routeUrl?'<a class="btn btn-outline calendar-route-button" href="'+esc(routeUrl)+'" target="_blank" rel="noopener">Open day route in Google Maps ↗</a>':'<p class="subtle-note">Add locations to activities or bookings to build a route for this day.</p>')+'</aside></div>'+unscheduledHtml+'<div class="footer-note">Good plans leave room for the unexpected. <span>✦</span></div>';
+$('calendarExport').addEventListener('click',exportTripCalendar);
+$('calendarToday').addEventListener('click',()=>{calendarCursor=new Date();calendarSelectedDate=today();renderCalendar();});
+$('calendarPrev').addEventListener('click',()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar();});
+$('calendarNext').addEventListener('click',()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar();});
+document.querySelectorAll('[data-calendar-date]').forEach(button=>{
+button.addEventListener('click',()=>{calendarSelectedDate=button.dataset.calendarDate;renderCalendar();});
+button.addEventListener('dragover',event=>{if(canEdit()){event.preventDefault();button.classList.add('drag-over');}});
+button.addEventListener('dragleave',()=>button.classList.remove('drag-over'));
+button.addEventListener('drop',event=>{
+button.classList.remove('drag-over');
+if(!canEdit())return;
+event.preventDefault();
+const id=event.dataTransfer?.getData('text/plain');
+if(id)moveCalendarActivity(id,button.dataset.calendarDate);
+});
+});
+document.querySelectorAll('[data-calendar-event]').forEach(chip=>chip.addEventListener('dragstart',event=>{
+if(!canEdit()||chip.dataset.calendarEventType!=='activity'){event.preventDefault();return;}
+event.dataTransfer.effectAllowed='move';
+event.dataTransfer.setData('text/plain',chip.dataset.calendarEvent);
+}));
+document.querySelectorAll('[data-calendar-edit-activity]').forEach(button=>button.addEventListener('click',()=>{
+const item=state.itinerary.find(activity=>activity.id===button.dataset.calendarEditActivity);
+if(item)openActivityModal(item);
+}));
+document.querySelectorAll('[data-calendar-edit-reservation]').forEach(button=>button.addEventListener('click',()=>{
+const item=state.reservations.find(reservation=>reservation.id===button.dataset.calendarEditReservation);
+if(item)openReservationModal(item);
+}));
+}
+
 function renderExpenses() {
 const spent=state.expenses.reduce((n,e)=>n+Number(e.amount),0),budget=Number(state.trip.budget_amount||0),balances=getBalances();
 $('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">NO AWKWARD MATH LATER</div><h1>Shared expenses</h1><p class="page-subtitle">Track what everyone pays and keep the split transparent.</p></div><div class="view-actions">${canEdit()?'<button class="btn btn-primary" data-action="add-expense"><span class="btn-plus" aria-hidden="true">+</span> Add expense</button>':''}</div></div>
