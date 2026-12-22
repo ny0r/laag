@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const migrationPath = new URL('../supabase/migrations/20261222023153_add_unindexed_foreign_key_indexes.sql', import.meta.url);
-const sql = (await readFile(migrationPath, 'utf8')).toLowerCase().replace(/\\s+/g, ' ');
+const sql = (await readFile(migrationPath, 'utf8')).toLowerCase().replace(/\s+/g, ' ');
 
 const indexes = [
   'checklist_items_assigned_to_idx on public.checklist_items (assigned_to)',
