@@ -49,6 +49,13 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "    from: table => new Query(table),",
     "    rpc: async (name, args) => {",
 "      tables.rpcCalls.push({ name, args });",
+"      if (name === 'archive_trip' || name === 'restore_trip') {",
+"        const trip = tables.trips.find(row => row.id === args.p_trip_id);",
+"        if (!trip) return { data: null, error: { message: 'Trip not found' } };",
+"        if (name === 'archive_trip') { trip.archived_at = new Date().toISOString(); trip.archived_by = user.id; }",
+"        else { trip.archived_at = null; trip.archived_by = null; }",
+"        return { data: null, error: null };",
+"      }",
 "      if (name === 'begin_trip_deletion') return { data: null, error: null };",
 "      if (name === 'delete_trip') {",
 "        const tripId = args.p_trip_id;",
@@ -613,6 +620,59 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator("#mobileMore").click();
   await page.locator(".trip-item").click();
   await expect(page.getByRole("button", { name: "Edit trip" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Archive trip" }).click();
+  await page.locator('#modalBody input[name="confirmName"]').fill("Mock trip to Cebu");
+  await page.getByRole("button", { name: "Archive trip", exact: true }).click();
+  await expect(page.locator("#mainContent h1")).toHaveText("Archived trips");
+  await expect(page.locator(".archive-card")).toContainText("Mock trip to Cebu");
+  const archiveCalls=await page.evaluate(()=>window.__laagMockStore.rpcCalls.filter(call=>call.name==="archive_trip"));
+  expect(archiveCalls).toHaveLength(1);
+  const preservedAfterArchive=await page.evaluate(()=>({
+    trips:window.__laagMockStore.trips.length,
+    activities:window.__laagMockStore.itinerary_items.length,
+    expenses:window.__laagMockStore.expenses.length,
+    photos:window.__laagMockStore.trip_photos.length,
+    files:window.__laagMockStore.storageFiles.length
+  }));
+  expect(preservedAfterArchive).toEqual({trips:1,activities:1,expenses:1,photos:0,files:0});
+
+  await page.locator('[data-open-archived-trip]').click();
+  await expect(page.locator(".archived-trip-banner")).toBeVisible();
+  await expect(page.locator(".archived-trip-banner")).toContainText("read-only");
+  await expect(page.getByRole("button", { name: "Edit trip" })).toHaveCount(0);
+  await expect(page.locator('[data-action="add-activity"]')).toHaveCount(0);
+  await page.locator('.nav-link[data-view="expenses"]').click();
+  await expect(page.locator('[data-action="add-expense"]')).toHaveCount(0);
+  await page.locator('.nav-link[data-view="overview"]').click();
+  await expect(page.locator("#commentForm")).toHaveCount(0);
+
+  await page.evaluate(() => {
+    window.__laagMockStore.trips[0].owner_id="mock-user-2";
+    window.__laagMockStore.trip_members[0].role="viewer";
+  });
+  await page.locator(".trip-item").click();
+  await expect(page.locator(".archived-trip-banner")).toBeVisible();
+  await expect(page.locator("#restoreArchivedTrip")).toHaveCount(0);
+  await expect(page.locator('[data-action="invite"]')).toHaveCount(0);
+  await expect(page.locator('[data-action="add-activity"]')).toHaveCount(0);
+
+  await page.evaluate(() => {
+    window.__laagMockStore.trips[0].owner_id="mock-user-1";
+    window.__laagMockStore.trip_members[0].role="owner";
+  });
+  await page.locator(".trip-item").click();
+  await expect(page.locator("#restoreArchivedTrip")).toBeVisible();
+  await page.locator("#restoreArchivedTrip").click();
+  await expect(page.locator(".archived-trip-banner")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Edit trip" })).toBeVisible();
+  const archiveLifecycle=await page.evaluate(()=>({
+    archived_at:window.__laagMockStore.trips[0].archived_at,
+    archived_by:window.__laagMockStore.trips[0].archived_by,
+    restoreCalls:window.__laagMockStore.rpcCalls.filter(call=>call.name==="restore_trip").length
+  }));
+  expect(archiveLifecycle).toEqual({archived_at:null,archived_by:null,restoreCalls:1});
+
   await page.getByRole("button", { name: "Edit trip" }).click();
   await page.getByRole("button", { name: "Delete trip permanently" }).click();
   await expect(page.locator("#deleteTripConfirm")).toBeVisible();
