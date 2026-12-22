@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 
 const app = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const migration = await readFile(new URL('../supabase/migrations/20261222065448_v1_5_smart_notifications.sql', import.meta.url), 'utf8');
+const reminderCleanup = await readFile(new URL('../supabase/migrations/20261222070117_v1_5_refresh_changed_reminders.sql', import.meta.url), 'utf8');
 
 test('notification inbox subscribes only to the signed-in recipient channel', () => {
   assert.ok(app.includes("table:'trip_notifications',filter:'recipient_id=eq.'+userId"));
@@ -53,6 +54,15 @@ test('reminders are per-member, de-duplicated and checked on return or while the
   assert.ok(app.includes("document.addEventListener('visibilitychange'"));
   assert.ok(app.includes('},15*60*1000)'));
   assert.ok(app.includes('reminder_days_before'));
+});
+
+test('rescheduling and cancelling scheduled items removes stale reminder rows', () => {
+  assert.ok(reminderCleanup.includes("new.action in ('updated','removed')"));
+  assert.ok(reminderCleanup.includes("reminder_key like ('itinerary:' || new.entity_id::text || ':%')"));
+  assert.ok(reminderCleanup.includes("reminder_key like ('reservation:' || new.entity_id::text || ':%')"));
+  assert.ok(reminderCleanup.includes('after update of start_date on public.trips'));
+  assert.ok(reminderCleanup.includes('old.start_date is distinct from new.start_date'));
+  assert.ok(reminderCleanup.includes("revoke all on function private.clear_changed_trip_start_reminders() from public, anon, authenticated;"));
 });
 
 test('notification preferences support trip mute, categories and configurable reminder lead time', () => {
