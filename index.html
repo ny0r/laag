@@ -178,9 +178,12 @@ const password = $('password').value;
 if (state.isSignup) {
 const displayName = $('displayName').value.trim();
 if (!displayName) throw new Error('Please enter your name.');
+const redirectUrl = new URL(window.location.pathname, window.location.origin);
+const inviteToken = new URLSearchParams(window.location.search).get('invite');
+if (inviteToken) redirectUrl.searchParams.set('invite', inviteToken);
 const {data,error} = await db.auth.signUp({
 email, password,
-options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin + window.location.pathname }
+options: { data: { display_name: displayName }, emailRedirectTo: redirectUrl.toString() }
 });
 if (error) throw error;
 if (data.session) {
