@@ -4,7 +4,7 @@ Laag is a responsive group-trip planner for friends and family. It brings privat
 
 ## Live website
 
-Production: https://laag-five.vercel.app
+Production: https://laag-tana.vercel.app
 
 ## Stack
 
