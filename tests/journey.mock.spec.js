@@ -60,6 +60,28 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 "        tables.poll_votes = tables.poll_votes.filter(row => !pollIds.has(row.poll_id) && !optionIds.has(row.option_id));",
 "        return { data: null, error: null };",
 "      }",
+"      if (name === 'update_expense_with_equal_splits') {",
+"        const expense = tables.expenses.find(row => row.id === args.p_expense_id);",
+"        if (!expense) return { data: null, error: { message: 'Expense not found' } };",
+"        Object.assign(expense, { title: args.p_title, amount: args.p_amount, category: args.p_category, paid_by_user_id: args.p_paid_by_user_id, expense_date: args.p_expense_date, notes: args.p_notes });",
+"        tables.expense_splits = tables.expense_splits.filter(row => row.expense_id !== args.p_expense_id);",
+"        const tripId = expense.trip_id;",
+"        const members = tables.trip_members.filter(row => row.trip_id === tripId).map(row => row.user_id).sort();",
+"        const cents = Math.round(Number(args.p_amount) * 100), base = Math.floor(cents / members.length), remainder = cents % members.length;",
+"        members.forEach((userId, index) => tables.expense_splits.push({ expense_id: args.p_expense_id, user_id: userId, share_amount: (base + (index < remainder ? 1 : 0)) / 100 }));",
+"        return { data: null, error: null };",
+"      }",
+"      if (name === 'update_poll_with_options') {",
+"        const poll = tables.polls.find(row => row.id === args.p_poll_id);",
+"        if (!poll) return { data: null, error: { message: 'Poll not found' } };",
+"        poll.question = args.p_question;",
+"        poll.is_closed = args.p_is_closed;",
+"        const options = tables.poll_options.filter(row => row.poll_id === args.p_poll_id).sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')) || String(a.id).localeCompare(String(b.id)));",
+"        options.forEach((option, index) => { if (index < args.p_option_labels.length) option.label = args.p_option_labels[index]; });",
+"        if (args.p_option_labels.length < options.length) { const removed = new Set(options.slice(args.p_option_labels.length).map(row => row.id)); tables.poll_options = tables.poll_options.filter(row => !removed.has(row.id)); }",
+"        args.p_option_labels.slice(options.length).forEach(label => tables.poll_options.push({ id: 'mock-option-' + (++sequence), poll_id: args.p_poll_id, label, created_at: new Date().toISOString() }));",
+"        return { data: null, error: null };",
+"      }",
 "      return { data: 'mock-expense-atomic-id', error: null };",
 "    },",
 "    storage: { from: () => ({",
@@ -168,7 +190,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     store.checklist_items.push({ id: "task-1", trip_id: id, title: "Pack passport", list_name: "Before you go", assigned_to: "mock-user-1", due_date: "2026-12-24", is_done: false, created_by: "mock-user-1" });
     store.reservations.push({ id: "reservation-1", trip_id: id, title: "Flight to Cebu", reservation_type: "flight", status: "confirmed", provider: "Demo Air", confirmation_code: "TEST123", start_at: "2026-12-25T09:00:00.000Z", amount: 500, location: "Mactan airport", notes: "Test booking", created_by: "mock-user-1" });
     store.polls.push({ id: "poll-1", trip_id: id, question: "Where should we eat?", is_closed: false, created_by: "mock-user-1" });
-    store.poll_options.push({ id: "option-1", poll_id: "poll-1", label: "Beachside cafe" });
+    store.poll_options.push({ id: "option-1", poll_id: "poll-1", label: "Beachside cafe", created_at: "2026-12-22T00:00:00.000Z" });
+    store.poll_options.push({ id: "option-2", poll_id: "poll-1", label: "Sunset cruise", created_at: "2026-12-22T00:00:01.000Z" });
     store.trip_comments.push({ id: "comment-1", trip_id: id, body: "Meet at the lobby", author_id: "mock-user-1", created_at: new Date().toISOString() });
   }, tripId);
   await page.locator(".trip-item").click();
@@ -188,6 +211,16 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     await expect(page.locator("#mainContent")).toContainText(content);
   }
 
+  await page.locator('.nav-link[data-view="itinerary"]').click();
+  await page.locator('[data-edit-itinerary="activity-1"]').click();
+  await expect(page.locator('#modalBody input[name="title"]')).toHaveValue("Mock beach walk");
+  await page.locator('#modalBody input[name="title"]').fill("Updated beach walk");
+  await page.locator('#modalBody input[name="location"]').fill("Shangri-La Mactan");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.locator("#mainContent")).toContainText("Updated beach walk");
+  const editedActivity = await page.evaluate(() => window.__laagMockStore.itinerary_items[0]);
+  expect(editedActivity).toMatchObject({ title: "Updated beach walk", location: "Shangri-La Mactan" });
+
   await page.locator('.nav-link[data-view="expenses"]').click();
   await page.locator('[data-action="add-expense"]').click();
   await page.locator('#modalBody input[name="title"]').fill("Atomic RPC test");
@@ -197,6 +230,18 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   const expenseRpcCalls = await page.evaluate(() => window.__laagMockStore.rpcCalls.filter(call => call.name === "create_expense_with_equal_splits"));
   expect(expenseRpcCalls).toHaveLength(1);
   expect(expenseRpcCalls[0].args.p_amount).toBe(125.5);
+  await page.locator('[data-edit-expense="expense-1"]').click();
+  await expect(page.locator('#modalBody input[name="title"]')).toHaveValue("Mock dinner");
+  await page.locator('#modalBody input[name="title"]').fill("Updated mock dinner");
+  await page.locator('#modalBody input[name="amount"]').fill("1500.75");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.locator("#toast")).toContainText("member shares updated");
+  const editedExpense = await page.evaluate(() => ({ expense: window.__laagMockStore.expenses[0], splits: window.__laagMockStore.expense_splits }));
+  expect(editedExpense.expense).toMatchObject({ title: "Updated mock dinner", amount: 1500.75 });
+  expect(editedExpense.splits[0].share_amount).toBe(1500.75);
+  const expenseUpdateCalls = await page.evaluate(() => window.__laagMockStore.rpcCalls.filter(call => call.name === "update_expense_with_equal_splits"));
+  expect(expenseUpdateCalls).toHaveLength(1);
+  expect(expenseUpdateCalls[0].args.p_expense_id).toBe("expense-1");
 
   await page.locator('.nav-link[data-view="crew"]').click();
   await expect(page.locator("#activeInviteList")).toContainText("Unused invite");
@@ -207,7 +252,15 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   expect(revokedInviteCount).toBe(0);
 
   await page.locator('.nav-link[data-view="checklists"]').click();
-  const taskRow = page.locator(".checklist-item").filter({ hasText: "Pack passport" });
+  await page.locator('[data-edit-task="task-1"]').click();
+  await expect(page.locator('#modalBody input[name="title"]')).toHaveValue("Pack passport");
+  await page.locator('#modalBody input[name="title"]').fill("Pack passport and visa");
+  await page.locator('#modalBody input[name="due_date"]').fill("2026-12-23");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.locator("#toast")).toContainText("Checklist item updated");
+  const editedTask = await page.evaluate(() => window.__laagMockStore.checklist_items[0]);
+  expect(editedTask).toMatchObject({ title: "Pack passport and visa", due_date: "2026-12-23", is_done: false });
+  const taskRow = page.locator(".checklist-item").filter({ hasText: "Pack passport and visa" });
   await expect(taskRow.locator("label.checklist-toggle")).toHaveCount(1);
   await expect(taskRow.locator("label button")).toHaveCount(0);
   await expect(taskRow.locator("button[data-delete-task]")).toHaveCount(1);
@@ -260,6 +313,35 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 
   await page.locator('.nav-link[data-view="reservations"]').click();
   await expect(page.locator('#mainContent input[type="file"]')).toHaveCount(0);
+  await page.locator('[data-edit-reservation="reservation-1"]').click();
+  await expect(page.locator('#modalBody input[name="title"]')).toHaveValue("Flight to Cebu");
+  await page.locator('#modalBody input[name="title"]').fill("Updated flight to Cebu");
+  await page.locator('#modalBody input[name="end_at"]').fill("2026-12-25T19:00");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.locator("#toast")).toContainText("Reservation updated");
+  const editedReservation = await page.evaluate(() => window.__laagMockStore.reservations[0]);
+  expect(editedReservation.title).toBe("Updated flight to Cebu");
+  expect(editedReservation.end_at).toBeTruthy();
+
+  await page.locator('.nav-link[data-view="decisions"]').click();
+  await page.locator('[data-edit-poll="poll-1"]').click();
+  await expect(page.locator('#modalBody input[name="question"]')).toHaveValue("Where should we eat?");
+  await page.locator('#modalBody input[name="question"]').fill("Where should dinner be?");
+  await page.locator('#modalBody input[name="option1"]').fill("Mactan seaside cafe");
+  await page.locator('#modalBody input[name="option3"]').fill("Lapu-Lapu seafood");
+  await page.locator('#modalBody select[name="is_closed"]').selectOption("true");
+  await page.getByRole("button", { name: "Save poll changes" }).click();
+  await expect(page.locator("#toast")).toContainText("Poll and options updated");
+  await expect(page.locator("#mainContent")).toContainText("Where should dinner be?");
+  const editedPoll = await page.evaluate(() => ({ poll: window.__laagMockStore.polls[0], options: window.__laagMockStore.poll_options.filter(option => option.poll_id === "poll-1") }));
+  expect(editedPoll.poll.question).toBe("Where should dinner be?");
+  expect(editedPoll.poll.is_closed).toBe(true);
+  expect(editedPoll.options).toHaveLength(3);
+  expect(editedPoll.options.map(option => option.label)).toEqual(["Mactan seaside cafe", "Sunset cruise", "Lapu-Lapu seafood"]);
+  await page.locator('[data-edit-poll="poll-1"]').click();
+  await page.locator('#modalBody select[name="is_closed"]').selectOption("false");
+  await page.getByRole("button", { name: "Save poll changes" }).click();
+  await expect(page.locator("#mainContent")).toContainText("CREW VOTE");
 
   await page.evaluate(() => { window.__laagMockStore.trip_members[0].role = "viewer"; });
   await page.locator(".trip-item").click();
@@ -269,19 +351,24 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 
   await page.locator('.nav-link[data-view="itinerary"]').click();
   await expect(page.locator('[data-action="add-activity"]')).toHaveCount(0);
+  await expect(page.locator('[data-edit-itinerary]')).toHaveCount(0);
   await page.locator('.nav-link[data-view="expenses"]').click();
   await expect(page.locator('[data-action="add-expense"]')).toHaveCount(0);
+  await expect(page.locator('[data-edit-expense]')).toHaveCount(0);
   await expect(page.locator('[data-action="settlement"]')).toHaveCount(0);
   await page.locator('.nav-link[data-view="checklists"]').click();
   await expect(page.locator('[data-action="add-task"]')).toHaveCount(0);
+  await expect(page.locator('[data-edit-task]')).toHaveCount(0);
   await expect(page.locator('[data-delete-task]')).toHaveCount(0);
   await expect(page.locator('[data-task-toggle]')).toBeDisabled();
   await page.locator('.nav-link[data-view="reservations"]').click();
   await expect(page.locator('[data-action="add-reservation"]')).toHaveCount(0);
+  await expect(page.locator('[data-edit-reservation]')).toHaveCount(0);
   await expect(page.locator('[data-delete-reservation]')).toHaveCount(0);
   await page.locator('.nav-link[data-view="decisions"]').click();
   await expect(page.locator('[data-action="add-poll"]')).toHaveCount(0);
-  await expect(page.locator('[data-vote]')).toHaveCount(1);
+  await expect(page.locator('[data-edit-poll]')).toHaveCount(0);
+  await expect(page.locator('[data-vote]')).toHaveCount(3);
   await page.locator('.nav-link[data-view="files"]').click();
   await expect(page.locator("#fileUploadForm")).toHaveCount(0);
   await expect(page.locator('[data-remove-file]')).toHaveCount(0);
