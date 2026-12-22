@@ -45,7 +45,8 @@ test('archived trips are readable but the database helper removes edit capabilit
   assert.match(migration,/revoke insert, update on public\.trips from public, anon, authenticated/i);
   assert.match(migration,/grant insert \([\s\S]*owner_id\s*\)\s*on public\.trips to authenticated/i);
   assert.match(migration,/grant update \([\s\S]*updated_at\s*\)\s*on public\.trips to authenticated/i);
-  assert.doesNotMatch(migration,/grant update \([\s\S]*archived_at/i);
+  const tripUpdateGrant=section(migration,'grant update (','on public.trips to authenticated;');
+  assert.doesNotMatch(tripUpdateGrant,/archived_at|archived_by|deletion_started_at/i);
 });
 
 test('archived trips reject content writes, role changes, new invites and votes',()=>{
