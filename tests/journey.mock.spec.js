@@ -321,7 +321,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 
   await page.evaluate(() => { window.__laagMockStore.trip_members[0].role = "owner"; });
   await page.locator("#mobileMenu").click();
-  await page.locator('.nav-link[data-view="overview"]').click();
+  await page.locator(".trip-item").click();
   await expect(page.getByRole("button", { name: "Edit trip" })).toBeVisible();
   await page.getByRole("button", { name: "Edit trip" }).click();
   await page.getByRole("button", { name: "Delete trip permanently" }).click();
