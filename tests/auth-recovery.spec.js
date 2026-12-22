@@ -55,7 +55,7 @@ test('password reset request and recovery update work without exposing account e
   await expect(page.locator('#appShell')).toBeHidden();
   await expect(page.locator('#passwordConfirmField')).toBeVisible();
 
-  await page.getByLabel('NEW PASSWORD').fill('NewSecurePass1!');
+  await page.getByLabel('NEW PASSWORD', { exact: true }).fill('NewSecurePass1!');
   await page.getByLabel('CONFIRM NEW PASSWORD').fill('DifferentPass1!');
   await page.getByRole('button', { name: 'Update password' }).click();
   await expect(page.locator('#toast')).toContainText('do not match');
