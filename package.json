@@ -7,7 +7,7 @@
     "build": "node build.mjs",
     "serve": "node scripts/serve.mjs",
     "test:e2e": "playwright test",
-    "test:security": "node --test tests/security-policy-contract.test.js tests/invite-permissions.test.js tests/comment-policy-contract.test.js tests/private-helper-permissions.test.js tests/foreign-key-indexes.test.js tests/trip-creation-policy.test.js tests/v1-2-contract.test.js"
+    "test:security": "node --test tests/security-policy-contract.test.js tests/invite-permissions.test.js tests/comment-policy-contract.test.js tests/private-helper-permissions.test.js tests/foreign-key-indexes.test.js tests/trip-creation-policy.test.js tests/v1-2-contract.test.js tests/delete-trip.test.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"
