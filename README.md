@@ -15,7 +15,7 @@ Production: https://laag-tana.vercel.app
 
 ## Build
 
-The human-readable `index.html` is the source of truth. Vercel runs `npm run build` to validate it and copy it to `dist/index.html`. Playwright end-to-end checks run in GitHub Actions for pull requests and pushes to `main`.
+The human-readable `index.html` is the source of truth. Vercel runs `npm run build` to validate it and copy it to `dist/index.html`. Playwright end-to-end checks and SQL RLS policy regression-contract tests run in GitHub Actions for pull requests and pushes to `main`. The policy tests guard the hardened migration predicates; they do not replace live multi-user authorization tests.
 
 ## Supabase
 
