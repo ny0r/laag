@@ -58,6 +58,12 @@ test('multi-photo upload checkpoints only the remaining files after each success
   assert.match(upload, /await clearLocalDraftForm\(form\)/);
 });
 
+test('the inline application script parses as valid JavaScript', () => {
+  const scripts = [...app.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
+  assert.ok(scripts.length > 0, 'The application should include its inline runtime script.');
+  for (const script of scripts) assert.doesNotThrow(() => new Function(script[1]));
+});
+
 test('the release is versioned and its draft regression test is part of CI', () => {
   assert.equal(packageJson.version, '2.1.0');
   assert.match(packageJson.scripts['test:security'], /tests\/v2-1-drafts\.test\.js/);
