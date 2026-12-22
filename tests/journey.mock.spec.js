@@ -389,6 +389,12 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator(".memory-card")).toHaveCount(0);
   expect(await page.evaluate(() => window.__laagMockStore.trip_photos.length)).toBe(0);
   expect(await page.evaluate(() => window.__laagMockStore.storageFiles.length)).toBe(0);
+  await page.evaluate((id) => {
+    const store = window.__laagMockStore;
+    const path = id + "/photos/viewer-memory.png";
+    store.storageFiles.push({ path, name: "viewer-memory.png", metadata: { size: 12 }, created_at: new Date().toISOString(), body: new Blob(["viewer-photo"], { type: "image/png" }) });
+    store.trip_photos.push({ id: "viewer-memory-row", trip_id: id, uploaded_by: "mock-user-2", storage_path: path, caption: "Crew ferry ride", created_at: new Date().toISOString() });
+  }, tripId);
 
   await page.locator('.nav-link[data-view="files"]').click();
   await expect(page.locator("#fileUploadForm")).toHaveCount(1);
@@ -509,9 +515,15 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator('[data-vote]')).toHaveCount(3);
   await page.locator('.nav-link[data-view="memories"]').click();
   await expect(page.locator("#mainContent h1")).toHaveText("Trip memories");
+  await expect(page.locator(".memory-card")).toHaveCount(1);
+  await expect(page.locator(".memory-card")).toContainText("Crew ferry ride");
   await expect(page.locator("#memoriesUploadForm")).toHaveCount(0);
   await expect(page.locator("#memoryPhotoFiles")).toHaveCount(0);
-  await expect(page.locator("[data-delete-memory-photo]")).toHaveCount(0);
+  await page.locator('[data-photo-preview]').click();
+  await expect(page.locator(".memory-preview-caption")).toContainText("Crew ferry ride");
+  await expect(page.locator("#memoryCaption")).toHaveCount(0);
+  await expect(page.locator("#deleteMemoryPhoto")).toHaveCount(0);
+  await page.locator("#modalClose").click();
   await page.locator('.nav-link[data-view="files"]').click();
   await expect(page.locator("#fileUploadForm")).toHaveCount(0);
   await expect(page.locator('[data-remove-file]')).toHaveCount(0);
