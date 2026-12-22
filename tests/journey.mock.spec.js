@@ -321,7 +321,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   expect(csvDownload.suggestedFilename()).toBe("mock-trip-to-cebu-expenses.csv");
   const csvText=await readFile(await csvDownload.path(),"utf8");
   expect(csvText.charCodeAt(0)).toBe(0xFEFF);
-  expect(csvText).toContain("'=HYPERLINK(""https://example.test"",""unsafe"")");
+  expect(csvText).toContain(`'=HYPERLINK(""https://example.test"",""unsafe"")`);
   expect(csvText).toContain("'@SUM(1,1)");
   await page.evaluate(() => {
     const expense=window.__laagMockStore.expenses.find(row=>row.id==="expense-1");
