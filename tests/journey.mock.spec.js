@@ -222,6 +222,9 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   }
 
   await page.locator('.nav-link[data-view="calendar"]').click();
+  await page.locator('[data-calendar-date="2026-12-28"]').click();
+  await expect(page.locator("#mainContent")).toContainText("Hotel stay");
+  await expect(page.locator("#mainContent")).toContainText("Continues");
   await page.locator('[data-calendar-date="2026-12-25"]').click();
   await expect(page.locator("#mainContent")).toContainText("Mock beach walk");
   await expect(page.locator("#mainContent")).toContainText("Flight to Cebu");
