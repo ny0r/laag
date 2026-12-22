@@ -45,7 +45,43 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "  window.__laagMockStore = tables;",
     "  window.supabase = { createClient: () => ({",
     "    from: table => new Query(table),",
-    "    rpc: async (name, args) => { tables.rpcCalls.push({ name, args }); return { data: 'mock-expense-atomic-id', error: null }; },",
+    "    rpc: async (name, args) => {",
+"      tables.rpcCalls.push({ name, args });",
+"      if (name === 'delete_trip') {",
+"        const tripId = args.p_trip_id;",
+"        const expenseIds = new Set(tables.expenses.filter(row => row.trip_id === tripId).map(row => row.id));",
+"        const pollIds = new Set(tables.polls.filter(row => row.trip_id === tripId).map(row => row.id));",
+"        const optionIds = new Set(tables.poll_options.filter(row => pollIds.has(row.poll_id)).map(row => row.id));",
+"        for (const key of ['trips','trip_members','itinerary_items','expenses','settlements','checklist_items','reservations','polls','trip_comments','trip_invites']) tables[key] = tables[key].filter(row => row.trip_id !== tripId);",
+"        tables.expense_splits = tables.expense_splits.filter(row => !expenseIds.has(row.expense_id));",
+"        tables.poll_options = tables.poll_options.filter(row => !pollIds.has(row.poll_id));",
+"        tables.poll_votes = tables.poll_votes.filter(row => !pollIds.has(row.poll_id) && !optionIds.has(row.option_id));",
+"        return { data: null, error: null };",
+"      }",
+"      return { data: 'mock-expense-atomic-id', error: null };",
+"    },",
+"    storage: { from: () => ({",
+"      async list(prefix, options = {}) { const folder = prefix + '/'; const rows = tables.storageFiles.filter(file => file.path.startsWith(folder)).map(file => ({ id: 'mock-file-id', name: file.name, metadata: file.metadata, created_at: file.created_at })); return { data: rows.slice(options.offset || 0, (options.offset || 0) + (options.limit || 100)), error: null }; },",
+"      async upload(path, file) { if (tables.storageFiles.some(f => f.path === path)) return { error: { message: 'The resource already exists', status: 409 } }; const row = { path, name: path.split('/').pop(), metadata: { size: file.size }, created_at: new Date().toISOString(), body: file }; tables.storageFiles.push(row); return { data: row, error: null }; },",
+"      async download(path) { const file = tables.storageFiles.find(f => f.path === path); return file ? { data: file.body, error: null } : { data: null, error: { message: 'Object not found' } }; },",
+"      async remove(paths) { const requested = new Set(paths); tables.storageFiles = tables.storageFiles.filter(f => !requested.has(f.path)); return { data: [], error: null }; },",
+"      async createSignedUrl(path) { return { data: { signedUrl: 'https://signed.example.test/' + encodeURIComponent(path) }, error: null }; }",
+"    }) },",
+"    auth: {",
+"      onAuthStateChange(callback) { listeners.push(callback); return { data: { subscription: { unsubscribe() {} } } }; },",
+"      async getSession() { return { data: { session: currentSession }, error: null }; },",
+"      async signUp({ email, options }) {",
+"        window.__laagSignupOptions = options;",
+"        user = { ...user, email, user_metadata: options?.data || {} };",
+"        currentSession = { access_token: 'mock-access-token', user };",
+"        listeners.forEach(callback => callback('SIGNED_IN', currentSession));",
+"        return { data: { user, session: currentSession }, error: null };",
+"      },",
+"      async signOut() { currentSession = null; listeners.forEach(callback => callback('SIGNED_OUT', null)); return { error: null }; }",
+"    },",
+"    channel: () => ({ on() { return this; }, subscribe() { return this; } }),",
+"    removeChannel: async () => ({})",
+"  }) };",
     "    auth: {",
     "      onAuthStateChange(callback) { listeners.push(callback); return { data: { subscription: { unsubscribe() {} } } }; },",
     "      async getSession() { return { data: { session: currentSession }, error: null }; },",
@@ -279,5 +315,29 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator('.nav-link[data-view="files"]').click();
   const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(hasHorizontalOverflow).toBe(false);
+
+  await page.evaluate(() => { window.__laagMockStore.trip_members[0].role = "owner"; });
+  await page.locator("#mobileMenu").click();
+  await page.locator('.nav-link[data-view="overview"]').click();
+  await page.getByRole("button", { name: "Edit trip" }).click();
+  await page.getByRole("button", { name: "Delete trip permanently" }).click();
+  await expect(page.locator("#deleteTripConfirm")).toBeVisible();
+  await page.locator("#confirmTripName").fill("Wrong trip name");
+  await page.getByRole("button", { name: "Delete trip and all its data" }).click();
+  await expect(page.locator("#deleteTripStatus")).toContainText("does not match");
+  const tripStillExists = await page.evaluate(() => window.__laagMockStore.trips.length);
+  expect(tripStillExists).toBe(1);
+
+  await page.locator("#confirmTripName").fill("Mock trip to Cebu");
+  await page.getByRole("button", { name: "Delete trip and all its data" }).click();
+  await expect(page.locator("#toast")).toContainText("Trip and all associated data deleted");
+  await expect(page.locator("#mainContent")).toContainText("Your next adventure starts here.");
+  const deletionResult = await page.evaluate(() => ({
+    trips: window.__laagMockStore.trips.length,
+    members: window.__laagMockStore.trip_members.length,
+    files: window.__laagMockStore.storageFiles.length,
+    deleteCalls: window.__laagMockStore.rpcCalls.filter(call => call.name === "delete_trip").length
+  }));
+  expect(deletionResult).toEqual({ trips: 0, members: 0, files: 0, deleteCalls: 1 });
   expect(expiresAt).toBeLessThan(Date.now() + 8 * 24 * 60 * 60 * 1000);
 });
