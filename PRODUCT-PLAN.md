@@ -63,10 +63,16 @@ A responsive, private-by-default group trip workspace with email accounts, invit
 - Narrowed trip lifecycle write permissions so archive metadata can only be changed through the archive/restore functions; preserved secure trip deletion preparation.
 - Kept existing private trip files and records intact and readable to members while archived.
 
+## Delivered V2.0 — ownership transfer and member management
+
+- Added atomic owner handover to an existing trip member. The current owner becomes an editor and the selected member becomes the sole owner.
+- Locked trip and membership rows during transfer; rejected self-transfer, non-owner callers, non-members, archived trips, and trips pending deletion.
+- Added database constraints and RLS/column-grant hardening so ordinary member role changes cannot create another owner or alter member identity.
+- Added a crew-page transfer action with explicit confirmation and a post-transfer role refresh.
+
 ## Next milestones
 
 1. Authenticated multi-user end-to-end coverage for owner, editor, viewer, non-member, archive and restore permissions.
-2. Member transfer and workspace ownership handover.
 3. Accessibility and performance audit using real authenticated production journeys.
 4. Export and privacy controls for long-term trip records.
 

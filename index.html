@@ -398,6 +398,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .archive-card-meta{display:grid;gap:4px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
 .archive-card .view-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 @media(max-width:600px){.archived-trip-banner{align-items:flex-start;flex-direction:column}.archived-trip-banner .btn{width:100%}.archive-card{padding:17px}}
+.crew-controls{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;flex-wrap:wrap}.crew-controls .small-action{white-space:nowrap}.crew-controls .small-action,.crew-controls .role-select{min-height:44px}
+@media(max-width:600px){.crew-member{flex-wrap:wrap}.crew-member .member-detail{min-width:calc(100% - 50px)}.crew-controls{width:calc(100% - 42px);margin-left:42px;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -1895,18 +1897,46 @@ closeModal();await loadTripData({silent:true});toast('Photo removed from the alb
 }
 
 function renderCrew() {
-const tripId=state.trip.id;
-$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">THE PEOPLE MAKE THE TRIP</div><h1>Your travel crew</h1><p class="page-subtitle">See who's in, and make sure everyone has the right access.</p></div><div class="view-actions">${isOwner()?'<button class="btn btn-primary" data-action="invite">♧ Invite friends</button>':''}</div></div><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">TRIP MEMBERS</div><h3>${state.members.length} ${state.members.length===1?'traveler':'travelers'}</h3></div><span class="soft-tag">${esc(state.role||'member').toUpperCase()}</span></div><div class="crew-table">${state.members.map(m=>`<div class="crew-member"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="member-detail"><b>${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.user_id===state.user.id?state.user.email:'Trip member')} · Joined ${esc(dateLabel(m.joined_at))}</small></span>${isOwner()&&m.user_id!==state.user.id&&m.role!=='owner'?`<select class="role-select" data-member-role="${m.user_id}" aria-label="Role for ${esc(m.profile?.display_name||'trip member')}"><option value="editor" ${m.role==='editor'?'selected':''}>Editor</option><option value="viewer" ${m.role==='viewer'?'selected':''}>Viewer</option></select><button class="small-action" data-remove-member="${m.user_id}">Remove</button>`:`<span class="role-tag">${esc(m.role.toUpperCase())}</span>`}</div>`).join('')}</div><p class="subtle-note">Owners manage the trip and members. Editors can update the itinerary and trip details. Viewers can see trip information, vote in polls and leave comments.</p></div>${isOwner()?'<div class="panel section-gap"><div class="panel-heading"><div><div class="eyebrow small">ACCESS CONTROL</div><h3>Active invitation links</h3></div><span class="soft-tag">OWNER ONLY</span></div><div id="activeInviteList" class="invite-list"><p class="subtle-note">Loading invitations…</p></div></div>':''}`;
-bindCommonActions();
-if(isOwner())loadOwnerInvites(tripId);
-document.querySelectorAll('[data-member-role]').forEach(sel=>sel.addEventListener('change',async()=>{
-try{const {error}=await db.from('trip_members').update({role:sel.value}).eq('trip_id',tripId).eq('user_id',sel.dataset.memberRole);if(error)throw error;toast('Member access updated.');await loadTripData({silent:true});}catch(error){showError(error);}
-}));
-document.querySelectorAll('[data-remove-member]').forEach(b=>b.addEventListener('click',async()=>{
-if(!isOwner()||state.trip?.id!==tripId)return;
-if(!confirm('Remove this person from the trip? They will lose access to trip details and files.'))return;
-try{const {error}=await db.from('trip_members').delete().eq('trip_id',tripId).eq('user_id',b.dataset.removeMember);if(error)throw error;toast('Member removed.');await loadTripData({silent:true});}catch(error){showError(error);}
-}));
+ const tripId=state.trip.id;
+ const rows=state.members.map(m=>{
+   const name=m.profile?.display_name||'Traveler';
+   const canTransfer=isOwner()&&m.user_id!==state.user.id&&m.role!=='owner';
+   const memberControl=canTransfer
+     ? `<div class="crew-controls"><select class="role-select" data-member-role="${esc(m.user_id)}" aria-label="Role for ${esc(name)}"><option value="editor" ${m.role==='editor'?'selected':''}>Editor</option><option value="viewer" ${m.role==='viewer'?'selected':''}>Viewer</option></select><button type="button" class="small-action" data-transfer-owner="${esc(m.user_id)}" data-member-name="${esc(name)}">Make owner</button><button type="button" class="small-action" data-remove-member="${esc(m.user_id)}">Remove</button></div>`
+     : `<span class="role-tag">${esc(m.role.toUpperCase())}</span>`;
+   return `<div class="crew-member"><span class="avatar">${esc(initials(name))}</span><span class="member-detail"><b>${esc(name)}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.user_id===state.user.id?state.user.email:'Trip member')} · Joined ${esc(dateLabel(m.joined_at))}</small></span>${memberControl}</div>`;
+ }).join('');
+ $('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">THE PEOPLE MAKE THE TRIP</div><h1>Your travel crew</h1><p class="page-subtitle">Manage your crew, update access, or hand the trip to another member.</p></div><div class="view-actions">${isOwner()?'<button class="btn btn-primary" data-action="invite">♧ Invite friends</button>':''}</div></div><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">TRIP MEMBERS</div><h3>${state.members.length} ${state.members.length===1?'traveler':'travelers'}</h3></div><span class="soft-tag">${esc(state.role||'member').toUpperCase()}</span></div><div class="crew-table">${rows}</div><p class="subtle-note">Owners manage members and trip access. Editors can update trip plans. Viewers can browse. Transferring ownership is immediate: you become an editor, while the selected member becomes the owner.</p></div>${isOwner()?'<div class="panel section-gap"><div class="panel-heading"><div><div class="eyebrow small">ACCESS CONTROL</div><h3>Active invitation links</h3></div><span class="soft-tag">OWNER ONLY</span></div><div id="activeInviteList" class="invite-list"><p class="subtle-note">Loading invitations…</p></div></div>':''}`;
+ bindCommonActions();
+ if(isOwner())loadOwnerInvites(tripId);
+ document.querySelectorAll('[data-member-role]').forEach(sel=>sel.addEventListener('change',async()=>{
+   try{const {error}=await db.from('trip_members').update({role:sel.value}).eq('trip_id',tripId).eq('user_id',sel.dataset.memberRole);if(error)throw error;toast('Member access updated.');await loadTripData({silent:true});}
+   catch(error){showError(error);await loadTripData({silent:true}).catch(()=>{});}
+ }));
+ document.querySelectorAll('[data-transfer-owner]').forEach(button=>button.addEventListener('click',()=>transferTripOwnership(button,tripId,button.dataset.transferOwner,button.dataset.memberName||'this member')));
+ document.querySelectorAll('[data-remove-member]').forEach(b=>b.addEventListener('click',async()=>{
+   if(!isOwner()||state.trip?.id!==tripId)return;
+   const member=state.members.find(item=>item.user_id===b.dataset.removeMember);
+   const name=member?.profile?.display_name||'this person';
+   if(!confirm(`Remove ${name} from the trip? They will lose access to trip details and files.`))return;
+   try{const {error}=await db.from('trip_members').delete().eq('trip_id',tripId).eq('user_id',b.dataset.removeMember);if(error)throw error;toast('Member removed.');await loadTripData({silent:true});}
+   catch(error){showError(error);}
+ }));
+}
+async function transferTripOwnership(button,tripId,newOwnerId,memberName) {
+ if(!button||!isOwner()||state.trip?.id!==tripId)return;
+ const tripName=state.trip.name;
+ if(!confirm(`Transfer ownership of "${tripName}" to ${memberName}? You will become an editor and lose owner-only access to member management, invitations, archive, and deletion.`))return;
+ const label=button.textContent;
+ button.disabled=true;button.textContent='Transferring…';
+ try{
+   const {error}=await db.rpc('transfer_trip_ownership',{p_trip_id:tripId,p_new_owner_id:newOwnerId});
+   if(error)throw error;
+   try{await loadTrips();}
+   catch(refreshError){console.warn('Ownership transferred, but the workspace did not refresh.',refreshError);showError(refreshError,'Ownership transferred. Reload Laag to refresh your new editor access.');return;}
+   toast(`Ownership transferred to ${memberName}. You are now an editor.`);
+ }catch(error){showError(error,'Could not transfer ownership. No changes were made.');}
+ finally{if(button.isConnected){button.disabled=false;button.textContent=label;}}
 }
 async function loadOwnerInvites(tripId) {
 const target=$('activeInviteList');
