@@ -1337,7 +1337,7 @@ ${nextActivities.length?`<div class="activity-list">${nextActivities.map(a=>`<di
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">YOUR TRAVEL CREW</div><h3>Who’s coming along</h3></div><button class="inline-link" data-action="view-crew">See all ↗</button></div>
 ${state.members.slice(0,5).map(m=>`<div class="crew-mini"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="crew-text"><b>${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.role)}</small></span><span class="role-tag">${esc(m.role.toUpperCase())}</span></div>`).join('')||'<div class="empty-inline">Your crew will appear here.</div>'}
-<div class="section-gap"><div class="panel-heading"><div><div class="eyebrow small">BUDGET CHECK</div><h3>Trip spending</h3></div></div><div class="budget-line"><span>${money(spent)} spent</span><span>${budget?money(budget):'No budget set'}</span></div><div class="budget-bar"><i style="width:${pct}%"></i></div><div class="budget-line"><span>${budget?`${pct.toFixed(0)}% of budget used`:'Set a budget to track spending'}</span><span>${budget?money(Math.max(0,budget-spent))+' left':''}</span></div></div>
+<div class="section-gap"><div class="panel-heading"><div><div class="eyebrow small">BUDGET CHECK</div><h3>Trip spending</h3></div></div><div class="budget-line"><span>${money(spent)} spent</span><span>${budget?money(budget):'No budget set'}</span></div><div class="budget-bar"><i style="width:${pct}%"></i></div><div class="budget-line"><span>${budget?`${pct.toFixed(0)}% of budget used`:'Set a budget to track spending'}</span><span>${budget?budgetStatus(budget,spent,'left'):''}</span></div></div>
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">ONE LESS THING TO REMEMBER</div><h3>Trip checklist</h3></div><button class="inline-link" data-action="view-checklists">Open list ↗</button></div>
 ${state.tasks.slice(0,5).map(t=>`<label class="task-line ${t.is_done?'done':''}"><input type="checkbox" data-task-toggle="${t.id}" ${t.is_done?'checked':''} ${canEdit()?'':'disabled'}><span>${esc(t.title)}</span><small>${t.is_done?'Done':'To do'}</small></label>`).join('')||'<div class="empty-inline">No tasks yet. Add a few before the trip.</div>'}
@@ -1352,11 +1352,11 @@ ${state.trip?.archived_at?'<p class="subtle-note">This trip is archived and read
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">WORKSPACE HISTORY</div><h3>Recent activity</h3></div><span class="soft-tag">LIVE</span></div>
 ${state.activityEvents.slice(0,8).map(event=>`<div class="history-item"><div class="history-dot">${event.action==='created'?'+':event.action==='removed'?'−':'↻'}</div><div class="history-copy"><b>${esc(event.summary)}</b><small>${esc(event.actor_name||'Trip member')} · ${esc(new Date(event.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small></div></div>`).join('')||'<div class="empty-inline">Trip changes will appear here as your crew updates the workspace.</div>'}
 </div>
-</div><div class="footer-note">Made for the memories, not the group chat. <span>✦</span></div>`;
+</div><div class="footer-note">Made for the memories, not the group chat. <span>✦</span></div>`);
 bindCommonActions();
 bindTaskCheckboxes();
 const commentForm=$('commentForm');
-if(commentForm)commentForm.addEventListener('submit',submitComment);
+if(commentForm&&!commentForm.dataset.bound){commentForm.dataset.bound='true';commentForm.addEventListener('submit',submitComment);}
 document.querySelectorAll('[data-edit-comment]').forEach(b=>b.addEventListener('click',()=>{const comment=state.comments.find(c=>c.id===b.dataset.editComment);if(comment)openCommentModal(comment);}));
 document.querySelectorAll('[data-delete-comment]').forEach(b=>b.addEventListener('click',()=>{const comment=state.comments.find(c=>c.id===b.dataset.deleteComment);if(comment)deleteComment(comment);}));
 }
