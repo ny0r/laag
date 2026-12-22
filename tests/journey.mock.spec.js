@@ -230,6 +230,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator("#mainContent")).toContainText("Repayment history");
   await expect(page.locator("#mainContent")).toContainText("Demo Traveler paid Demo Planner");
   await page.locator('[data-edit-settlement="settlement-1"]').click();
+  await expect(page.locator('#modalBody select[name="from_user_id"]')).toHaveValue("mock-user-2");
+  await expect(page.locator('#modalBody select[name="to_user_id"]')).toHaveValue("mock-user-1");
   await expect(page.locator('#modalBody input[name="amount"]')).toHaveValue("150");
   await page.locator('#modalBody input[name="amount"]').fill("200");
   await page.getByRole("button", { name: "Save repayment changes" }).click();
