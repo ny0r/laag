@@ -80,6 +80,14 @@ Reminder checks scan the member's trips when a workspace loads, when the user re
 - Existing invite links cannot be accepted while a trip is archived. After restoration, an unused invite remains subject to its original single-use and expiry rules.
 - No storage bucket, external service, paid provider, or runtime dependency is added.
 
+## V2.0 trip ownership and member management
+
+- Added an owner-confirmed **Make owner** action in the travel crew view. Ownership transfers atomically to an existing editor or viewer; the previous owner becomes an editor.
+- Kept trip ownership and the single owner membership synchronized in one database transaction. The transfer function locks the trip and both member rows, and refuses archived, deleting, non-member, self, and non-owner transfers.
+- Hardened member permissions so direct role edits can only set another member to **Editor** or **Viewer**. The browser can update only the role column; member identity, trip association, and join date remain protected.
+- Added a unique database index to prevent more than one owner membership per trip. Ownership transfer is available only to the current owner and requires explicit confirmation.
+- No email notification is sent by this action, and no new dependency, paid service, or plan upgrade is required.
+
 ## Trip deletion
 
 Trip owners can permanently delete a trip from **Edit trip**. The owner must type the exact trip name to confirm. Laag first marks the trip as pending deletion (which blocks new file uploads), removes its private Storage files through the Storage API in batches, and then invokes an owner-only database function. Related trip records are removed by foreign-key cascades. If cleanup is interrupted, the trip remains available to the owner so deletion can be retried.
