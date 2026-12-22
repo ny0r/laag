@@ -62,6 +62,16 @@ test('client prepares deletion, cleans paginated storage, then invokes database 
   assert.match(block, /Deletion is safely paused/);
 });
 
+test('trip creation rollback uses owner-only RPCs rather than direct table DELETE', () => {
+  const start = app.indexOf('function openTripModal()');
+  const end = app.indexOf('function openEditTripModal()', start);
+  const block = app.slice(start, end);
+  assert.match(block, /if\(memberError\)\{/);
+  assert.match(block, /db\.rpc\('begin_trip_deletion'/);
+  assert.match(block, /db\.rpc\('delete_trip'/);
+  assert.doesNotMatch(block, /db\.from\('trips'\)\.delete/);
+});
+
 test('successful trip deletion clears active client-side trip state', () => {
   const block = app.slice(app.indexOf("function openEditTripModal()"), app.indexOf("function openActivityModal()"));
   for (const fragment of ['state.trip=null','state.members=[]','state.itinerary=[]','state.expenses=[]','state.files=[]','await loadTrips()']) {
