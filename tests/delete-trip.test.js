@@ -38,7 +38,7 @@ test('storage uploads are blocked after deletion begins', () => {
 
 test('UI requires an exact trip-name confirmation and warns about shared deletion', () => {
   const start = app.indexOf('function openEditTripModal()');
-  const end = app.indexOf('function openActivityModal()', start);
+  const end = app.indexOf('function openActivityModal(', start);
   assert.ok(start >= 0 && end > start);
   const block = app.slice(start, end);
   assert.match(block, /Delete this trip/);
@@ -50,7 +50,7 @@ test('UI requires an exact trip-name confirmation and warns about shared deletio
 
 test('client prepares deletion, cleans paginated storage, then invokes database deletion', () => {
   const start = app.indexOf('function openEditTripModal()');
-  const end = app.indexOf('function openActivityModal()', start);
+  const end = app.indexOf('function openActivityModal(', start);
   const block = app.slice(start, end);
   const begin = block.indexOf("db.rpc('begin_trip_deletion'");
   const list = block.indexOf(".storage.from('trip-files').list");
@@ -73,7 +73,7 @@ test('trip creation rollback uses owner-only RPCs rather than direct table DELET
 });
 
 test('successful trip deletion clears active client-side trip state', () => {
-  const block = app.slice(app.indexOf("function openEditTripModal()"), app.indexOf("function openActivityModal()"));
+  const block = app.slice(app.indexOf("function openEditTripModal()"), app.indexOf("function openActivityModal("));
   for (const fragment of ['state.trip=null','state.members=[]','state.itinerary=[]','state.expenses=[]','state.files=[]','await loadTrips()']) {
     assert.ok(block.includes(fragment), `Missing cleanup step: ${fragment}`);
   }
