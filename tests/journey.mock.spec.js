@@ -222,6 +222,12 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   }
 
   await page.locator('.nav-link[data-view="calendar"]').click();
+  await page.locator('[data-calendar-mode="week"]').click();
+  await expect(page.locator('.calendar-grid .calendar-day')).toHaveCount(7);
+  await page.locator('[data-calendar-mode="day"]').click();
+  await expect(page.locator('.calendar-grid .calendar-day')).toHaveCount(1);
+  await page.locator('[data-calendar-mode="month"]').click();
+  await expect(page.locator('.calendar-grid .calendar-day')).toHaveCount(42);
   await page.locator('[data-calendar-date="2026-12-28"]').click();
   await expect(page.locator("#mainContent")).toContainText("Hotel stay");
   await expect(page.locator("#mainContent")).toContainText("Continues");
