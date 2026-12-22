@@ -525,6 +525,11 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator("#memoryCaption")).toHaveCount(0);
   await expect(page.locator("#deleteMemoryPhoto")).toHaveCount(0);
   await page.locator("#modalClose").click();
+  await page.evaluate(() => {
+    const store=window.__laagMockStore;
+    store.trip_photos=store.trip_photos.filter(photo=>photo.id!=="viewer-memory-row");
+    store.storageFiles=store.storageFiles.filter(file=>!file.path.endsWith("/photos/viewer-memory.png"));
+  });
   await page.locator('.nav-link[data-view="files"]').click();
   await expect(page.locator("#fileUploadForm")).toHaveCount(0);
   await expect(page.locator('[data-remove-file]')).toHaveCount(0);
