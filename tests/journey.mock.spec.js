@@ -620,6 +620,13 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator("#mobileMore").click();
   await page.locator(".trip-item").click();
   await expect(page.getByRole("button", { name: "Edit trip" })).toBeVisible();
+  const beforeArchiveData=await page.evaluate(()=>({
+    trips:window.__laagMockStore.trips.length,
+    activities:window.__laagMockStore.itinerary_items.length,
+    expenses:window.__laagMockStore.expenses.length,
+    photos:window.__laagMockStore.trip_photos.length,
+    files:window.__laagMockStore.storageFiles.length
+  }));
 
   await page.getByRole("button", { name: "Archive trip" }).click();
   await page.locator('#modalBody input[name="confirmName"]').fill("Mock trip to Cebu");
@@ -635,7 +642,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     photos:window.__laagMockStore.trip_photos.length,
     files:window.__laagMockStore.storageFiles.length
   }));
-  expect(preservedAfterArchive).toEqual({trips:1,activities:1,expenses:1,photos:0,files:0});
+  expect(preservedAfterArchive).toEqual(beforeArchiveData);
 
   await page.locator('[data-open-archived-trip]').click();
   await expect(page.locator(".archived-trip-banner")).toBeVisible();
