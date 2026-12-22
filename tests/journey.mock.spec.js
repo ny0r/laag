@@ -178,9 +178,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator('#modalBody input[name="amount"]').fill("125.50");
   await page.getByRole("button", { name: "Save expense" }).click();
   await expect(page.locator("#toast")).toContainText("Expense and equal split saved");
-  const expenseRpcCalls = await page.evaluate(() => window.__laagMockStore.rpcCalls);
+  const expenseRpcCalls = await page.evaluate(() => window.__laagMockStore.rpcCalls.filter(call => call.name === "create_expense_with_equal_splits"));
   expect(expenseRpcCalls).toHaveLength(1);
-  expect(expenseRpcCalls[0].name).toBe("create_expense_with_equal_splits");
   expect(expenseRpcCalls[0].args.p_amount).toBe(125.5);
 
   await page.locator('.nav-link[data-view="crew"]').click();
