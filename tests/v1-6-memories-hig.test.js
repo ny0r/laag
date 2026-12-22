@@ -70,5 +70,8 @@ test('app-wide Apple HIG-inspired styling emphasizes system type, hierarchy and 
   assert.ok(app.includes(':focus-visible'));
   assert.ok(app.includes('@media(prefers-reduced-motion:reduce)'));
   assert.ok(app.includes('backdrop-filter:blur(18px)'));
+  assert.ok(app.includes('id="mobileTabBar"'));
+  assert.ok(app.includes('id="mobileMore"'));
+  assert.ok(app.includes('env(safe-area-inset-bottom)'));
   assert.ok(app.includes('var(--paper)'));
 });
