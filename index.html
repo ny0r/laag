@@ -923,7 +923,7 @@ const start=form.get('start_time')||null,end=form.get('end_time')||null;
 if(start&&end&&end<=start)throw new Error('End time should be later than the start time.');
 const payload={title:String(form.get('title')).trim(),activity_date:form.get('activity_date')||null,start_time:start,end_time:end,location:String(form.get('location')||'').trim(),category:String(form.get('category')||'activity'),cost:Number(form.get('cost')||0),notes:String(form.get('notes')||'').trim(),updated_at:new Date().toISOString()};
 let result;
-if(editing)result=await db.from('itinerary_items').update(payload).eq('id',item.id).eq('trip_id',state.trip.id);
+if(editing)result=await db.from('itinerary_items').update(payload).eq('id',item.id).eq('trip_id',state.trip.id).select('id').single();
 else result=await db.from('itinerary_items').insert({...payload,trip_id:state.trip.id,created_by:state.user.id});
 if(result.error)throw result.error;
 closeModal();await loadTripData({silent:true});toast(editing?'Activity updated.':'Activity added.');
@@ -955,7 +955,7 @@ const assignees='<option value="">No one yet</option>'+state.members.map(m=>'<op
 const html='<form class="modal-form"><div class="field"><label>TASK</label><input name="title" required maxlength="180" value="'+esc(task?.title||'')+'" placeholder="e.g. Confirm everyone’s IDs"></div><div class="form-row"><div class="field"><label>LIST</label><select name="list_name">'+listOptions+'</select></div><div class="field"><label>ASSIGN TO</label><select name="assigned_to">'+assignees+'</select></div></div><div class="field"><label>DUE DATE</label><input type="date" name="due_date" value="'+esc(task?.due_date||'')+'"></div><p class="helper-note">'+(editing&&task.is_done?'This task is already marked complete. Editing its details will keep it completed.':'You can reassign this task or move it to another checklist at any time.')+'</p><button class="btn btn-primary modal-submit" type="submit">'+(editing?'Save changes ↗':'Add task ↗')+'</button></form>';
 openModal(editing?'Edit checklist item':'Add a checklist item','EVERY LITTLE THING COUNTS',html,async form=>{
 const payload={title:String(form.get('title')).trim(),list_name:String(form.get('list_name')||'Before you go'),assigned_to:form.get('assigned_to')||null,due_date:form.get('due_date')||null,updated_at:new Date().toISOString()};
-const result=editing?await db.from('checklist_items').update(payload).eq('id',task.id).eq('trip_id',state.trip.id):await db.from('checklist_items').insert({...payload,trip_id:state.trip.id,created_by:state.user.id});
+const result=editing?await db.from('checklist_items').update(payload).eq('id',task.id).eq('trip_id',state.trip.id).select('id').single():await db.from('checklist_items').insert({...payload,trip_id:state.trip.id,created_by:state.user.id});
 if(result.error)throw result.error;
 closeModal();await loadTripData({silent:true});toast(editing?'Checklist item updated.':'Task added to the list.');
 });
@@ -980,7 +980,7 @@ const start=form.get('start_at')?new Date(form.get('start_at')).toISOString():nu
 const end=form.get('end_at')?new Date(form.get('end_at')).toISOString():null;
 if(start&&end&&new Date(end)<=new Date(start))throw new Error('End date and time must be later than the start.');
 const payload={title:String(form.get('title')).trim(),reservation_type:form.get('reservation_type'),status:form.get('status'),provider:String(form.get('provider')||'').trim(),confirmation_code:String(form.get('confirmation_code')||'').trim(),start_at:start,end_at:end,amount:Number(form.get('amount')||0),location:String(form.get('location')||'').trim(),notes:String(form.get('notes')||'').trim()};
-const result=editing?await db.from('reservations').update(payload).eq('id',reservation.id).eq('trip_id',state.trip.id):await db.from('reservations').insert({...payload,trip_id:state.trip.id,created_by:state.user.id});
+const result=editing?await db.from('reservations').update(payload).eq('id',reservation.id).eq('trip_id',state.trip.id).select('id').single():await db.from('reservations').insert({...payload,trip_id:state.trip.id,created_by:state.user.id});
 if(result.error)throw result.error;
 closeModal();await loadTripData({silent:true});toast(editing?'Reservation updated.':'Reservation saved.');
 });
@@ -989,7 +989,7 @@ function openPollModal(poll=null) {
 if(!canEdit())return;
 const editing=!!poll;
 const existingOptions=editing?state.options.filter(option=>option.poll_id===poll.id).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id).localeCompare(String(b.id))):[];
-const count=editing?existingOptions.length:4;
+const count=4;
 const fields=Array.from({length:count},(_,index)=>{
 const value=editing?(existingOptions[index]?.label||''):'';
 return '<div class="field"><label>OPTION '+(index+1)+(index<2?'':' (OPTIONAL)')+'</label><input name="option'+(index+1)+'" maxlength="160" '+(index<2?'required':'')+' value="'+esc(value)+'" placeholder="'+(index===0?'Beachside restaurant':index===1?'Sunset cruise':'Another idea')+'"></div>';
