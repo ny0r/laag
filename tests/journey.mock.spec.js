@@ -49,19 +49,19 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "    from: table => new Query(table),",
     "    rpc: async (name, args) => {",
 "      tables.rpcCalls.push({ name, args });",
-"      if (name === 'transfer_trip_ownership') {
-        const trip = tables.trips.find(row => row.id === args.p_trip_id);
-        const previousOwner = tables.trip_members.find(row => row.trip_id === args.p_trip_id && row.user_id === trip?.owner_id);
-        const nextOwner = tables.trip_members.find(row => row.trip_id === args.p_trip_id && row.user_id === args.p_new_owner_id);
-        if (!trip || !previousOwner || !nextOwner || !['editor', 'viewer'].includes(nextOwner.role)) {
-          return { data: null, error: { message: 'Ownership transfer is not allowed' } };
-        }
-        previousOwner.role = 'editor';
-        nextOwner.role = 'owner';
-        trip.owner_id = args.p_new_owner_id;
-        return { data: args.p_new_owner_id, error: null };
-      }
-      if (name === 'archive_trip' || name === 'restore_trip') {",
+    "      if (name === 'transfer_trip_ownership') {",
+    "        const trip = tables.trips.find(row => row.id === args.p_trip_id);",
+    "        const previousOwner = tables.trip_members.find(row => row.trip_id === args.p_trip_id && row.user_id === trip?.owner_id);",
+    "        const nextOwner = tables.trip_members.find(row => row.trip_id === args.p_trip_id && row.user_id === args.p_new_owner_id);",
+    "        if (!trip || !previousOwner || !nextOwner || !['editor', 'viewer'].includes(nextOwner.role)) {",
+    "          return { data: null, error: { message: 'Ownership transfer is not allowed' } };",
+    "        }",
+    "        previousOwner.role = 'editor';",
+    "        nextOwner.role = 'owner';",
+    "        trip.owner_id = args.p_new_owner_id;",
+    "        return { data: args.p_new_owner_id, error: null };",
+    "      }",
+    "      if (name === 'archive_trip' || name === 'restore_trip') {"
 "        const trip = tables.trips.find(row => row.id === args.p_trip_id);",
 "        if (!trip) return { data: null, error: { message: 'Trip not found' } };",
 "        if (name === 'archive_trip') { trip.archived_at = new Date().toISOString(); trip.archived_by = user.id; }",
