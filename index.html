@@ -170,7 +170,7 @@ reservations: [], polls: [], options: [], votes: [], comments: [], activityEvent
 };
 const views = ['overview','itinerary','calendar','expenses','checklists','reservations','decisions','files','crew'];
 let calendarCursor = new Date();
-let calendarSelectedDate = today();
+let calendarSelectedDate = '';
 let toastTimer = null;
 let refreshTimer = null;
 let tripLoadSequence = 0;
@@ -822,6 +822,7 @@ toast(conflicts.length?'Activity moved with an overlap.':'Activity rescheduled.'
 }catch(error){showError(error,'Could not reschedule this activity.');}
 }
 function renderCalendar() {
+if(!calendarSelectedDate)calendarSelectedDate=today();
 const monthStart=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),1);
 const monthEnd=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,0);
 const gridStart=new Date(monthStart);
