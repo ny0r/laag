@@ -17,8 +17,8 @@ test('V1.9 adds reversible archive metadata without deleting trip content',()=>{
   assert.match(migration,/add column if not exists archived_at timestamptz/i);
   assert.match(migration,/add column if not exists archived_by uuid references auth\.users\(id\) on delete set null/i);
   assert.match(migration,/where archived_at is not null/i);
-  const archive=section(migration,'create or replace function public.archive_trip','create or replace function public.restore_trip');
-  const restore=section(migration,'create or replace function public.restore_trip','revoke all on function public.archive_trip');
+  const archive=section(migration,'create or replace function private.archive_trip','create or replace function private.restore_trip');
+  const restore=section(migration,'create or replace function private.restore_trip','revoke all on function private.archive_trip');
   for(const fn of [archive,restore]){
     assert.match(fn,/security definer/i);
     assert.match(fn,/set search_path = ''/i);
@@ -63,7 +63,7 @@ test('archived trips reject content writes, role changes, new invites and votes'
   const invite=section(migration,'create or replace function private.accept_trip_invite','revoke all on function private.accept_trip_invite');
   assert.match(invite,/t\.archived_at is null/i);
   assert.match(invite,/t\.deletion_started_at is null/i);
-  assert.match(invite,/for update of i/i);
+  assert.match(invite,/for update of i, t/i);
   assert.match(migration,/create or replace function public\.begin_trip_deletion[\s\S]*security definer/i);
   assert.match(migration,/t\.archived_at is null[\s\S]*returning t\.id into v_trip_id/i);
 });
