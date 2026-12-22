@@ -15,7 +15,7 @@ A responsive, private-by-default group trip workspace with email accounts, invit
 
 ## Delivered V1.4 — smart calendar and routes
 
-- Combined month calendar for itinerary activities and non-cancelled reservations.
+- Combined month, week and day calendar views for itinerary activities and non-cancelled reservations.
 - Drag-and-drop date changes for owners and editors, with overlap warnings against other activities and bookings.
 - Day-by-day Google Maps directions with multi-stop waypoints and no paid map SDK.
 - Calendar export as RFC 5545 `.ics` with dated activities and non-cancelled reservations.
