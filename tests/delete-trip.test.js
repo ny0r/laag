@@ -53,11 +53,17 @@ test('client prepares deletion, cleans paginated storage, then invokes database 
   const end = app.indexOf('function openActivityModal(', start);
   const block = app.slice(start, end);
   const begin = block.indexOf("db.rpc('begin_trip_deletion'");
-  const list = block.indexOf(".storage.from('trip-files').list");
+  const collect = block.indexOf("collectStorageObjectPaths('trip-files',tripId)");
   const remove = block.indexOf(".storage.from('trip-files').remove");
   const finish = block.indexOf("db.rpc('delete_trip'");
-  assert.ok(begin >= 0 && list > begin && remove > list && finish > remove);
-  assert.match(block, /offset\+=pageSize/);
+  const collectorStart = app.indexOf('async function collectStorageObjectPaths(bucket,folder)');
+  const collectorEnd = app.indexOf('function openEditTripModal()', collectorStart);
+  const collector = app.slice(collectorStart, collectorEnd);
+  assert.ok(begin >= 0 && collect > begin && remove > collect && finish > remove);
+  assert.ok(collectorStart >= 0 && collectorEnd > collectorStart);
+  assert.match(collector, /if\(entry\.id\|\|entry\.metadata\)/);
+  assert.match(collector, /collectStorageObjectPaths\(bucket,folder\+'\/'\+entry\.name\)/);
+  assert.match(collector, /offset\+=pageSize/);
   assert.match(block, /paths\.slice\(offset,offset\+100\)/);
   assert.match(block, /Deletion is safely paused/);
 });
@@ -74,7 +80,7 @@ test('trip creation rollback uses owner-only RPCs rather than direct table DELET
 
 test('successful trip deletion clears active client-side trip state', () => {
   const block = app.slice(app.indexOf("function openEditTripModal()"), app.indexOf("function openActivityModal("));
-  for (const fragment of ['state.trip=null','state.members=[]','state.itinerary=[]','state.expenses=[]','state.files=[]','await loadTrips()']) {
+  for (const fragment of ['state.trip=null','state.members=[]','state.itinerary=[]','state.expenses=[]','state.files=[]','state.photos=[]','await loadTrips()']) {
     assert.ok(block.includes(fragment), `Missing cleanup step: ${fragment}`);
   }
 });
