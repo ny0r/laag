@@ -38,6 +38,13 @@ test('equal split calculation distributes remainder cents and preserves the tota
   assert.match(migration, /row_number\(\) over \(order by tm\.user_id\)/);
 });
 
+test('final expense function calculates member count and shares in one snapshot', async () => {
+  const followup = (await readFile(new URL('../supabase/migrations/20261222030500_v1_2_consistent_expense_split_snapshot.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
+  assert.match(followup, /count\(\*\) over \(\) as member_count/);
+  assert.match(followup, /row_number\(\) over \(order by tm\.user_id\)/);
+  assert.match(followup, /get diagnostics v_split_count = row_count/);
+});
+
 test('trip member identity cannot be reassigned by an owner update', () => {
   assert.match(migration, /new\.user_id is distinct from old\.user_id/);
   assert.match(migration, /trip member identity cannot be changed/);
