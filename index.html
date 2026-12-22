@@ -852,6 +852,10 @@ return;
 const button=$('confirmDeleteTripButton');
 setBusy(button,true,'Deleting trip…');
 try{
+status.textContent='Preparing secure deletion…';
+const {error:beginError}=await db.rpc('begin_trip_deletion',{p_trip_id:tripId});
+if(beginError)throw beginError;
+status.textContent='Removing private trip files…';
 const paths=[];
 const pageSize=100;
 for(let offset=0;;offset+=pageSize){
@@ -865,7 +869,7 @@ if(entries.length<pageSize)break;
 }
 for(let offset=0;offset<paths.length;offset+=100){
 const {error}=await db.storage.from('trip-files').remove(paths.slice(offset,offset+100));
-if(error)throw new Error('Some files could not be removed. The trip was kept. Retry deletion after checking Files & tickets.');
+if(error)throw new Error('Deletion is safely paused. Some files may already be removed, but the trip is still present. Retry deletion to finish cleanup.');
 }
 const {error}=await db.rpc('delete_trip',{p_trip_id:tripId});
 if(error)throw new Error(paths.length?'Trip files were removed, but the trip record could not be deleted. Please retry or contact support.':error.message||'Trip could not be deleted.');
