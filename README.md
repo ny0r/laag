@@ -88,6 +88,16 @@ Reminder checks scan the member's trips when a workspace loads, when the user re
 - Added a unique database index to prevent more than one owner membership per trip. Ownership transfer is available only to the current owner and requires explicit confirmation.
 - No email notification is sent by this action, and no new dependency, paid service, or plan upgrade is required.
 
+## V2.1 device-local draft recovery
+
+- Automatically saves unfinished trip notes, shared-file selections, Memories captions, and selected photos in the browser's IndexedDB store.
+- Restores matching drafts after a page reload or browser restart, scoped to the signed-in user and trip. Selected files are restored to the original file inputs where the browser supports the File and DataTransfer APIs.
+- Keeps drafts on the current device only; drafts do not sync to another browser or device and are never uploaded to Supabase as draft data.
+- Retains drafts for up to 14 days, clears them after successful submission/upload, and removes drafts for trips that are no longer available to the signed-in user.
+- During multi-photo uploads, removes completed photos from the pending draft after each successful photo so a later retry does not re-upload completed items.
+- If browser storage is unavailable or full, Laag displays a warning. When possible it preserves text fields even if selected files cannot be stored.
+- No database migration, runtime dependency, paid storage service, or plan upgrade is required.
+
 ## Trip deletion
 
 Trip owners can permanently delete a trip from **Edit trip**. The owner must type the exact trip name to confirm. Laag first marks the trip as pending deletion (which blocks new file uploads), removes its private Storage files through the Storage API in batches, and then invokes an owner-only database function. Related trip records are removed by foreign-key cascades. If cleanup is interrupted, the trip remains available to the owner so deletion can be retried.
