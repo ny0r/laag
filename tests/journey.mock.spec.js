@@ -310,6 +310,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator('.nav-link[data-view="crew"]').click();
   await expect(page.locator('[data-action="invite"]')).toHaveCount(0);
   await expect(page.locator("#mainContent")).toContainText("VIEWER");
+  await page.locator('.nav-link[data-view="overview"]').click();
+  await expect(page.getByRole("button", { name: "Edit trip" })).toHaveCount(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("#mobileMenu").click();
@@ -320,6 +322,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.evaluate(() => { window.__laagMockStore.trip_members[0].role = "owner"; });
   await page.locator("#mobileMenu").click();
   await page.locator('.nav-link[data-view="overview"]').click();
+  await expect(page.getByRole("button", { name: "Edit trip" })).toBeVisible();
   await page.getByRole("button", { name: "Edit trip" }).click();
   await page.getByRole("button", { name: "Delete trip permanently" }).click();
   await expect(page.locator("#deleteTripConfirm")).toBeVisible();
