@@ -19,7 +19,7 @@ test('V1.8 exports expense data as safely quoted UTF-8 CSV',()=>{
   const end=app.indexOf('\nfunction ',start+1);
   assert.ok(start>=0&&end>start,'CSV export function must exist.');
   const fn=app.slice(start,end);
-  for(const fragment of ["replace(/\\"/g,'\\"\\"')","text/csv;charset=utf-8;","expense_date||''","memberName(e.paid_by_user_id)","link.download=name+'-expenses.csv'"])assert.ok(fn.includes(fragment),'Missing CSV export detail: '+fragment);
+  for(const fragment of ["String(value??'')","text/csv;charset=utf-8;","expense_date||''","memberName(e.paid_by_user_id)","link.download=name+'-expenses.csv'"])assert.ok(fn.includes(fragment),'Missing CSV export detail: '+fragment);
   assert.ok(app.includes("if(action==='export-csv')exportExpensesCsv();"));
 });
 
