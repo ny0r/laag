@@ -460,42 +460,59 @@ function localDateKey(date) {
   return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
 }
 async function syncUpcomingReminders() {
-  if(reminderSyncBusy||!state.user||!state.trip||state.notificationPreferences?.muted||state.notificationPreferences?.reminders===false)return;
-  const trip=state.trip,userId=state.user.id;
-  const prefs={...defaultNotificationPreferences(),...(state.notificationPreferences||{})};
-  const daysAhead=Number.isInteger(Number(prefs.reminder_days_before))?Number(prefs.reminder_days_before):1;
-  const now=new Date(),todayKey=localDateKey(now);
-  const horizon=new Date(now.getFullYear(),now.getMonth(),now.getDate()+daysAhead,23,59,59,999);
-  const candidates=[];
-  const addDateReminder=(key,title,body,date,time=null)=>{
-    if(!date||date<todayKey||date>localDateKey(horizon))return;
-    if(time) {
-      const parts=String(time).slice(0,5).split(':').map(Number);
-      if(parts.length===2&&parts.every(Number.isFinite)) {
-        const eventAt=new Date(date+'T'+String(time).slice(0,5)+':00');
-        if(!Number.isNaN(eventAt.getTime())&&eventAt<now)return;
-      }
-    }
-    candidates.push({trip_id:trip.id,recipient_id:userId,notification_kind:'reminder',category:'reminders',reminder_key:key,title,body});
-  };
-  addDateReminder('trip:'+trip.id+':start:'+trip.start_date,'Your trip is coming up',
-    trip.name+' starts '+dateLabel(trip.start_date)+'.',trip.start_date);
-  state.itinerary.forEach(item=>{
-    if(!item.activity_date)return;
-    addDateReminder('itinerary:'+item.id+':'+item.activity_date+':'+(item.start_time||'any'),
-      'Upcoming itinerary activity',item.title+' · '+dateLabel(item.activity_date)+(item.start_time?' at '+String(item.start_time).slice(0,5):''),
-      String(item.activity_date).slice(0,10),item.start_time||null);
-  });
-  state.reservations.forEach(item=>{
-    if(!item.start_at||item.status==='cancelled')return;
-    const start=new Date(item.start_at);
-    if(Number.isNaN(start.getTime()))return;
-    const date=localDateKey(start),time=String(start.getHours()).padStart(2,'0')+':'+String(start.getMinutes()).padStart(2,'0');
-    addDateReminder('reservation:'+item.id+':'+item.start_at,'Upcoming booking',item.title+' · '+dateLabel(date)+' at '+time,date,time);
-  });
-  if(!candidates.length)return;
+  if(reminderSyncBusy||!state.user||!state.trips.length)return;
+  const trips=state.trips.slice();
+  const tripIds=trips.map(trip=>trip.id);
+  const userId=state.user.id;
   reminderSyncBusy=true;
   try{
+    const [activityResult,reservationResult,preferenceResult]=await Promise.all([
+      db.from('itinerary_items').select('id,trip_id,title,activity_date,start_time').in('trip_id',tripIds),
+      db.from('reservations').select('id,trip_id,title,start_at,status').in('trip_id',tripIds),
+      db.from('notification_preferences').select('*').eq('user_id',userId)
+    ]);
+    const failed=[activityResult,reservationResult,preferenceResult].find(result=>result.error);
+    if(failed?.error)throw failed.error;
+    const activities=activityResult.data||[];
+    const reservations=reservationResult.data||[];
+    const preferenceByTrip=Object.fromEntries((preferenceResult.data||[]).map(row=>[row.trip_id,row]));
+    const now=new Date(),todayKey=localDateKey(now),candidates=[];
+    const addDateReminder=(trip,prefs,key,title,body,date,time=null)=>{
+      if(!date||date<todayKey)return;
+      const daysAhead=Number.isInteger(Number(prefs.reminder_days_before))?Number(prefs.reminder_days_before):1;
+      const horizonKey=localDateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()+daysAhead));
+      if(date>horizonKey)return;
+      if(time) {
+        const parts=String(time).slice(0,5).split(':').map(Number);
+        if(parts.length===2&&parts.every(Number.isFinite)) {
+          const eventAt=new Date(date+'T'+String(time).slice(0,5)+':00');
+          if(!Number.isNaN(eventAt.getTime())&&eventAt<now)return;
+        }
+      }
+      candidates.push({
+        trip_id:trip.id,recipient_id:userId,notification_kind:'reminder',category:'reminders',
+        reminder_key:key,title,body
+      });
+    };
+    for(const trip of trips) {
+      const prefs={...defaultNotificationPreferences(),...(preferenceByTrip[trip.id]||{})};
+      if(prefs.muted||!prefs.reminders)continue;
+      addDateReminder(trip,prefs,'trip:'+trip.id+':start:'+trip.start_date,
+        'Your trip is coming up',trip.name+' starts '+dateLabel(trip.start_date)+'.',trip.start_date);
+      activities.filter(item=>item.trip_id===trip.id&&item.activity_date).forEach(item=>{
+        addDateReminder(trip,prefs,'itinerary:'+item.id+':'+item.activity_date+':'+(item.start_time||'any'),
+          'Upcoming itinerary activity',item.title+' · '+dateLabel(item.activity_date)+(item.start_time?' at '+String(item.start_time).slice(0,5):''),
+          String(item.activity_date).slice(0,10),item.start_time||null);
+      });
+      reservations.filter(item=>item.trip_id===trip.id&&item.start_at&&item.status!=='cancelled').forEach(item=>{
+        const startAt=new Date(item.start_at);
+        if(Number.isNaN(startAt.getTime()))return;
+        const date=localDateKey(startAt),time=String(startAt.getHours()).padStart(2,'0')+':'+String(startAt.getMinutes()).padStart(2,'0');
+        addDateReminder(trip,prefs,'reservation:'+item.id+':'+item.start_at,
+          'Upcoming booking',item.title+' · '+dateLabel(date)+' at '+time,date,time);
+      });
+    }
+    if(!candidates.length)return;
     let inserted=false;
     for(const candidate of candidates) {
       const {error}=await db.from('trip_notifications').insert(candidate);
