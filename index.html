@@ -382,6 +382,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .suggestion-row strong{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .suggestion-row .small-action{min-height:34px;padding:6px 10px}
 @media(max-width:540px){.suggestion-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}.suggestion-row .small-action{grid-column:1/-1;justify-self:start}}
+
+.trip-archived-tag{margin-left:auto;flex:none;border-radius:999px;padding:3px 6px;background:#f2eee8;color:#82715d;font-size:8px;font-weight:800;letter-spacing:.3px}
+.archived-trip-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px;padding:16px 18px;border:1px solid #dfe8df;border-radius:13px;background:#f1f6f0}
+.archived-trip-banner>div{display:grid;gap:4px;min-width:0}
+.archived-trip-banner .eyebrow{color:#6b806f}
+.archived-trip-banner b{font-size:13px;color:#294d3c}
+.archived-trip-banner p{margin:0;color:#66746b;font-size:11px;line-height:1.55}
+.archive-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.archive-card{padding:20px;display:grid;gap:12px;min-width:0}
+.archive-card-top{display:flex;justify-content:space-between;align-items:center}
+.archive-symbol{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#f1f4ef;color:#49614f;font-size:20px}
+.archive-card h2{margin:0;font:700 19px/1.25 Manrope,sans-serif;letter-spacing:-.5px;overflow-wrap:anywhere}
+.archive-card>p{margin:-5px 0 0;color:var(--muted);font-size:12px}
+.archive-card-meta{display:grid;gap:4px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+.archive-card .view-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+@media(max-width:600px){.archived-trip-banner{align-items:flex-start;flex-direction:column}.archived-trip-banner .btn{width:100%}.archive-card{padding:17px}}
 </style>
 </head>
 <body>
@@ -427,6 +443,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <button class="nav-link" data-view="decisions"><span class="nav-icon">◉</span>Group polls</button>
         <button class="nav-link" data-view="files"><span class="nav-icon">↥</span>Files & tickets</button>
         <button class="nav-link" data-view="crew"><span class="nav-icon">♧</span>Your crew</button>
+        <button class="nav-link" data-view="archive"><span class="nav-icon">▤</span>Archived trips</button>
       </nav>
       <div class="trip-list-head"><span>YOUR TRIPS</span><button id="sidebarAddTrip" class="icon-button tiny" aria-label="Create trip"><span class="btn-plus" aria-hidden="true">+</span></button></div>
       <div id="tripList" class="trip-list"><div class="side-empty">Your trips will show up here.</div></div>
@@ -477,7 +494,7 @@ view: 'overview', isSignup: false, isRecovery: false, channel: null, loading: fa
 itinerary: [], expenses: [], splits: [], settlements: [], tasks: [],
 reservations: [], polls: [], options: [], votes: [], comments: [], activityEvents: [], files: [], photos: [], invites: [], notifications: [], notificationPreferences: null, notificationChannel: null, notificationPanelOpen: false, notificationPanelMode: 'inbox'
 };
-const views = ['overview','itinerary','calendar','memories','expenses','checklists','reservations','decisions','files','crew'];
+const views = ['overview','itinerary','calendar','memories','expenses','checklists','reservations','decisions','files','crew','archive'];
 let calendarCursor = new Date();
 let calendarSelectedDate = '';
 let calendarMode = 'month';
@@ -509,8 +526,9 @@ if (trip.start_date && trip.end_date) return `${dateLabel(trip.start_date,{month
 return dateLabel(trip.start_date || trip.end_date);
 };
 const memberName = (id) => state.members.find(m => m.user_id === id)?.profile?.display_name || (id === state.user?.id ? state.profile?.display_name : 'Traveler') || 'Traveler';
-const canEdit = () => ['owner','editor'].includes(state.role);
-const isOwner = () => state.role === 'owner';
+const canEdit = () => !state.trip?.archived_at && ['owner','editor'].includes(state.role);
+const isOwner = () => !state.trip?.archived_at && state.role === 'owner';
+const isTripOwner = () => state.role === 'owner';
 function toast(message) {
 $('toast').textContent = message;
 $('toast').classList.add('show');
@@ -984,7 +1002,7 @@ state.pendingTripId = null;
 } else if (state.trip) {
 state.trip = state.trips.find(t => t.id === state.trip.id) || null;
 }
-if (!state.trip && state.trips.length) state.trip = state.trips[0];
+if (!state.trip && state.trips.length) state.trip = state.trips.find(t => !t.archived_at && !t.deletion_started_at) || state.trips[0];
 renderTripList();
 if (state.trip) await loadTripData();
 else { stopRealtime(); state.members=[]; render(); }
@@ -992,7 +1010,7 @@ else { stopRealtime(); state.members=[]; render(); }
 function renderTripList() {
 $('tripList').innerHTML = state.trips.length ? state.trips.map(trip => `
 <button class="trip-item ${state.trip?.id===trip.id?'active':''}" data-trip-id="${trip.id}">
-<span class="trip-dot"></span><span>${esc(trip.name)}</span>
+<span class="trip-dot"></span><span>${esc(trip.name)}</span>${trip.archived_at?'<small class="trip-archived-tag">Archived</small>':''}
 </button>`).join('') : '<div class="side-empty">No trips yet. Create one to begin.</div>';
 document.querySelectorAll('[data-trip-id]').forEach(button => button.addEventListener('click', async () => {
 const next = state.trips.find(t => t.id === button.dataset.tripId);
@@ -1198,6 +1216,12 @@ finally{button.disabled=false;}
 });
 function render() {
 renderMobileTabbarState();
+if (state.view==='archive') {
+  renderArchive();
+  document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===state.view));
+  renderMobileTabbarState();
+  return;
+}
 if (!state.trip) { renderNoTrips(); return; }
 if (state.view==='overview') renderOverview();
 if (state.view==='itinerary') renderItinerary();
@@ -1209,8 +1233,36 @@ if (state.view==='reservations') renderReservations();
 if (state.view==='decisions') renderPolls();
 if (state.view==='files') renderFiles();
 if (state.view==='crew') renderCrew();
+if (state.trip?.archived_at) {
+  $('mainContent').insertAdjacentHTML('afterbegin',renderArchivedBanner());
+  const restore=$('restoreArchivedTrip');
+  if (restore) restore.addEventListener('click',()=>restoreTrip(state.trip.id));
+}
 document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===state.view));
 renderMobileTabbarState();
+}
+function renderArchivedBanner() {
+  return '<section class="archived-trip-banner" role="status"><div><span class="eyebrow small">ARCHIVED TRIP</span><b>This workspace is read-only.</b><p>Members can still browse the itinerary, expenses, files and memories. The trip owner can restore editing at any time.</p></div>'+(isTripOwner()?'<button type="button" class="btn btn-primary" id="restoreArchivedTrip">Restore trip</button>':'')+'</section>';
+}
+function renderArchive() {
+  $('breadcrumbTrip').textContent='Archived trips';
+  const archived=state.trips.filter(trip=>!!trip.archived_at).sort((a,b)=>String(b.archived_at).localeCompare(String(a.archived_at)));
+  const cards=archived.map(trip=>{
+    const archivedDate=new Date(trip.archived_at);
+    const dateText=Number.isNaN(archivedDate.getTime())?'Date unavailable':archivedDate.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
+    const isTripOwner=trip.owner_id===state.user?.id;
+    return '<article class="archive-card panel"><div class="archive-card-top"><span class="archive-symbol" aria-hidden="true">▤</span><span class="soft-tag">Archived</span></div><h2>'+esc(trip.name)+'</h2><p>'+esc(trip.destination||'Destination not set')+'</p><div class="archive-card-meta"><span>'+esc(dateRange(trip))+'</span><span>Archived '+esc(dateText)+'</span></div><div class="view-actions"><button type="button" class="btn btn-outline" data-open-archived-trip="'+esc(trip.id)+'">Open read-only</button>'+(isTripOwner?'<button type="button" class="btn btn-primary" data-restore-trip="'+esc(trip.id)+'">Restore trip</button>':'')+'</div></article>';
+  }).join('');
+  $('mainContent').innerHTML='<div class="view-header"><div><div class="eyebrow">KEEP YOUR PAST ADVENTURES CLOSE</div><h1>Archived trips</h1><p class="page-subtitle">Completed plans stay private and available to the crew. Restore a trip whenever you want to start editing again.</p></div></div>'+(cards?'<div class="archive-grid">'+cards+'</div>':'<div class="empty-state"><div class="empty-symbol">▤</div><h2>No archived trips yet.</h2><p>Archive a completed trip to move it out of your active workspace without deleting its plans, expenses, files or memories.</p></div>')+'<div class="footer-note">Keep the memories. Make room for what’s next. <span>✦</span></div>';
+  document.querySelectorAll('[data-open-archived-trip]').forEach(button=>button.addEventListener('click',async()=>{
+    const trip=state.trips.find(item=>item.id===button.dataset.openArchivedTrip);
+    if(!trip)return;
+    tripLoadSequence++;
+    state.trip=trip;state.view='overview';
+    renderTripList();await loadTripData();
+    $('sidebar').classList.remove('open');
+  }));
+  document.querySelectorAll('[data-restore-trip]').forEach(button=>button.addEventListener('click',()=>restoreTrip(button.dataset.restoreTrip)));
 }
 function renderNoTrips() {
 $('breadcrumbTrip').textContent='Your trips';
@@ -1269,7 +1321,7 @@ const upcomingReservations=state.reservations.filter(r=>r.status!=='cancelled'&&
 const budget=Number(state.trip.budget_amount||0);
 const pct=budget>0?Math.min(100,spent/budget*100):0;
 $('mainContent').innerHTML=`
-<div class="welcome-row"><div><div class="eyebrow">YOUR LITTLE TRAVEL HQ</div><h1>Let’s make this one count.</h1><p class="page-subtitle">Everything your crew needs, all in one place.</p></div><div class="welcome-actions">${isOwner()?'<button class="btn btn-outline" data-action="edit-trip">Edit trip</button>':''}${isOwner()?'<button class="btn btn-outline" data-action="invite">♧ Invite friends</button>':''}${canEdit()?'<button class="btn btn-primary" data-action="add-activity"><span class="btn-plus" aria-hidden="true">+</span> Add to itinerary</button>':''}</div></div>
+<div class="welcome-row"><div><div class="eyebrow">YOUR LITTLE TRAVEL HQ</div><h1>Let’s make this one count.</h1><p class="page-subtitle">Everything your crew needs, all in one place.</p></div><div class="welcome-actions">${isOwner()?'<button class="btn btn-outline" data-action="archive-trip">Archive trip</button>':''}${isOwner()?'<button class="btn btn-outline" data-action="edit-trip">Edit trip</button>':''}${isOwner()?'<button class="btn btn-outline" data-action="invite">♧ Invite friends</button>':''}${canEdit()?'<button class="btn btn-primary" data-action="add-activity"><span class="btn-plus" aria-hidden="true">+</span> Add to itinerary</button>':''}</div></div>
 <section class="trip-hero"><div class="hero-copy"><div class="hero-overline">✦ THE CREW IS GOING PLACES</div><h2>${esc(state.trip.name)}</h2><div class="hero-destination">${esc(state.trip.destination||'Destination to be decided')} ${state.trip.description?`· ${esc(state.trip.description)}`:''}</div><div class="hero-dates"><span>◷ &nbsp;${esc(dateRange(state.trip))}</span><span>♧ &nbsp;${state.members.length} ${state.members.length===1?'traveler':'travelers'}</span></div></div><div class="hero-side">${avatarStack()}<small>${state.members.length} ${state.members.length===1?'person':'people'} on this trip</small></div></section>
 <div class="stats-grid">
 <div class="stat-card"><div class="stat-top">TOTAL SPENT <span class="stat-icon">₱</span></div><div class="stat-value">${money(spent)}</div><div class="stat-note">${state.expenses.length} shared ${state.expenses.length===1?'expense':'expenses'}</div></div>
@@ -1292,8 +1344,8 @@ ${state.tasks.slice(0,5).map(t=>`<label class="task-line ${t.is_done?'done':''}"
 ${upcomingReservations.length?upcomingReservations.map(r=>`<div class="history-item"><div class="history-dot">▣</div><div class="history-copy"><b>${esc(r.title)}</b><small>${r.start_at?esc(new Date(r.start_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):'Date to be confirmed'} · ${esc(r.status)}</small></div></div>`).join(''):'<div class="empty-inline">No upcoming reservations yet.</div>'}
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">KEEP THE CONVERSATION HERE</div><h3>Trip notes</h3></div><span class="soft-tag">CREW SPACE</span></div>
-<div class="comment-list">${state.comments.slice(0,4).map(c=>`<div class="comment"><span class="avatar">${esc(initials(memberName(c.author_id)))}</span><div class="comment-body"><b>${esc(memberName(c.author_id))}</b><small>${esc(new Date(c.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small><p>${esc(c.body)}</p>${c.author_id===state.user.id||isOwner()?`<div class="comment-actions"><button type="button" class="small-action" data-edit-comment="${c.id}">Edit</button><button type="button" class="small-action" data-delete-comment="${c.id}">Delete</button></div>`:''}</div></div>`).join('')||'<div class="empty-inline">A place for updates, reminders and little ideas.</div>'}</div>
-<form id="commentForm" class="comment-form"><input name="body" maxlength="2000" placeholder="Leave a note for the crew…" required><button type="submit">Send</button></form>
+<div class="comment-list">${state.comments.slice(0,4).map(c=>`<div class="comment"><span class="avatar">${esc(initials(memberName(c.author_id)))}</span><div class="comment-body"><b>${esc(memberName(c.author_id))}</b><small>${esc(new Date(c.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small><p>${esc(c.body)}</p>${!state.trip?.archived_at&&(c.author_id===state.user.id||isOwner())?`<div class="comment-actions"><button type="button" class="small-action" data-edit-comment="${c.id}">Edit</button><button type="button" class="small-action" data-delete-comment="${c.id}">Delete</button></div>`:''}</div></div>`).join('')||'<div class="empty-inline">A place for updates, reminders and little ideas.</div>'}</div>
+${state.trip?.archived_at?'<p class="subtle-note">This trip is archived and read-only. Restore it to post notes.</p>':'<form id="commentForm" class="comment-form"><input name="body" maxlength="2000" placeholder="Leave a note for the crew…" required><button type="submit">Send</button></form>'}
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">WORKSPACE HISTORY</div><h3>Recent activity</h3></div><span class="soft-tag">LIVE</span></div>
 ${state.activityEvents.slice(0,8).map(event=>`<div class="history-item"><div class="history-dot">${event.action==='created'?'+':event.action==='removed'?'−':'↻'}</div><div class="history-copy"><b>${esc(event.summary)}</b><small>${esc(event.actor_name||'Trip member')} · ${esc(new Date(event.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small></div></div>`).join('')||'<div class="empty-inline">Trip changes will appear here as your crew updates the workspace.</div>'}
@@ -1301,7 +1353,8 @@ ${state.activityEvents.slice(0,8).map(event=>`<div class="history-item"><div cla
 </div><div class="footer-note">Made for the memories, not the group chat. <span>✦</span></div>`;
 bindCommonActions();
 bindTaskCheckboxes();
-$('commentForm').addEventListener('submit',submitComment);
+const commentForm=$('commentForm');
+if(commentForm)commentForm.addEventListener('submit',submitComment);
 document.querySelectorAll('[data-edit-comment]').forEach(b=>b.addEventListener('click',()=>{const comment=state.comments.find(c=>c.id===b.dataset.editComment);if(comment)openCommentModal(comment);}));
 document.querySelectorAll('[data-delete-comment]').forEach(b=>b.addEventListener('click',()=>{const comment=state.comments.find(c=>c.id===b.dataset.deleteComment);if(comment)deleteComment(comment);}));
 }
@@ -1883,6 +1936,7 @@ document.querySelectorAll('[data-action]').forEach(button=>button.addEventListen
 const action=button.dataset.action;
 if(action==='new-trip')openTripModal();
 if(action==='edit-trip')openEditTripModal();
+if(action==='archive-trip')openArchiveTripModal();
 if(action==='invite')openInviteModal();
 if(action==='add-activity')openActivityModal();
 if(action==='add-expense')openExpenseModal();
@@ -2185,6 +2239,30 @@ if(result.error)throw result.error;
 closeModal();await loadTripData({silent:true});toast(editing?'Repayment updated.':'Repayment recorded.');
 });
 }
+async function openArchiveTripModal() {
+  if(!isOwner())return;
+  const trip=state.trip,tripId=trip.id;
+  openModal('Archive this trip','KEEP IT SAFE FOR LATER','<form class="modal-form"><p class="helper-note">Archiving keeps this private workspace and all its data. Your crew can still view it, but no one can edit, add content, vote, or use old invitations until you restore the trip.</p><div class="field"><label>TYPE THE TRIP NAME TO CONFIRM</label><input name="confirmName" required autocomplete="off" placeholder="'+esc(trip.name)+'"></div><button class="btn btn-primary modal-submit" type="submit">Archive trip</button></form>',async form=>{
+    if(state.trip?.id!==tripId||!isOwner())throw new Error('Only the active trip owner can archive this trip.');
+    if(String(form.get('confirmName')||'').trim()!==trip.name)throw new Error('The trip name does not match. Nothing has been archived.');
+    const {error}=await db.rpc('archive_trip',{p_trip_id:tripId});
+    if(error)throw error;
+    closeModal();state.view='archive';
+    await loadTrips();
+    toast('Trip archived. Its data remains available to the crew.');
+  });
+}
+async function restoreTrip(tripId) {
+  const trip=state.trips.find(item=>item.id===tripId);
+  if(!trip||trip.owner_id!==state.user?.id)return;
+  try {
+    const {error}=await db.rpc('restore_trip',{p_trip_id:tripId});
+    if(error)throw error;
+    state.trip=trip;state.view='overview';
+    await loadTrips();
+    toast('Trip restored. Editing is available again.');
+  } catch(error){showError(error,'Could not restore this trip.');}
+}
 async function openInviteModal() {
 if(!isOwner()){toast('Only the trip owner can create invitations.');return;}
 const tripId=state.trip.id;
@@ -2217,7 +2295,7 @@ finally{if(!button.disabled)setBusy(button,false);}
 });
 }
 function openCommentModal(comment) {
-if(!comment||!(comment.author_id===state.user.id||isOwner()))return;
+if(state.trip?.archived_at||!comment||!(comment.author_id===state.user.id||isOwner()))return;
 const html='<form class="modal-form"><div class="field"><label>TRIP NOTE</label><textarea name="body" maxlength="2000" rows="4" required>'+esc(comment.body)+'</textarea></div><p class="helper-note">The original author is preserved and the updated note remains visible to trip members.</p><button class="btn btn-primary modal-submit" type="submit">Save note ↗</button></form>';
 openModal('Edit trip note','KEEP THE CREW IN THE LOOP',html,async form=>{
 const body=String(form.get('body')||'').trim();
@@ -2228,12 +2306,13 @@ closeModal();await loadTripData({silent:true});toast('Trip note updated.');
 });
 }
 async function deleteComment(comment) {
-if(!comment||!(comment.author_id===state.user.id||isOwner()))return;
+if(state.trip?.archived_at||!comment||!(comment.author_id===state.user.id||isOwner()))return;
 if(!confirm('Delete this trip note? This cannot be undone.'))return;
 try{const {error}=await db.from('trip_comments').delete().eq('id',comment.id).eq('trip_id',state.trip.id);if(error)throw error;toast('Trip note deleted.');await loadTripData({silent:true});}
 catch(error){showError(error,'Could not delete this trip note.');}
 }
 async function submitComment(event) {
+if(state.trip?.archived_at)return;
 event.preventDefault();const input=event.currentTarget.elements.body;const body=input.value.trim();if(!body)return;
 try{const {error}=await db.from('trip_comments').insert({trip_id:state.trip.id,body,author_id:state.user.id});if(error)throw error;input.value='';await loadTripData({silent:true});toast('Note shared with the crew.');}
 catch(error){showError(error,'Could not post your note.');}
