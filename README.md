@@ -65,6 +65,21 @@ Reminder checks scan the member's trips when a workspace loads, when the user re
 - Report content is assembled from the current trip workspace, with dynamic text HTML-escaped before rendering.
 - Uses the browser's built-in print-to-PDF flow. No PDF vendor, external chart library, new database table, migration, or paid service is required.
 
+## V1.8 repayment guidance and expense CSV export
+
+- Added cent-accurate suggested repayments based on current member net balances. Selecting **Record** opens a prefilled repayment form; it never saves automatically.
+- Added an expense CSV export in **Shared expenses**, with UTF-8 BOM, quoted fields, and spreadsheet-formula neutralization for text beginning with `=`, `+`, `-`, or `@`.
+- Kept export in the browser with no runtime package or paid provider.
+
+## V1.9 trip archive and restore
+
+- Owners can archive a trip after confirming its exact name. Archive is reversible and does not delete trip details, members, activity, expenses, reservations, photos, or private files.
+- Archived trips appear in a dedicated **Archived trips** view. Members can reopen an archived workspace in read-only mode; only the trip owner can restore it.
+- PostgreSQL Row Level Security disables content writes, membership changes, invite creation/removal, voting, and comment changes while a trip is archived. Existing private files remain readable to trip members.
+- Archive/restore are owner-checked database functions. Ordinary trip insert/update grants exclude archive lifecycle columns, and trip deletion preparation remains protected by its owner-checked RPC.
+- Existing invite links cannot be accepted while a trip is archived. After restoration, an unused invite remains subject to its original single-use and expiry rules.
+- No storage bucket, external service, paid provider, or runtime dependency is added.
+
 ## Trip deletion
 
 Trip owners can permanently delete a trip from **Edit trip**. The owner must type the exact trip name to confirm. Laag first marks the trip as pending deletion (which blocks new file uploads), removes its private Storage files through the Storage API in batches, and then invokes an owner-only database function. Related trip records are removed by foreign-key cascades. If cleanup is interrupted, the trip remains available to the owner so deletion can be retried.
