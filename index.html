@@ -699,17 +699,23 @@ function calendarEvents() {
 const activities=state.itinerary.filter(item=>item.activity_date).map(item=>({
 type:'activity',id:item.id,date:String(item.activity_date).slice(0,10),title:item.title||'Itinerary activity',
 location:item.location||'',startTime:item.start_time?String(item.start_time).slice(0,5):'',
-endTime:item.end_time?String(item.end_time).slice(0,5):'',notes:item.notes||'',record:item
+endTime:item.end_time?String(item.end_time).slice(0,5):'',endDate:String(item.activity_date).slice(0,10),notes:item.notes||'',record:item
 }));
 const reservations=state.reservations.filter(item=>item.start_at&&item.status!=='cancelled').map(item=>{
 const start=calendarLocalDateTime(item.start_at),end=calendarLocalDateTime(item.end_at);
 return {type:'reservation',id:item.id,date:start?.date||'',title:item.title||'Reservation',location:item.location||'',
-startTime:start?.time||'',endTime:end?.date===start?.date?end.time:'',notes:item.notes||'',record:item};
+startTime:start?.time||'',endTime:end?.time||'',endDate:end?.date||start?.date||'',reservationType:item.reservation_type,notes:item.notes||'',record:item};
 }).filter(item=>item.date);
 return [...activities,...reservations].sort((a,b)=>a.date.localeCompare(b.date)||(a.startTime||'99:99').localeCompare(b.startTime||'99:99')||a.title.localeCompare(b.title));
 }
-function calendarEventTime(event) {
+function calendarEventOccursOn(event,date) {
+return !!event.date&&event.date<=date&&(event.endDate||event.date)>=date;
+}
+function calendarEventTime(event,date=calendarSelectedDate) {
+if(event.date<date&&event.endDate===date&&event.endTime)return 'Until '+event.endTime;
+if(event.date<date)return 'Continues';
 if(!event.startTime)return 'All day / time TBD';
+if(event.endDate>date)return 'Starts '+event.startTime;
 if(event.endTime)return event.startTime+' – '+event.endTime;
 return event.startTime;
 }
@@ -760,7 +766,7 @@ lines.push('DTSTAMP:'+stamp);
 if(event.startTime){
 lines.push('DTSTART:'+calendarIcsDate(event.date,event.startTime+':00'));
 const endTime=event.endTime||(()=>{const mins=(calendarMinutes(event.startTime)||0)+60;return String(Math.floor(mins/60)%24).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');})();
-lines.push('DTEND:'+calendarIcsDate(event.date,endTime+':00'));
+lines.push('DTEND:'+calendarIcsDate(event.endDate||event.date,endTime+':00'));
 }else{
 lines.push('DTSTART;VALUE=DATE:'+calendarIcsDate(event.date));
 lines.push('DTEND;VALUE=DATE:'+calendarIcsDate(calendarAddDays(event.date,1)));
@@ -788,10 +794,11 @@ if(start===null)return [];
 const end=calendarMinutes(item.end_time)??Math.min(start+60,1440);
 return calendarEvents().filter(other=>{
 if(other.type==='activity'&&other.id===item.id)return false;
-if(other.date!==targetDate)return false;
-const otherStart=calendarMinutes(other.startTime);
+if(!calendarEventOccursOn(other,targetDate))return false;
+if(other.type==='reservation'&&other.reservationType==='stay')return false;
+const otherStart=other.date<targetDate?0:calendarMinutes(other.startTime);
 if(otherStart===null)return false;
-const otherEnd=calendarMinutes(other.endTime)??Math.min(otherStart+60,1440);
+const otherEnd=(other.endDate||other.date)>targetDate?1440:(calendarMinutes(other.endTime)??Math.min(otherStart+60,1440));
 return start<otherEnd&&end>otherStart;
 });
 }
@@ -802,7 +809,7 @@ if(!item||!calendarParseDate(targetDate))return;
 if(String(item.activity_date||'')===targetDate)return;
 const conflicts=calendarConflictLabels(item,targetDate);
 if(conflicts.length){
-const details=conflicts.map(event=>event.title+' ('+calendarEventTime(event)+')').join('\n');
+const details=conflicts.map(event=>event.title+' ('+calendarEventTime(event,targetDate)+')').join('\n');
 if(!confirm('This time overlaps with:\n'+details+'\n\nMove the activity anyway?'))return;
 }
 try{
@@ -820,10 +827,10 @@ const monthEnd=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1
 const gridStart=new Date(monthStart);
 gridStart.setDate(gridStart.getDate()-gridStart.getDay());
 const eventList=calendarEvents();
-const selectedEvents=eventList.filter(event=>event.date===calendarSelectedDate);
+const selectedEvents=eventList.filter(event=>calendarEventOccursOn(event,calendarSelectedDate));
 const days=Array.from({length:42},(_,index)=>{
 const date=new Date(gridStart);date.setDate(gridStart.getDate()+index);
-const key=calendarDateKey(date),items=eventList.filter(event=>event.date===key);
+const key=calendarDateKey(date),items=eventList.filter(event=>calendarEventOccursOn(event,key));
 const classes=['calendar-day',date.getMonth()===calendarCursor.getMonth()?'in-month':'outside-month',key===calendarSelectedDate?'selected':'',key===today()?'is-today':'',items.length?'has-events':''].filter(Boolean).join(' ');
 const chips=items.slice(0,3).map(event=>'<span class="calendar-event-chip '+event.type+'" title="'+esc(event.title)+'" data-calendar-event="'+esc(event.id)+'" data-calendar-event-type="'+event.type+'" draggable="'+(canEdit()&&event.type==='activity')+'">'+esc(event.title)+'</span>').join('');
 const more=items.length>3?'<span class="calendar-more">+'+(items.length-3)+' more</span>':'';
