@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const app = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const migration = (await readFile(new URL('../supabase/migrations/20261222030000_v1_2_atomic_expenses_and_member_identity_guard.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
+const migration = (await readFile(new URL('../supabase/migrations/20261222030220_v1_2_atomic_expenses_and_member_identity_guard.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
 
 function section(source, start, end) {
   const a = source.indexOf(start);
@@ -39,7 +39,7 @@ test('equal split calculation distributes remainder cents and preserves the tota
 });
 
 test('final expense function calculates member count and shares in one snapshot', async () => {
-  const followup = (await readFile(new URL('../supabase/migrations/20261222030500_v1_2_consistent_expense_split_snapshot.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
+  const followup = (await readFile(new URL('../supabase/migrations/20261222030659_v1_2_consistent_expense_split_snapshot.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
   assert.match(followup, /count\(\*\) over \(\) as member_count/);
   assert.match(followup, /row_number\(\) over \(order by tm\.user_id\)/);
   assert.match(followup, /get diagnostics v_split_count = row_count/);
