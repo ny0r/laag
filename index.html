@@ -1749,7 +1749,7 @@ try { await loadFiles(); } catch(error){showError(error,'Unable to load trip fil
 paintMain(`<div class="view-header"><div><div class="eyebrow">KEEP THE IMPORTANT THINGS CLOSE</div><h1>Files & tickets</h1><p class="page-subtitle">Store booking PDFs, screenshots and useful trip documents privately.</p></div></div><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">PRIVATE TRIP STORAGE</div><h3>Shared documents</h3></div>${canEdit()?'<span class="soft-tag">15 MB MAX PER FILE</span>':''}</div>${canEdit()?`<form id="fileUploadForm" class="file-upload"><p style="font-size:11px;font-weight:700;margin:0 0 10px">Choose a ticket, PDF or trip photo</p><input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><button class="btn btn-primary btn-small" type="submit" style="margin-left:8px">Upload file</button><p class="subtle-note">Only trip members can access files. Keep sensitive identity documents off shared trip storage.</p></form>`:''}<div class="file-grid" style="margin-top:16px">${state.files.map(f=>`<div class="file-card"><span class="file-icon">${displayStorageFileName(f.name).toLowerCase().endsWith('.pdf')?'▤':'▧'}</span><b>${esc(displayStorageFileName(f.name))}</b><small>${(f.metadata?.size?Math.round(f.metadata.size/1024):0).toLocaleString()} KB · ${esc(f.created_at?dateLabel(f.created_at):'Uploaded')}</small><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="small-action" data-download-file="${esc(f.name)}">Open / download ↗</button>${canEdit()?`<button type="button" class="small-action" data-remove-file="${esc(f.name)}">Remove</button>`:''}</div></div>`).join('')||'<div class="empty-inline" style="grid-column:1/-1">No files uploaded yet. Add flight confirmations, booking PDFs or activity tickets.</div>'}</div></div>`);
 bindCommonActions();
 const form=$('fileUploadForm');
-if(form) form.addEventListener('submit',async event=>{
+if(form&&!form.dataset.bound){form.dataset.bound='true';form.addEventListener('submit',async event=>{
 event.preventDefault(); const file=form.elements.file.files[0]; if(!file)return;
 if(file.size>15*1024*1024){toast('That file is over the 15 MB limit.');return;}
 if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){toast('Only JPG, PNG, WEBP and PDF files are allowed.');return;}
@@ -1772,11 +1772,12 @@ const path=`${state.trip.id}/${objectName}`;
 const {error}=await db.storage.from('trip-files').upload(path,file,{contentType:file.type,upsert:false});
 if(error){await loadFiles();if(!state.files.some(f=>f.name===objectName))throw error;toast('This exact file is already stored in this trip.');}
 else toast('File uploaded to this trip.');
+form.reset();
 await renderFiles();
 }
 catch(error){showError(error,'File upload failed.');}
 finally{form.dataset.uploading='false';setBusy(button,false);}
-});
+});}
 document.querySelectorAll('[data-download-file]').forEach(b=>b.addEventListener('click',async()=>{
 try{const {data,error}=await db.storage.from('trip-files').createSignedUrl(`${state.trip.id}/${b.dataset.downloadFile}`,60);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');}catch(error){showError(error,'Unable to open this file.');}
 }));
