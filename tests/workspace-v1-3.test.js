@@ -39,6 +39,8 @@ test('repayment history supports safe updates without changing creator or trip o
   assert.ok(app.includes('function openSettlementModal(settlement=null)'));
   assert.ok(app.includes('data-edit-settlement='));
   assert.ok(app.includes('data-delete-settlement='));
+  assert.ok(app.includes('people(settlement.from_user_id)'));
+  assert.ok(app.includes('people(settlement.to_user_id)'));
   assert.ok(app.includes('created_by===state.user.id'));
   assert.ok(app.includes("db.from('settlements').update(payload).eq('id',settlement.id).eq('trip_id',state.trip.id)"));
   assert.ok(membership.includes('create policy "settlements_editor_update"'));
