@@ -288,6 +288,18 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 
   await page.locator('.nav-link[data-view="expenses"]').click();
   await expect(page.locator("#mainContent")).toContainText("Repayment history");
+  await expect(page.locator(".budget-dashboard")).toBeVisible();
+  await expect(page.locator(".budget-dashboard")).toContainText("Spending by category");
+  await expect(page.locator(".budget-dashboard")).toContainText("Member contributions");
+  const reportPopupPromise=page.waitForEvent("popup");
+  await page.locator('#mainContent [data-action="export-report"]').click();
+  const reportPopup=await reportPopupPromise;
+  await expect(reportPopup.locator("body")).toContainText("Mock trip to Cebu");
+  await expect(reportPopup.locator("body")).toContainText("Trip itinerary");
+  await expect(reportPopup.locator("body")).toContainText("Mock beach walk");
+  await expect(reportPopup.locator("body")).toContainText("Mock dinner");
+  await expect(reportPopup.locator("body")).toContainText("Member balances");
+  await reportPopup.close();
   await expect(page.locator("#mainContent")).toContainText("Demo Traveler paid Demo Planner");
   await page.locator('[data-edit-settlement="settlement-1"]').click();
   await expect(page.locator('#modalBody select[name="from_user_id"]')).toHaveValue("mock-user-2");
