@@ -366,6 +366,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator('.nav-link[data-view="memories"]').click();
   await expect(page.locator("#mainContent h1")).toHaveText("Trip memories");
   await expect(page.locator("#mainContent")).toContainText("No memories yet");
+  const filesBeforePhotoUpload = await page.evaluate(() => window.__laagMockStore.storageFiles.length);
   await page.locator("#memoryPhotoFiles").setInputFiles({
     name: "cebu-sunset.png",
     mimeType: "image/png",
@@ -378,7 +379,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   const photoRecord = await page.evaluate(() => window.__laagMockStore.trip_photos[0]);
   expect(photoRecord).toMatchObject({ trip_id: tripId, uploaded_by: "mock-user-1", caption: "Sunset with the crew" });
   expect(photoRecord.storage_path).toMatch(new RegExp("^" + tripId + "/photos/"));
-  expect(await page.evaluate(() => window.__laagMockStore.storageFiles.length)).toBe(1);
+  expect(await page.evaluate(() => window.__laagMockStore.storageFiles.length)).toBe(filesBeforePhotoUpload + 1);
   await page.locator('[data-photo-preview]').click();
   await expect(page.locator("#memoryCaption")).toHaveValue("Sunset with the crew");
   await page.locator("#memoryCaption").fill("Golden hour in Cebu");
@@ -388,7 +389,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator("#deleteMemoryPhoto").click();
   await expect(page.locator(".memory-card")).toHaveCount(0);
   expect(await page.evaluate(() => window.__laagMockStore.trip_photos.length)).toBe(0);
-  expect(await page.evaluate(() => window.__laagMockStore.storageFiles.length)).toBe(0);
+  expect(await page.evaluate(() => window.__laagMockStore.storageFiles.length)).toBe(filesBeforePhotoUpload);
   await page.evaluate((id) => {
     const store = window.__laagMockStore;
     const path = id + "/photos/viewer-memory.png";
