@@ -495,6 +495,12 @@ try {
 const digest=await sha256File(file);
 const existing=state.files.find(f=>f.name.startsWith(digest+'-'));
 if(existing){toast('This exact file is already stored in this trip.');return;}
+const legacyFiles=state.files.filter(f=>!f.name.startsWith(digest+'-')&&Number(f.metadata?.size)===file.size);
+for(const legacyFile of legacyFiles){
+const {data:legacyBlob,error:downloadError}=await db.storage.from('trip-files').download(`${state.trip.id}/${legacyFile.name}`);
+if(downloadError)throw new Error('Could not check existing files for duplicates. Refresh and try again.');
+if(await sha256File(legacyBlob)===digest){toast('This exact file is already stored in this trip.');return;}
+}
 const objectName=`${digest}-${safeName}`;
 const path=`${state.trip.id}/${objectName}`;
 const {error}=await db.storage.from('trip-files').upload(path,file,{contentType:file.type,upsert:false});
