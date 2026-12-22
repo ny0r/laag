@@ -396,7 +396,7 @@ begin
     and i.expires_at > now()
     and t.archived_at is null
     and t.deletion_started_at is null
-  for update of i;
+  for update of i, t;
 
   if not found then
     raise exception 'This invitation has expired, has already been used, or its trip is unavailable.';
