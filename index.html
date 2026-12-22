@@ -1034,9 +1034,9 @@ const balances=getBalances();
 const debtors=state.members.filter(m=>(balances[m.user_id]||0)<-.01);
 const creditors=state.members.filter(m=>(balances[m.user_id]||0)>.01);
 if(!editing&&(!debtors.length||!creditors.length)){toast('There are no outstanding balances to settle yet.');return;}
-const people=state.members.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
-const fromOptions=editing?people:debtors.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
-const toOptions=editing?people:creditors.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
+const people=(selected)=>state.members.map(m=>'<option value="'+esc(m.user_id)+'" '+(selected===m.user_id?'selected':'')+'>'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
+const fromOptions=editing?people(settlement.from_user_id):debtors.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
+const toOptions=editing?people(settlement.to_user_id):creditors.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
 const localDateTime=value=>{const date=value?new Date(value):new Date();return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);};
 const html='<form class="modal-form"><div class="field"><label>PAID BY</label><select name="from_user_id" required>'+fromOptions+'</select></div><div class="field"><label>PAID TO</label><select name="to_user_id" required>'+toOptions+'</select></div><div class="form-row"><div class="field"><label>AMOUNT ('+esc(state.trip.currency_code)+')</label><input type="number" name="amount" min="0.01" step="0.01" required value="'+(settlement?.amount??'')+'" placeholder="0.00"></div><div class="field"><label>DATE / TIME</label><input type="datetime-local" name="settled_at" required value="'+localDateTime(settlement?.settled_at)+'"></div></div><p class="helper-note">Repayments update the trip’s net balances. Only the person who recorded a repayment can edit it; owners and editors can remove incorrect records.</p><button class="btn btn-primary modal-submit" type="submit">'+(editing?'Save repayment changes ↗':'Save repayment ↗')+'</button></form>';
 openModal(editing?'Edit repayment':'Record a repayment','KEEP THE BALANCES UP TO DATE',html,async form=>{
