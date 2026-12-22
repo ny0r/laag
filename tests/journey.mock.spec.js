@@ -2,13 +2,13 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase mock", async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(120000);
   const mockSdk = [
     "(() => {",
     "  let user = { id: 'mock-user-1', email: 'planner@example.test', user_metadata: {} };",
     "  let currentSession = null;",
     "  let sequence = 0;",
-    "  const tables = { profiles: [], trips: [], trip_members: [], trip_invites: [], itinerary_items: [], expenses: [], settlements: [], checklist_items: [], reservations: [], polls: [], trip_comments: [], activity_events: [], expense_splits: [], poll_options: [], poll_votes: [], storageFiles: [], rpcCalls: [] };",
+    "  const tables = { profiles: [], trips: [], trip_members: [], trip_invites: [], itinerary_items: [], expenses: [], settlements: [], checklist_items: [], reservations: [], polls: [], trip_comments: [], activity_events: [], trip_photos: [], expense_splits: [], poll_options: [], poll_votes: [], storageFiles: [], rpcCalls: [] };",
     "  const listeners = [];",
     "  class Query {",
     "    constructor(table) { this.table = table; this.mode = 'select'; this.payload = null; this.filters = []; this.returning = false; }",
@@ -56,7 +56,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 "        const pollIds = new Set(tables.polls.filter(row => row.trip_id === tripId).map(row => row.id));",
 "        const optionIds = new Set(tables.poll_options.filter(row => pollIds.has(row.poll_id)).map(row => row.id));",
 "        tables.trips = tables.trips.filter(row => row.id !== tripId);",
-"        for (const key of ['trip_members','itinerary_items','expenses','settlements','checklist_items','reservations','polls','trip_comments','trip_invites']) tables[key] = tables[key].filter(row => row.trip_id !== tripId);",
+"        for (const key of ['trip_members','itinerary_items','expenses','settlements','checklist_items','reservations','polls','trip_comments','trip_invites','trip_photos']) tables[key] = tables[key].filter(row => row.trip_id !== tripId);",
 "        tables.expense_splits = tables.expense_splits.filter(row => !expenseIds.has(row.expense_id));",
 "        tables.poll_options = tables.poll_options.filter(row => !pollIds.has(row.poll_id));",
 "        tables.poll_votes = tables.poll_votes.filter(row => !pollIds.has(row.poll_id) && !optionIds.has(row.option_id));",
@@ -87,7 +87,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 "      return { data: 'mock-expense-atomic-id', error: null };",
 "    },",
 "    storage: { from: () => ({",
-"      async list(prefix, options = {}) { const folder = prefix + '/'; const rows = tables.storageFiles.filter(file => file.path.startsWith(folder)).map(file => ({ id: 'mock-file-id', name: file.name, metadata: file.metadata, created_at: file.created_at })); return { data: rows.slice(options.offset || 0, (options.offset || 0) + (options.limit || 100)), error: null }; },",
+"      async list(prefix, options = {}) { const folder = prefix + '/'; const rowsByName = new Map(); for (const file of tables.storageFiles.filter(file => file.path.startsWith(folder))) { const remainder = file.path.slice(folder.length); const segment = remainder.split('/')[0]; if (!segment) continue; const isFolder = remainder.includes('/'); rowsByName.set(segment, isFolder ? { id: null, name: segment, metadata: null, created_at: file.created_at } : { id: 'mock-file-id', name: segment, metadata: file.metadata, created_at: file.created_at }); } const rows = [...rowsByName.values()]; return { data: rows.slice(options.offset || 0, (options.offset || 0) + (options.limit || 100)), error: null }; },",
 "      async upload(path, file) { if (tables.storageFiles.some(f => f.path === path)) return { error: { message: 'The resource already exists', status: 409 } }; const row = { path, name: path.split('/').pop(), metadata: { size: file.size }, created_at: new Date().toISOString(), body: file }; tables.storageFiles.push(row); return { data: row, error: null }; },",
 "      async download(path) { const file = tables.storageFiles.find(f => f.path === path); return file ? { data: file.body, error: null } : { data: null, error: { message: 'Object not found' } }; },",
 "      async remove(paths) { const requested = new Set(paths); tables.storageFiles = tables.storageFiles.filter(f => !requested.has(f.path)); return { data: [], error: null }; },",
@@ -239,6 +239,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     ["reservations", "Reservations", "Flight to Cebu"],
     ["decisions", "Group polls", "Where should we eat?"],
     ["crew", "Your travel crew", "Demo Planner"],
+    ["memories", "Trip memories", "No memories yet"],
     ["files", "Files & tickets", "Shared documents"]
   ];
   for (const [view, heading, content] of ownerPages) {
@@ -362,6 +363,35 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     });
   }, { id: tripId, content: legacyContent });
 
+  await page.locator('.nav-link[data-view="memories"]').click();
+  await expect(page.locator("#mainContent h1")).toHaveText("Trip memories");
+  await expect(page.locator("#mainContent")).toContainText("No memories yet");
+  const filesBeforePhotoUpload = await page.evaluate(() => window.__laagMockStore.storageFiles.length);
+  await page.locator("#memoryPhotoFiles").setInputFiles({
+    name: "cebu-sunset.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("mock-image-bytes")
+  });
+  await page.locator('#memoriesUploadForm input[name="caption"]').fill("Sunset with the crew");
+  await page.getByRole("button", { name: "Upload photos" }).click();
+  await expect(page.locator(".memory-card")).toHaveCount(1);
+  await expect(page.locator(".memory-card")).toContainText("Sunset with the crew");
+  const photoRecord = await page.evaluate(() => window.__laagMockStore.trip_photos[0]);
+  expect(photoRecord).toMatchObject({ trip_id: tripId, uploaded_by: "mock-user-1", caption: "Sunset with the crew" });
+  expect(photoRecord.storage_path).toMatch(new RegExp("^" + tripId + "/photos/"));
+  expect(await page.evaluate(() => window.__laagMockStore.storageFiles.length)).toBe(filesBeforePhotoUpload + 1);
+  await page.locator('[data-photo-preview]').click();
+  await expect(page.locator("#memoryCaption")).toHaveValue("Sunset with the crew");
+  await page.locator("#memoryCaption").fill("Golden hour in Cebu");
+  await page.getByRole("button", { name: "Save caption" }).click();
+  await expect(page.locator(".memory-card")).toContainText("Golden hour in Cebu");
+  await page.locator('[data-photo-preview]').click();
+  await expect(page.locator("#memoryCaption")).toHaveValue("Golden hour in Cebu");
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#deleteMemoryPhoto").click();
+  await expect(page.locator(".memory-card")).toHaveCount(0);
+  expect(await page.evaluate(() => window.__laagMockStore.trip_photos.length)).toBe(0);
+  expect(await page.evaluate(() => window.__laagMockStore.storageFiles.length)).toBe(filesBeforePhotoUpload);
   await page.locator('.nav-link[data-view="files"]').click();
   await expect(page.locator("#fileUploadForm")).toHaveCount(1);
   await expect(page.locator('#fileUploadForm input[type="file"]')).toHaveCount(1);
@@ -442,6 +472,12 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.getByRole("button", { name: "Save poll changes" }).click();
   await expect(page.locator("#mainContent")).toContainText("CREW VOTE");
 
+  await page.evaluate((id) => {
+    const store = window.__laagMockStore;
+    const path = id + "/photos/viewer-memory.png";
+    store.storageFiles.push({ path, name: "viewer-memory.png", metadata: { size: 12 }, created_at: new Date().toISOString(), body: new Blob(["viewer-photo"], { type: "image/png" }) });
+    store.trip_photos.push({ id: "viewer-memory-row", trip_id: id, uploaded_by: "mock-user-2", storage_path: path, caption: "Crew ferry ride", created_at: new Date().toISOString() });
+  }, tripId);
   await page.evaluate(() => {
     window.__laagMockStore.trip_members[0].role = "viewer";
     window.__laagMockStore.trip_comments.push({ id: "comment-other", trip_id: window.__laagMockStore.trips[0].id, body: "Editor-only note", author_id: "mock-user-2", created_at: new Date().toISOString() });
@@ -479,6 +515,22 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator('[data-action="add-poll"]')).toHaveCount(0);
   await expect(page.locator('[data-edit-poll]')).toHaveCount(0);
   await expect(page.locator('[data-vote]')).toHaveCount(3);
+  await page.locator('.nav-link[data-view="memories"]').click();
+  await expect(page.locator("#mainContent h1")).toHaveText("Trip memories");
+  await expect(page.locator(".memory-card")).toHaveCount(1);
+  await expect(page.locator(".memory-card")).toContainText("Crew ferry ride");
+  await expect(page.locator("#memoriesUploadForm")).toHaveCount(0);
+  await expect(page.locator("#memoryPhotoFiles")).toHaveCount(0);
+  await page.locator('[data-photo-preview]').click();
+  await expect(page.locator(".memory-preview-caption")).toContainText("Crew ferry ride");
+  await expect(page.locator("#memoryCaption")).toHaveCount(0);
+  await expect(page.locator("#deleteMemoryPhoto")).toHaveCount(0);
+  await page.locator("#modalClose").click();
+  await page.evaluate(() => {
+    const store=window.__laagMockStore;
+    store.trip_photos=store.trip_photos.filter(photo=>photo.id!=="viewer-memory-row");
+    store.storageFiles=store.storageFiles.filter(file=>!file.path.endsWith("/photos/viewer-memory.png"));
+  });
   await page.locator('.nav-link[data-view="files"]').click();
   await expect(page.locator("#fileUploadForm")).toHaveCount(0);
   await expect(page.locator('[data-remove-file]')).toHaveCount(0);
@@ -489,14 +541,35 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator('.nav-link[data-view="overview"]').click();
   await expect(page.getByRole("button", { name: "Edit trip" })).toHaveCount(0);
 
+  await page.evaluate((id) => {
+    const store = window.__laagMockStore;
+    store.storageFiles.push({
+      path: id + "/photos/nested-photo.png",
+      name: "nested-photo.png",
+      metadata: { size: 12 },
+      created_at: new Date().toISOString(),
+      body: new Blob(["nested-photo"], { type: "image/png" })
+    });
+    store.trip_photos.push({
+      id: "nested-photo-row", trip_id: id, uploaded_by: "mock-user-1",
+      storage_path: id + "/photos/nested-photo.png", caption: "Nested folder cleanup test",
+      created_at: new Date().toISOString()
+    });
+  }, tripId);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator("#mobileMenu").click();
+  await expect(page.locator("#mobileTabBar")).toBeVisible();
+  await expect(page.locator("#mobileMenu")).toBeHidden();
+  await page.locator('[data-mobile-view="memories"]').click();
+  const hasMemoriesOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(hasMemoriesOverflow).toBe(false);
+  await page.locator("#mobileMore").click();
+  await expect(page.locator("#sidebar")).toHaveClass(/open/);
   await page.locator('.nav-link[data-view="files"]').click();
   const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(hasHorizontalOverflow).toBe(false);
 
   await page.evaluate(() => { window.__laagMockStore.trip_members[0].role = "owner"; });
-  await page.locator("#mobileMenu").click();
+  await page.locator("#mobileMore").click();
   await page.locator(".trip-item").click();
   await expect(page.getByRole("button", { name: "Edit trip" })).toBeVisible();
   await page.getByRole("button", { name: "Edit trip" }).click();
@@ -516,9 +589,10 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     trips: window.__laagMockStore.trips.length,
     members: window.__laagMockStore.trip_members.length,
     files: window.__laagMockStore.storageFiles.length,
+    photos: window.__laagMockStore.trip_photos.length,
     deleteCalls: window.__laagMockStore.rpcCalls.filter(call => call.name === "delete_trip").length
   }));
-  expect(deletionResult).toEqual({ trips: 0, members: 0, files: 0, deleteCalls: 1 });
+  expect(deletionResult).toEqual({ trips: 0, members: 0, files: 0, photos: 0, deleteCalls: 1 });
   const tripDeletionCalls = await page.evaluate(() => window.__laagMockStore.rpcCalls.filter(call => call.name === "begin_trip_deletion"));
   expect(tripDeletionCalls).toHaveLength(1);
   expect(tripDeletionCalls[0].args.p_trip_id).toBe(tripId);

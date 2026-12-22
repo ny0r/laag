@@ -31,7 +31,23 @@ A responsive, private-by-default group trip workspace with email accounts, invit
 - Tied notifications and preferences to trip membership so membership removal cascades their rows; enabled RLS and restricted clients to their own records.
 - Kept reminders client-checked while Laag is open or on return; no paid provider or scheduled-job service was added.
 
+## Delivered V1.6 — trip photos, memories and HIG-inspired design
+
+- Added a shared photo timeline grouped by month, with private signed previews and optional captions.
+- Reused the existing private `trip-files` Storage bucket. Photo uploads are limited to JPG, PNG and WebP, up to the bucket's existing 15 MB per-file limit.
+- Trip members can view photos. Owners and editors can add photos, edit captions, and remove photos; viewers remain read-only.
+- Added a private `trip_photos` metadata table with membership-scoped RLS and Storage object paths under each trip's `photos/` folder.
+- Enabled Realtime for photo metadata and expanded trip deletion cleanup to recursively remove nested Storage objects.
+- Refreshed the app with Apple Human Interface Guidelines-inspired typography, hierarchy, spacing, system-style controls, keyboard focus, reduced-motion support, and responsive layouts.
+- No new bucket, paid image provider, native font download, external photo CDN, or paid service was added.
+
 ## Next milestones
+
+1. Exportable PDF itinerary, expense and budget summaries.
+2. Expense settlement suggestions and data export controls.
+3. Invite revocation, member transfer, and trip archive.
+4. Authenticated multi-user end-to-end coverage for notifications, photo privacy, invite joins, private file access, and realtime updates.
+
 
 1. Photo album and trip memories timeline with image limits and private storage.
 2. Exportable PDF itinerary, expense and budget summaries.

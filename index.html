@@ -144,6 +144,200 @@ button:focus-visible,.field input:focus-visible,.field select:focus-visible,.fie
 .notification-preference-actions .btn{white-space:nowrap}
 @media(max-width:800px){.notification-panel{right:-48px;top:calc(100% + 10px)}.topbar-right{gap:10px}}
 @media(max-width:440px){.notification-panel{right:-6px;width:min(360px,calc(100vw - 24px));max-height:72vh}.notification-panel-head{padding:13px}.notification-preferences-form{padding:12px}}
+
+/* Laag V1.6 — calm, adaptive, Apple HIG-inspired design system */
+:root{--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(60,60,67,.16);--paper:#f5f5f7;--white:#fff;--green:#287a58;--green2:#1f6848;--mint:#e9f4ed;--lime:#dceee2;--orange:#d9895d;--peach:#fff2e9;--blue:#eef3fb;--shadow:0 8px 28px rgba(0,0,0,.055);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);font-size:14px;line-height:1.5;letter-spacing:0}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+button{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .12s ease}
+button:active:not(:disabled){transform:scale(.985)}
+.sidebar{background:rgba(255,255,255,.92);border-right:1px solid var(--line);backdrop-filter:blur(18px);padding:22px 14px 14px}
+.sidebar-brand{font-size:20px;color:var(--ink);padding:0 10px 26px;letter-spacing:-.55px}
+.sidebar-brand .brand-mark{border-radius:12px;box-shadow:none;background:#e7f2e9;color:#216347}
+.brand-beta{background:#f2f2f7;color:#6e6e73;border-radius:7px}
+.workspace-label,.trip-list-head{font-size:10px;letter-spacing:1.15px;color:#86868b;font-weight:700}
+.primary-nav{gap:3px}
+.nav-link{min-height:44px;padding:10px 12px;border-radius:11px;color:#505057;font-size:13px;font-weight:600;gap:12px}
+.nav-link:hover{background:#f2f2f7;color:#222226}
+.nav-link.active{background:#eaf4ed;color:#1f6848}
+.nav-icon{width:20px;font-size:17px;color:#73737a}
+.nav-link.active .nav-icon{color:#287a58}
+.trip-list-head{margin-top:21px}
+.icon-button{width:44px;height:44px;min-width:44px;border-radius:12px;border-color:var(--line);color:#505057;background:rgba(255,255,255,.88)}
+.icon-button.tiny{width:36px;height:36px;min-width:36px}
+.trip-list{gap:3px;max-height:30vh}
+.trip-item{min-height:42px;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:550;color:#505057}
+.trip-item:hover,.trip-item.active{background:#f2f2f7;color:#1d1d1f}
+.sidebar-tip{background:#f5f5f7;border:1px solid transparent;border-radius:13px;padding:13px}
+.sidebar-tip b{font-size:11px}
+.sidebar-tip small{font-size:10px;color:#6e6e73}
+.profile-button{min-height:58px;border-top:1px solid var(--line);padding:12px 6px 4px}
+.profile-copy b{font-size:12px}
+.profile-copy small{font-size:10px;color:var(--muted)}
+.main-area{background:var(--paper)}
+.topbar{height:64px;padding:0 32px;background:rgba(255,255,255,.84);border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
+.breadcrumb{font-size:11px;letter-spacing:.35px;color:#86868b;font-weight:600}
+.breadcrumb b{color:#1d1d1f;font-weight:650}
+.breadcrumb i{margin:0 9px;color:#c7c7cc}
+.topbar-right{gap:13px}
+.sync-status{font-size:11px;color:#6e6e73}
+.main-content{max-width:1440px;padding:30px 36px 56px}
+.welcome-row h1,.page-title-row h1,.view-header h1{font:650 clamp(27px,3vw,34px)/1.16 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.9px;margin:4px 0 7px;color:#1d1d1f}
+.page-subtitle{font-size:14px;color:#6e6e73;line-height:1.5}
+.eyebrow{font-size:10px;letter-spacing:1.15px;font-weight:700;color:#7d7d83}
+.welcome-row,.page-title-row,.view-header{margin-bottom:22px}
+.trip-hero{border-radius:18px;box-shadow:none;min-height:220px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:none}
+.panel,.panel.section-card{padding:22px}
+.panel-heading{margin-bottom:17px}
+.panel-heading h3{font:650 17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.25px;color:#1d1d1f}
+.stat-card{padding:18px 19px;border:1px solid var(--line);border-radius:16px;box-shadow:none}
+.stat-top{font-size:10px;letter-spacing:.55px;color:#6e6e73}
+.stat-value{font:650 25px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.55px}
+.stat-note{font-size:11px;color:#86868b}
+.section-card,.content-grid{gap:16px}
+.itinerary-item,.file-card,.reservation-card,.poll-card,.checklist-card{border-radius:14px}
+.btn{min-height:44px;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:650;letter-spacing:0;box-shadow:none}
+.btn-primary{background:#277a55;color:#fff}
+.btn-primary:hover{background:#216a49}
+.btn-outline,.btn-secondary{border:1px solid var(--line);background:#fff;color:#1d1d1f}
+.btn-dark{background:#242428;color:#fff}
+.btn-danger,.btn-destructive{background:#c73535;color:#fff}
+.btn-small{min-height:40px;padding:8px 13px}
+.small-action,.inline-link{min-height:40px;border-radius:10px;font-size:12px;padding:8px 12px}
+.icon-button,.notification-toggle,.notification-close{min-height:44px;min-width:44px}
+.notification-toggle{width:44px;height:44px;border-radius:12px;background:#f5f5f7;border:1px solid var(--line);font-size:17px}
+.notification-panel{border-radius:18px;border-color:var(--line);box-shadow:0 18px 50px rgba(0,0,0,.13)}
+.notification-panel-head{padding:17px 18px}
+.notification-item{min-height:62px}
+.field input,.field select,.field textarea{min-height:44px;border:1px solid #d2d2d7;border-radius:11px;background:#fff;padding:10px 12px;font-size:14px;color:#1d1d1f}
+.field label{font-size:11px;letter-spacing:.45px;color:#6e6e73;font-weight:650}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#287a58;box-shadow:0 0 0 4px rgba(40,122,88,.13)}
+.modal-backdrop{background:rgba(25,25,30,.34);backdrop-filter:blur(12px)}
+.modal{border-radius:20px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.18)}
+.modal-head h2{font:650 23px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.45px}
+.toast{border-radius:13px;box-shadow:0 10px 32px rgba(0,0,0,.14);font-size:13px}
+:focus-visible{outline:3px solid rgba(40,122,88,.62);outline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(40,122,88,.58);outline-offset:2px}
+.memories-page-header{align-items:center}
+.memory-total{font-size:13px;font-weight:650;color:#6e6e73;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px}
+.memory-upload-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:18px 0 28px}
+.memory-upload-form{display:grid;gap:14px}
+.memory-upload-copy{display:flex;align-items:center;gap:12px}
+.memory-upload-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#e9f4ed;color:#267a55;font-size:24px}
+.memory-upload-copy b{display:block;font-size:14px;font-weight:650;color:#1d1d1f}
+.memory-upload-copy small{display:block;font-size:12px;color:#6e6e73;margin-top:2px}
+.memory-upload-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.memory-file-picker{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 15px;border-radius:12px;border:1px solid var(--line);background:#f5f5f7;color:#1d1d1f;font-size:13px;font-weight:600;cursor:pointer}
+.memory-file-picker:hover{background:#ececf1}
+.memory-upload-controls input[type=file]{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden}
+.memory-caption-field{display:grid;gap:5px;flex:1 1 240px;min-width:180px;font-size:11px;color:#6e6e73;font-weight:600}
+.memory-caption-field input{width:100%;min-height:44px;border:1px solid #d2d2d7;border-radius:11px;padding:9px 12px;background:#fff;font-size:13px}
+.memory-upload-status{font-size:12px;color:#6e6e73;margin:0;min-height:0}
+.memory-upload-status:empty{display:none}
+.memory-month{margin:28px 0 34px}
+.memory-month-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.memory-month-heading h2{font:650 20px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.45px;margin:0;color:#1d1d1f}
+.memory-month-heading span{font-size:11px;color:#86868b}
+.memory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.memory-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .16s ease,transform .16s ease}
+.memory-card:hover{box-shadow:0 10px 28px rgba(0,0,0,.08);transform:translateY(-2px)}
+.memory-image-button{display:block;width:100%;aspect-ratio:4/3;min-height:130px;padding:0;border:0;border-radius:0;background:#f1f1f5;overflow:hidden}
+.memory-image-button img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
+.memory-image-button:hover img{transform:scale(1.025)}
+.memory-image-fallback{height:100%;display:grid;place-items:center;color:#8e8e93;font-size:28px}
+.memory-card-copy{padding:12px 14px 14px;display:grid;gap:5px}
+.memory-card-copy p{margin:0;font-size:13px;font-weight:550;color:#1d1d1f;overflow-wrap:anywhere}
+.memory-card-copy .memory-no-caption{color:#86868b;font-weight:400}
+.memory-card-copy small{font-size:11px;color:#86868b}
+.memory-empty-state{min-height:270px;background:#fff;border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 24px}
+.memory-empty-icon{width:56px;height:56px;border-radius:17px;background:#e9f4ed;color:#287a58;display:grid;place-items:center;font-size:28px;margin-bottom:13px}
+.memory-empty-state h2{font:650 20px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;margin:0 0 6px;color:#1d1d1f}
+.memory-empty-state p{max-width:390px;font-size:13px;line-height:1.55;color:#6e6e73;margin:0}
+.memory-preview-image{width:100%;max-height:54vh;background:#f5f5f7;border-radius:14px;overflow:hidden;display:grid;place-items:center;margin-bottom:16px}
+.memory-preview-image img{display:block;max-width:100%;max-height:54vh;object-fit:contain}
+.memory-preview-unavailable{padding:32px 18px;text-align:center;background:#f5f5f7;border-radius:14px;color:#6e6e73;font-size:13px;margin-bottom:15px}
+.memory-preview-caption{font-size:14px;color:#1d1d1f;margin:0 0 5px}
+.memory-preview-byline{font-size:11px;color:#86868b;margin:0}
+.memory-preview-actions{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.memory-preview-actions .btn{min-width:130px}
+@media(max-width:1050px){.memory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+  .sidebar{width:min(300px,88vw);padding-top:18px;box-shadow:0 16px 45px rgba(0,0,0,.16)}
+  .topbar{height:64px;padding:0 14px}
+  .main-content{padding:22px 18px 42px}
+  .mobile-menu{display:grid}
+  .memory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .memory-upload-controls{align-items:stretch}
+  .memory-file-picker,.memory-upload-controls .btn{flex:1}
+}
+@media(max-width:520px){
+  .main-content{padding:18px 13px 34px}
+  .panel{padding:17px}
+  .memory-grid{grid-template-columns:1fr;gap:13px}
+  .memory-image-button{aspect-ratio:16/10}
+  .memory-upload-panel{padding:15px}
+  .memory-upload-controls{display:grid;grid-template-columns:1fr}
+  .memory-caption-field{min-width:0}
+  .memory-total{align-self:flex-start}
+  .memory-preview-actions{display:grid;grid-template-columns:1fr}
+  .memory-preview-actions .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* Compact bottom navigation for phone-sized viewports. */
+.mobile-tabbar{display:none}
+@media(max-width:800px){
+  .mobile-tabbar{
+    position:fixed;z-index:30;inset:auto 0 0;min-height:calc(64px + env(safe-area-inset-bottom));
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
+    background:rgba(255,255,255,.92);border-top:1px solid var(--line);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)
+  }
+  .mobile-tab-link{
+    display:flex;min-width:0;min-height:50px;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border:0;border-radius:10px;background:transparent;color:#77777e;padding:3px 2px
+  }
+  .mobile-tab-link>span{font-size:19px;line-height:1.2}
+  .mobile-tab-link small{font-size:11px;line-height:1.2;font-weight:600}
+  .small-action,.inline-link,.btn-small{min-height:44px}
+  .mobile-tab-link.active{background:#eaf4ed;color:#216b4a}
+  .mobile-tab-link:focus-visible{outline-offset:-2px}
+  .mobile-menu{display:none!important}
+  .main-content{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .sidebar{z-index:40}
+}
+
+/* Reserve real space for the trip picker when the workspace nav grows. */
+.sidebar{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.sidebar-brand{flex:0 0 auto;padding-bottom:16px}
+.workspace-label{flex:0 0 auto}
+.primary-nav{flex:0 1 auto;min-height:170px;max-height:calc(100dvh - 390px);overflow-y:auto;overscroll-behavior:contain}
+.trip-list-head{flex:0 0 auto;margin-top:12px}
+.trip-list{flex:1 1 auto;min-height:48px;max-height:24vh;overflow-y:auto;overscroll-behavior:contain}
+.sidebar-bottom{flex:0 0 auto;margin-top:auto}
+.sidebar-tip{padding:9px 8px;margin-bottom:8px}
+.profile-button{min-height:50px;padding:9px 6px 2px}
+@media(max-height:780px){
+  .sidebar{padding-top:14px;padding-bottom:10px}
+  .sidebar-brand{padding-bottom:10px}
+  .nav-link{min-height:40px;padding:8px 10px}
+  .primary-nav{min-height:150px;max-height:calc(100dvh - 340px)}
+  .trip-list-head{margin-top:8px;padding-bottom:6px}
+  .trip-list{min-height:44px;max-height:20vh}
+  .sidebar-tip{padding:7px 8px;margin-bottom:5px}
+  .sidebar-tip small{font-size:9px}
+  .profile-button{min-height:44px;padding:7px 5px 1px}
+}
+@media(max-height:560px){
+  .sidebar-tip{display:none}
+  .sidebar-brand{padding-bottom:7px}
+  .primary-nav{min-height:120px;max-height:calc(100dvh - 245px)}
+  .trip-list{min-height:40px;max-height:18vh}
+}
 </style>
 </head>
 <body>
@@ -182,6 +376,7 @@ button:focus-visible,.field input:focus-visible,.field select:focus-visible,.fie
         <button class="nav-link active" data-view="overview"><span class="nav-icon">⌂</span>Overview</button>
         <button class="nav-link" data-view="itinerary"><span class="nav-icon">☷</span>Itinerary</button>
         <button class="nav-link" data-view="calendar"><span class="nav-icon">▦</span>Calendar & routes</button>
+        <button class="nav-link" data-view="memories"><span class="nav-icon" aria-hidden="true">▧</span>Memories</button>
         <button class="nav-link" data-view="expenses"><span class="nav-icon">₱</span>Expenses</button>
         <button class="nav-link" data-view="checklists"><span class="nav-icon">☑</span>Checklists</button>
         <button class="nav-link" data-view="reservations"><span class="nav-icon">▣</span>Reservations</button>
@@ -206,6 +401,13 @@ button:focus-visible,.field input:focus-visible,.field select:focus-visible,.fie
       </header>
       <div id="mainContent" class="main-content"></div>
     </main>
+    <nav id="mobileTabBar" class="mobile-tabbar" aria-label="Primary navigation">
+      <button type="button" class="mobile-tab-link active" data-mobile-view="overview" aria-current="page"><span aria-hidden="true">⌂</span><small>Home</small></button>
+      <button type="button" class="mobile-tab-link" data-mobile-view="itinerary"><span aria-hidden="true">☷</span><small>Plan</small></button>
+      <button type="button" class="mobile-tab-link" data-mobile-view="calendar"><span aria-hidden="true">▦</span><small>Calendar</small></button>
+      <button type="button" class="mobile-tab-link" data-mobile-view="memories"><span aria-hidden="true">▧</span><small>Memories</small></button>
+      <button type="button" id="mobileMore" class="mobile-tab-link" data-mobile-view="more" aria-expanded="false"><span aria-hidden="true">···</span><small>More</small></button>
+    </nav>
   </div>
 
   <div id="modalBackdrop" class="modal-backdrop" hidden>
@@ -229,9 +431,9 @@ const state = {
 user: null, profile: null, trips: [], trip: null, role: null, members: [],
 view: 'overview', isSignup: false, isRecovery: false, channel: null, loading: false,
 itinerary: [], expenses: [], splits: [], settlements: [], tasks: [],
-reservations: [], polls: [], options: [], votes: [], comments: [], activityEvents: [], files: [], invites: [], notifications: [], notificationPreferences: null, notificationChannel: null, notificationPanelOpen: false, notificationPanelMode: 'inbox'
+reservations: [], polls: [], options: [], votes: [], comments: [], activityEvents: [], files: [], photos: [], invites: [], notifications: [], notificationPreferences: null, notificationChannel: null, notificationPanelOpen: false, notificationPanelMode: 'inbox'
 };
-const views = ['overview','itinerary','calendar','expenses','checklists','reservations','decisions','files','crew'];
+const views = ['overview','itinerary','calendar','memories','expenses','checklists','reservations','decisions','files','crew'];
 let calendarCursor = new Date();
 let calendarSelectedDate = '';
 let calendarMode = 'month';
@@ -770,7 +972,7 @@ const pollKey=state.polls.map(p=>p.id).sort().join('|');
 if(state.channel&&realtimeTripId===tripId&&realtimePollKey===pollKey)return;
 stopRealtime();
 const channel=db.channel(`Laag-trip-${tripId}`);
-const tripScoped=['trip_members','itinerary_items','expenses','checklist_items','reservations','polls','trip_comments','activity_events'];
+const tripScoped=['trip_members','itinerary_items','expenses','checklist_items','reservations','polls','trip_comments','activity_events','trip_photos'];
 tripScoped.forEach(table=>channel.on('postgres_changes',{event:'*',schema:'public',table,filter:`trip_id=eq.${tripId}`},scheduleRefresh));
 state.polls.forEach(p=>{
 channel.on('postgres_changes',{event:'*',schema:'public',table:'poll_votes',filter:`poll_id=eq.${p.id}`},scheduleRefresh);
@@ -809,12 +1011,13 @@ db.from('checklist_items').select('*').eq('trip_id',id).order('created_at',{asce
 db.from('reservations').select('*').eq('trip_id',id).order('start_at',{ascending:true,nullsFirst:false}),
 db.from('polls').select('*').eq('trip_id',id).order('created_at',{ascending:false}),
 db.from('trip_comments').select('*').eq('trip_id',id).order('created_at',{ascending:false}).limit(30),
-db.from('activity_events').select('*').eq('trip_id',id).order('created_at',{ascending:false}).limit(20)
+db.from('activity_events').select('*').eq('trip_id',id).order('created_at',{ascending:false}).limit(20),
+db.from('trip_photos').select('*').eq('trip_id',id).order('created_at',{ascending:false})
 ]);
 if(!isCurrent())return;
 const failed=queries.find(q=>q.error);
 if(failed?.error){setSyncStatus('error','Sync issue');throw failed.error;}
-const [members,itinerary,expenses,settlements,tasks,reservations,polls,comments,activityEvents]=queries.map(q=>q.data||[]);
+const [members,itinerary,expenses,settlements,tasks,reservations,polls,comments,activityEvents,photos]=queries.map(q=>q.data||[]);
 const role=members.find(m=>m.user_id===userId)?.role||null;
 const userIds=[...new Set([...members.map(m=>m.user_id),...expenses.map(e=>e.paid_by_user_id),...tasks.map(t=>t.assigned_to).filter(Boolean)])];
 let nextMembers=members;
@@ -847,6 +1050,13 @@ options=optionResult.data||[];
 votes=voteResult.data||[];
 }
 if(!isCurrent())return;
+const photosWithUrls=await Promise.all(photos.map(async photo=>{
+try{
+const {data,error}=await db.storage.from('trip-files').createSignedUrl(photo.storage_path,3600);
+return {...photo,signed_url:error?null:data?.signedUrl||null};
+}catch(error){console.warn('Could not sign trip photo URL',error);return {...photo,signed_url:null};}
+}));
+if(!isCurrent())return;
 state.members=nextMembers;
 state.itinerary=itinerary;
 state.expenses=expenses;
@@ -856,6 +1066,7 @@ state.reservations=reservations;
 state.polls=polls;
 state.comments=comments;
 state.activityEvents=activityEvents;
+state.photos=photosWithUrls;
 state.role=role;
 state.splits=splits;
 await loadNotificationPreferences(id);
@@ -899,10 +1110,21 @@ state.votes=[];
 state.comments=[];
 state.activityEvents=[];
 state.files=[];
+state.photos=[];
 state.invites=[];
 state.view='overview';
 state.isRecovery=false;
 state.loading=false;
+}
+function renderMobileTabbarState() {
+const primary=['overview','itinerary','calendar','memories'];
+document.querySelectorAll('[data-mobile-view]').forEach(button=>{
+const active=button.dataset.mobileView==='more'?!primary.includes(state.view):button.dataset.mobileView===state.view;
+button.classList.toggle('active',active);
+if(button.dataset.mobileView!=='more')button.setAttribute('aria-current',active?'page':'false');
+});
+const more=$('mobileMore');
+if(more)more.setAttribute('aria-expanded',String($('sidebar').classList.contains('open')));
 }
 function navigate(view) {
 if (!views.includes(view)) return;
@@ -914,6 +1136,11 @@ window.scrollTo({top:0,behavior:'smooth'});
 }
 $('notificationToggle').addEventListener('click',openNotificationCenter);
 document.querySelectorAll('.nav-link').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
+document.querySelectorAll('[data-mobile-view]:not([data-mobile-view="more"])').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.mobileView)));
+$('mobileMore').addEventListener('click',()=>{
+const open=$('sidebar').classList.toggle('open');
+$('mobileMore').setAttribute('aria-expanded',String(open));
+});
 $('mobileMenu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
 $('sidebarAddTrip').addEventListener('click',openTripModal);
 $('topCreateTrip').addEventListener('click',openTripModal);
@@ -926,10 +1153,12 @@ catch(error){showError(error,'Could not sign out. Please try again.');}
 finally{button.disabled=false;}
 });
 function render() {
+renderMobileTabbarState();
 if (!state.trip) { renderNoTrips(); return; }
 if (state.view==='overview') renderOverview();
 if (state.view==='itinerary') renderItinerary();
 if (state.view==='calendar') renderCalendar();
+if (state.view==='memories') renderMemories();
 if (state.view==='expenses') renderExpenses();
 if (state.view==='checklists') renderChecklists();
 if (state.view==='reservations') renderReservations();
@@ -937,6 +1166,7 @@ if (state.view==='decisions') renderPolls();
 if (state.view==='files') renderFiles();
 if (state.view==='crew') renderCrew();
 document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===state.view));
+renderMobileTabbarState();
 }
 function renderNoTrips() {
 $('breadcrumbTrip').textContent='Your trips';
@@ -1284,7 +1514,7 @@ async function loadFiles() {
 if (!state.trip) return;
 const {data,error}=await db.storage.from('trip-files').list(state.trip.id,{limit:100,sortBy:{column:'created_at',order:'desc'}});
 if(error) throw error;
-state.files=(data||[]).filter(f=>f.name && f.name!=='placeholder');
+state.files=(data||[]).filter(f=>f.name && f.name!=='placeholder' && (f.id||f.metadata));
 }
 function displayStorageFileName(name=''){return String(name).replace(/^(?:[a-f0-9]{64}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})-/i,'');}
 async function sha256File(file){const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');}
@@ -1331,6 +1561,131 @@ try{const {error}=await db.storage.from('trip-files').remove([`${state.trip.id}/
 catch(error){showError(error,'Unable to remove this file.');}
 }));
 }
+function memoryMonthLabel(value) {
+const date=new Date(value);
+return Number.isNaN(date.getTime())?'Shared moments':date.toLocaleDateString('en-PH',{month:'long',year:'numeric'});
+}
+async function renderMemories() {
+const photos=(state.photos||[]).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+const groups=[];
+photos.forEach(photo=>{
+const label=memoryMonthLabel(photo.created_at);
+let group=groups.find(item=>item.label===label);
+if(!group){group={label,items:[]};groups.push(group);}
+group.items.push(photo);
+});
+const sections=groups.map(group=>{
+const cards=group.items.map(photo=>{
+const image=photo.signed_url
+?'<img src="'+esc(photo.signed_url)+'" alt="'+esc(photo.caption||'Shared trip memory')+'" loading="lazy" decoding="async">'
+:'<span class="memory-image-fallback" aria-label="Photo preview unavailable">▧</span>';
+const caption=photo.caption?'<p>'+esc(photo.caption)+'</p>':'<p class="memory-no-caption">Add a caption to this moment</p>';
+return '<article class="memory-card">'+
+'<button type="button" class="memory-image-button" data-photo-preview="'+esc(photo.id)+'" aria-label="Open photo '+esc(photo.caption||'Trip memory')+'">'+image+'</button>'+
+'<div class="memory-card-copy">'+caption+'<small>'+esc(memberName(photo.uploaded_by))+' · '+esc(dateLabel(photo.created_at))+'</small></div></article>';
+}).join('');
+return '<section class="memory-month"><div class="memory-month-heading"><h2>'+esc(group.label)+'</h2><span>'+group.items.length+' '+(group.items.length===1?'photo':'photos')+'</span></div><div class="memory-grid">'+cards+'</div></section>';
+}).join('');
+const uploadForm=canEdit()
+?'<section class="memory-upload-panel"><form id="memoriesUploadForm" class="memory-upload-form">'+
+'<div class="memory-upload-copy"><span class="memory-upload-symbol" aria-hidden="true">＋</span><div><b>Add to your memories</b><small>Choose JPG, PNG or WebP photos. Up to 15 MB each.</small></div></div>'+
+'<div class="memory-upload-controls"><label class="memory-file-picker" for="memoryPhotoFiles">Choose photos</label><input id="memoryPhotoFiles" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required aria-label="Choose trip photos">'+
+'<label class="memory-caption-field"><span>Caption (optional)</span><input name="caption" type="text" maxlength="500" placeholder="A little note about these moments"></label>'+
+'<button class="btn btn-primary" id="uploadMemoryPhotos" type="submit" disabled>Upload photos</button></div>'+
+'<p id="memoryUploadStatus" class="memory-upload-status" role="status" aria-live="polite"></p></form></section>'
+:'<p class="memory-viewer-note">You can browse shared memories. Owners and editors can add or manage photos.</p>';
+$('mainContent').innerHTML=
+'<div class="view-header memories-page-header"><div><div class="eyebrow">THE MOMENTS WORTH KEEPING</div><h1>Trip memories</h1><p class="page-subtitle">A shared album for the little moments and big adventures.</p></div><div class="memory-total">'+photos.length+' '+(photos.length===1?'memory':'memories')+'</div></div>'+
+uploadForm+
+(sections||'<section class="memory-empty-state"><span class="memory-empty-icon" aria-hidden="true">▧</span><h2>No memories yet</h2><p>Start a shared photo album for this trip. Add a few favorite moments and let the timeline grow with your crew.</p></section>');
+bindCommonActions();
+const form=$('memoriesUploadForm');
+if(form){
+const input=$('memoryPhotoFiles'),button=$('uploadMemoryPhotos'),status=$('memoryUploadStatus');
+input.addEventListener('change',()=>{
+const count=input.files?.length||0;
+button.disabled=count===0;
+status.textContent=count?count+' photo'+(count===1?'':'s')+' selected.':'';
+});
+form.addEventListener('submit',event=>{
+event.preventDefault();
+uploadMemoryPhotos(form).catch(error=>showError(error,'Photo upload failed.'));
+});
+}
+document.querySelectorAll('[data-photo-preview]').forEach(button=>button.addEventListener('click',()=>{
+openMemoryPhoto(button.dataset.photoPreview);
+}));
+}
+async function uploadMemoryPhotos(form) {
+if(!canEdit()||form.dataset.uploading==='true')return;
+const files=Array.from(form.elements.photos.files||[]);
+if(!files.length)return;
+const allowed={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+for(const file of files){
+if(!allowed[file.type])throw new Error('Only JPG, PNG and WebP photos are supported.');
+if(file.size>15*1024*1024)throw new Error(file.name+' is over the 15 MB per-photo limit.');
+}
+const tripId=state.trip.id,userId=state.user.id,caption=String(form.elements.caption.value||'').trim();
+const button=$('uploadMemoryPhotos'),status=$('memoryUploadStatus');
+form.dataset.uploading='true';setBusy(button,true,'Uploading…');
+let uploaded=0;
+try{
+for(let index=0;index<files.length;index++){
+if(state.trip?.id!==tripId||state.user?.id!==userId)throw new Error('The active trip changed. Reopen Memories and try again.');
+const file=files[index],path=tripId+'/photos/'+crypto.randomUUID()+'.'+allowed[file.type];
+const {error:uploadError}=await db.storage.from('trip-files').upload(path,file,{cacheControl:'3600',contentType:file.type,upsert:false});
+if(uploadError)throw uploadError;
+const {error:rowError}=await db.from('trip_photos').insert({trip_id:tripId,uploaded_by:userId,storage_path:path,caption}).select('id').single();
+if(rowError){
+await db.storage.from('trip-files').remove([path]);
+throw rowError;
+}
+uploaded++;
+}
+form.reset();
+status.textContent=uploaded+' photo'+(uploaded===1?'':'s')+' added to your memories.';
+await loadTripData({silent:true});
+toast(uploaded+' photo'+(uploaded===1?'':'s')+' added.');
+}catch(error){
+if(uploaded)status.textContent='Uploaded '+uploaded+' of '+files.length+' photos. '+(error.message||'The remaining photos could not be uploaded.');
+throw error;
+}finally{
+form.dataset.uploading='false';
+setBusy(button,false);
+if($('memoryPhotoFiles'))$('uploadMemoryPhotos').disabled=!$('memoryPhotoFiles').files.length;
+}
+}
+function openMemoryPhoto(photoId) {
+const photo=state.photos.find(item=>item.id===photoId);
+if(!photo)return;
+const image=photo.signed_url
+?'<div class="memory-preview-image"><img src="'+esc(photo.signed_url)+'" alt="'+esc(photo.caption||'Shared trip memory')+'"></div>'
+:'<div class="memory-preview-unavailable">This photo preview is unavailable. Refresh the album to try again.</div>';
+const caption=canEdit()
+?'<form id="memoryCaptionForm" class="modal-form"><div class="field"><label for="memoryCaption">CAPTION</label><textarea id="memoryCaption" name="caption" maxlength="500" rows="3" placeholder="Add a little context to this moment">'+esc(photo.caption||'')+'</textarea></div><div class="memory-preview-actions"><button type="button" id="deleteMemoryPhoto" class="btn btn-destructive">Delete photo</button><button type="submit" class="btn btn-primary">Save caption</button></div></form>'
+:'<p class="memory-preview-caption">'+esc(photo.caption||'No caption added yet.')+'</p><p class="memory-preview-byline">'+esc(memberName(photo.uploaded_by))+' · '+esc(dateLabel(photo.created_at))+'</p>';
+openModal('Trip memory','SHARED PHOTO ALBUM',image+caption,canEdit()?async form=>{
+const nextCaption=String(form.get('caption')||'').trim();
+const {error}=await db.from('trip_photos').update({caption:nextCaption}).eq('id',photo.id).eq('trip_id',state.trip.id);
+if(error)throw error;
+closeModal();await loadTripData({silent:true});toast('Caption saved.');
+}:null);
+if(canEdit())$('deleteMemoryPhoto').addEventListener('click',()=>deleteMemoryPhoto(photo.id));
+}
+async function deleteMemoryPhoto(photoId) {
+if(!canEdit())return;
+const photo=state.photos.find(item=>item.id===photoId);
+if(!photo||photo.trip_id!==state.trip?.id)return;
+if(!confirm('Delete this photo from the shared trip album? This cannot be undone.'))return;
+try{
+const {error:storageError}=await db.storage.from('trip-files').remove([photo.storage_path]);
+if(storageError)throw storageError;
+const {error}=await db.from('trip_photos').delete().eq('id',photo.id).eq('trip_id',photo.trip_id);
+if(error)throw error;
+closeModal();await loadTripData({silent:true});toast('Photo removed from the album.');
+}catch(error){showError(error,'Unable to delete this photo.');}
+}
+
 function renderCrew() {
 const tripId=state.trip.id;
 $('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">THE PEOPLE MAKE THE TRIP</div><h1>Your travel crew</h1><p class="page-subtitle">See who's in, and make sure everyone has the right access.</p></div><div class="view-actions">${isOwner()?'<button class="btn btn-primary" data-action="invite">♧ Invite friends</button>':''}</div></div><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">TRIP MEMBERS</div><h3>${state.members.length} ${state.members.length===1?'traveler':'travelers'}</h3></div><span class="soft-tag">${esc(state.role||'member').toUpperCase()}</span></div><div class="crew-table">${state.members.map(m=>`<div class="crew-member"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="member-detail"><b>${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.user_id===state.user.id?state.user.email:'Trip member')} · Joined ${esc(dateLabel(m.joined_at))}</small></span>${isOwner()&&m.user_id!==state.user.id&&m.role!=='owner'?`<select class="role-select" data-member-role="${m.user_id}" aria-label="Role for ${esc(m.profile?.display_name||'trip member')}"><option value="editor" ${m.role==='editor'?'selected':''}>Editor</option><option value="viewer" ${m.role==='viewer'?'selected':''}>Viewer</option></select><button class="small-action" data-remove-member="${m.user_id}">Remove</button>`:`<span class="role-tag">${esc(m.role.toUpperCase())}</span>`}</div>`).join('')}</div><p class="subtle-note">Owners manage the trip and members. Editors can update the itinerary and trip details. Viewers can see trip information, vote in polls and leave comments.</p></div>${isOwner()?'<div class="panel section-gap"><div class="panel-heading"><div><div class="eyebrow small">ACCESS CONTROL</div><h3>Active invitation links</h3></div><span class="soft-tag">OWNER ONLY</span></div><div id="activeInviteList" class="invite-list"><p class="subtle-note">Loading invitations…</p></div></div>':''}`;
@@ -1454,6 +1809,23 @@ throw memberError;
 closeModal();state.trip=data;state.view='overview';await loadTrips();toast('Your trip workspace is ready.');
 });
 }
+async function collectStorageObjectPaths(bucket,folder) {
+const paths=[];
+const pageSize=100;
+for(let offset=0;;offset+=pageSize){
+const {data,error}=await db.storage.from(bucket).list(folder,{limit:pageSize,offset,sortBy:{column:'name',order:'asc'}});
+if(error)throw new Error('Could not list files in '+folder+'.');
+const entries=data||[];
+for(const entry of entries){
+if(!entry.name||entry.name==='.emptyFolderPlaceholder')continue;
+if(entry.id||entry.metadata)paths.push(folder+'/'+entry.name);
+else paths.push(...await collectStorageObjectPaths(bucket,folder+'/'+entry.name));
+}
+if(entries.length<pageSize)break;
+}
+return paths;
+}
+
 function openEditTripModal() {
 if(!isOwner())return;
 const t=state.trip;
@@ -1496,17 +1868,7 @@ status.textContent='Preparing secure deletion…';
 const {error:beginError}=await db.rpc('begin_trip_deletion',{p_trip_id:tripId});
 if(beginError)throw beginError;
 status.textContent='Removing private trip files…';
-const paths=[];
-const pageSize=100;
-for(let offset=0;;offset+=pageSize){
-const {data,error}=await db.storage.from('trip-files').list(tripId,{limit:pageSize,offset,sortBy:{column:'name',order:'asc'}});
-if(error)throw new Error('Could not list trip files. The trip was not deleted.');
-const entries=data||[];
-for(const entry of entries){
-if(entry.name&&entry.name!=='.emptyFolderPlaceholder'&&(entry.id||entry.metadata))paths.push(`${tripId}/${entry.name}`);
-}
-if(entries.length<pageSize)break;
-}
+const paths=await collectStorageObjectPaths('trip-files',tripId);
 for(let offset=0;offset<paths.length;offset+=100){
 const {error}=await db.storage.from('trip-files').remove(paths.slice(offset,offset+100));
 if(error)throw new Error('Deletion is safely paused. Some files may already be removed, but the trip is still present. Retry deletion to finish cleanup.');
@@ -1530,6 +1892,7 @@ state.votes=[];
 state.comments=[];
 state.activityEvents=[];
 state.files=[];
+state.photos=[];
 state.invites=[];
 closeModal();
 await loadTrips();
