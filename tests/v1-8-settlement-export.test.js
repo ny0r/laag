@@ -36,7 +36,7 @@ test('V1.8 protects CSV export against spreadsheet formula injection',()=>{
 });
 
 test('V1.8 package metadata remains dependency-free and synchronized',()=>{
-  assert.ok(['1.8.0','1.9.0'].includes(pkg.version),'V1.8 functionality remains in the V1.9 package.');
+  assert.ok(['1.8.0','1.9.0','2.0.0'].includes(pkg.version),'V1.8 functionality remains in the V1.9 package.');
   assert.equal(pkg.dependencies,undefined);
   assert.ok(pkg.scripts['test:security'].includes('tests/v1-8-settlement-export.test.js'));
 });
