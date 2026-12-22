@@ -43,8 +43,8 @@ test('archived trips are readable but the database helper removes edit capabilit
   assert.doesNotMatch(migration,/drop policy if exists trips_member_read/i,'The existing trip member-read policy remains intact.');
   assert.doesNotMatch(migration,/drop policy if exists trip_photos_member_read/i,'The existing photo member-read policy remains intact.');
   assert.match(migration,/revoke insert, update on public\.trips from public, anon, authenticated/i);
-  assert.match(migration,/grant insert \([\s\S]*owner_id\)[\s\S]*on public\.trips to authenticated/i);
-  assert.match(migration,/grant update \([\s\S]*updated_at\)[\s\S]*on public\.trips to authenticated/i);
+  assert.match(migration,/grant insert \([\s\S]*owner_id\s*\)\s*on public\.trips to authenticated/i);
+  assert.match(migration,/grant update \([\s\S]*updated_at\s*\)\s*on public\.trips to authenticated/i);
   assert.doesNotMatch(migration,/grant update \([\s\S]*archived_at/i);
 });
 
