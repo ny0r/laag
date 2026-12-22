@@ -64,7 +64,12 @@ test('archived trips reject content writes, role changes, new invites and votes'
   assert.match(invite,/t\.archived_at is null/i);
   assert.match(invite,/t\.deletion_started_at is null/i);
   assert.match(invite,/for update of i, t/i);
-  assert.match(migration,/create or replace function public\.begin_trip_deletion[\s\S]*security definer/i);
+  const deleteHelper=section(migration,'create or replace function private.begin_trip_deletion','create or replace function public.begin_trip_deletion');
+  const deleteWrapper=section(migration,'create or replace function public.begin_trip_deletion','revoke all on function public.begin_trip_deletion');
+  assert.match(deleteHelper,/security definer/i);
+  assert.match(deleteHelper,/auth\.uid\(\)/i);
+  assert.match(deleteWrapper,/security invoker/i);
+  assert.doesNotMatch(deleteWrapper,/security definer/i);
   assert.match(migration,/t\.archived_at is null[\s\S]*returning t\.id into v_trip_id/i);
 });
 
