@@ -15,15 +15,15 @@ Production: https://laag-tana.vercel.app
 
 ## Build
 
-The repository stores the production HTML as a Brotli-compressed artifact (`index.html.br`). Vercel runs `npm run build`, which expands it into `dist/index.html` before publishing. The human-readable `index.html` is kept in the project handoff/source archive.
+The human-readable `index.html` is the source of truth. Vercel runs `npm run build` to validate it and copy it to `dist/index.html`. Playwright end-to-end checks run in GitHub Actions for pull requests and pushes to `main`.
 
 ## Supabase
 
 Project reference: `wjddstgvwjixzpeywjzd` (Singapore region). The browser uses only the project's publishable key. Never place a Supabase secret/service-role key in browser code or GitHub.
 
-The schema includes profiles, trips, trip members and invites, itinerary items, expenses and splits, settlements, checklist items, reservations, polls/options/votes, comments, and a private `trip-files` storage bucket. All public application tables have RLS enabled. The Supabase security advisor was checked after setup and returned no findings.
+The schema includes profiles, trips, trip members and invites, itinerary items, expenses and splits, settlements, checklist items, reservations, polls/options/votes, comments, and a private `trip-files` storage bucket. All public application tables have RLS enabled. The latest security advisor check found no database policy/function lints, but did flag leaked-password protection as disabled in Supabase Auth.
 
-Before first sign-up and invite links are used in production, configure the live URL above in Supabase Authentication → URL Configuration as the Site URL and an allowed Redirect URL.
+Before first sign-up and invite links are used in production, configure `https://laag-tana.vercel.app` in Supabase Authentication → URL Configuration as the Site URL and an allowed Redirect URL. Supabase's leaked-password protection requires the Pro plan or above; enable it in Authentication → Settings → Password Security when the project plan supports it.
 
 ## Privacy
 
