@@ -11,15 +11,15 @@ test('the isolated Supabase browser mock is valid JavaScript', async () => {
   const end = journey.indexOf(endMarker, start);
   assert.ok(start >= 0 && end > start, 'mockSdk array should be present');
 
-  const sourceLines = journey.slice(start + startMarker.length, end).trim().split(/\\r?\\n/);
+  const sourceLines = journey.slice(start + startMarker.length, end).trim().split(/\r?\n/);
   const strings = sourceLines.map((line, index) => {
     const value = line.trim().replace(/,$/, '');
     assert.ok(value.startsWith('"') && value.endsWith('"'), `Mock SDK line ${index + 1} must be a quoted string`);
     return JSON.parse(value);
   });
 
-  const source = strings.join('\\n');
-  assert.match(source, /window\\.supabase = \\{ createClient/);
+  const source = strings.join('\n');
+  assert.match(source, /window\.supabase = \{ createClient/);
   assert.match(source, /create_expense_with_equal_splits|delete_trip/);
   assert.doesNotThrow(() => new Script(source), 'mock SDK must compile before Playwright injects it');
 });
