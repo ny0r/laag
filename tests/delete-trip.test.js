@@ -42,7 +42,7 @@ test('UI requires an exact trip-name confirmation and warns about shared deletio
   assert.match(block, /permanently removes the trip for everyone/);
   assert.match(block, /confirmTripName/);
   assert.match(block, /\$\('confirmTripName'\)\.value!==t\.name/);
-  assert.match(block, /Only the trip owner can prepare/);
+  assert.match(block, /if\(!isOwner\(\)\)return/);
 });
 
 test('client prepares deletion, cleans paginated storage, then invokes database deletion', () => {
