@@ -517,6 +517,7 @@ const currency = state.trip?.currency_code || 'PHP';
 try { return new Intl.NumberFormat('en-PH',{style:'currency',currency,maximumFractionDigits:2}).format(Number(value || 0)); }
 catch { return '₱' + Number(value || 0).toLocaleString('en-PH',{maximumFractionDigits:2}); }
 };
+const budgetStatus = (budget,spent,word) => spent>budget ? `${money(spent-budget)} over budget` : `${money(budget-spent)} ${word}`;
 const dateLabel = (date, options={month:'short',day:'numeric',year:'numeric'}) => {
 if (!date) return 'Date to be confirmed';
 const d = new Date(`${date.slice(0,10)}T00:00:00`);
@@ -1314,6 +1315,21 @@ balances[settlement.from_user_id]=(balances[settlement.from_user_id]||0)+Number(
 balances[settlement.to_user_id]=(balances[settlement.to_user_id]||0)-Number(settlement.amount);
 });
 return balances;
+}
+// Repaints the page but keeps forms the user may be filling in (typed text, chosen files, cursor).
+function paintMain(html) {
+  const main=$('mainContent'),owner=(state.user?.id||'')+'/'+(state.trip?.id||'');
+  const selector='#commentForm,#fileUploadForm,#memoriesUploadForm';
+  const kept=[...main.querySelectorAll(selector)].filter(form=>form.dataset.owner===owner);
+  const focused=document.activeElement;
+  main.innerHTML=html;
+  main.querySelectorAll(selector).forEach(fresh=>{
+    fresh.dataset.owner=owner;
+    const old=kept.find(form=>form.id===fresh.id);
+    if(!old)return;
+    fresh.replaceWith(old);
+    if(old.contains(focused))focused.focus({preventScroll:true});
+  });
 }
 function renderOverview() {
 const spent=state.expenses.reduce((n,e)=>n+Number(e.amount),0);
