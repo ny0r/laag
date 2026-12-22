@@ -296,7 +296,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   const reportPopup=await reportPopupPromise;
   await expect(reportPopup.locator("body")).toContainText("Mock trip to Cebu");
   await expect(reportPopup.locator("body")).toContainText("Trip itinerary");
-  await expect(reportPopup.locator("body")).toContainText("Mock beach walk");
+  await expect(reportPopup.locator("body")).toContainText("Updated beach walk");
   await expect(reportPopup.locator("body")).toContainText("Mock dinner");
   await expect(reportPopup.locator("body")).toContainText("Member balances");
   await reportPopup.close();
