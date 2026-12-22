@@ -21,7 +21,7 @@ test('V1.8 protects CSV export against spreadsheet formula injection',()=>{
   const end=app.indexOf('\nfunction ',start+1);
   assert.ok(start>=0&&end>start,'CSV export function must exist.');
   const fn=app.slice(start,end);
-  for(const fragment of ['trimStart()','safe.replace','text/csv;charset=utf-8;','expense_date||\'\'','memberName(e.paid_by_user_id)','link.download=name+\'-expenses.csv\'']) {
+  for(const fragment of ['trimStart()','[\'=\',\'+\',\'-\',\'@\'].some(prefix=>normalized.startsWith(prefix))','safe.replace','text/csv;charset=utf-8;','expense_date||\'\'','memberName(e.paid_by_user_id)','link.download=name+\'-expenses.csv\'']) {
     assert.ok(fn.includes(fragment),'Missing CSV safety/export detail: '+fragment);
   }
   assert.ok(app.includes('data-action="export-csv"'));
