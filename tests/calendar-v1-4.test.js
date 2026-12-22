@@ -13,10 +13,14 @@ test('calendar is registered as a workspace view and combines itinerary items wi
   assert.ok(app.includes("state.reservations.filter(item=>item.start_at&&item.status!=='cancelled')"));
 });
 
-test('month navigation and selected-day details are available', () => {
-  for (const control of ['calendarToday','calendarPrev','calendarNext','calendarSelectedDate','calendar-day-panel']) {
+test('month, week and day views preserve selected-day details and matching date ranges', () => {
+  for (const control of ['calendarToday','calendarPrev','calendarNext','calendarSelectedDate','calendar-day-panel','data-calendar-mode']) {
     assert.ok(app.includes(control), 'Missing calendar control: ' + control);
   }
+  assert.ok(app.includes("let calendarMode = 'month'"));
+  assert.ok(app.includes("calendarMode==='month'?42:calendarMode==='week'?7:1"));
+  assert.ok(app.includes("calendarMode==='week'?weekGridStart:new Date(selectedDate)"));
+  assert.ok(app.includes('function shiftCalendarRange(delta)'));
   assert.ok(app.includes('function renderCalendar()'));
   assert.ok(app.includes('data-calendar-date'));
 });
