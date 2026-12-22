@@ -23,7 +23,7 @@ test('V1.7 offers a print-ready trip report with itinerary, budget, expenses and
     'Reservations',
     'Save as PDF'
   ]) assert.ok(report.includes(fragment),'Missing report export feature: '+fragment);
-  assert.ok(report.includes('esc(state.trip.name)'),'Trip names must be HTML-escaped in reports.');
+  assert.ok(report.includes('esc(tripName)'),'Trip names must be HTML-escaped in reports.');
   assert.ok(report.includes('esc(item.title)'),'Itinerary fields must be HTML-escaped in reports.');
   assert.ok(report.includes('esc(expense.title)'),'Expense fields must be HTML-escaped in reports.');
   assert.ok(report.includes('@page{size:A4'),'Report should include a print-friendly A4 layout.');
