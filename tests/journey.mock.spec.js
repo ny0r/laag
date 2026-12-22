@@ -47,8 +47,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "    from: table => new Query(table),",
     "    rpc: async (name, args) => {",
 "      tables.rpcCalls.push({ name, args });",
-"      if (name === 'begin_trip_deletion') return { data: null, error: null };
-      if (name === 'delete_trip') {",
+"      if (name === 'begin_trip_deletion') return { data: null, error: null };",
+"      if (name === 'delete_trip') {",
 "        const tripId = args.p_trip_id;",
 "        const expenseIds = new Set(tables.expenses.filter(row => row.trip_id === tripId).map(row => row.id));",
 "        const pollIds = new Set(tables.polls.filter(row => row.trip_id === tripId).map(row => row.id));",
