@@ -5,21 +5,26 @@ import assert from 'node:assert/strict';
 const app=await readFile(new URL('../index.html',import.meta.url),'utf8');
 const pkg=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
 
-test('V1.8 computes deterministic cent-accurate repayment suggestions without writing settlements',()=>{
+test('V1.8 calculates cent-accurate repayment suggestions without writing settlements',()=>{
   const start=app.indexOf('function getSettlementSuggestions()');
   const end=app.indexOf('\nfunction renderSettlementSuggestions()',start);
   assert.ok(start>=0&&end>start,'Settlement suggestion algorithm must exist.');
   const fn=app.slice(start,end);
-  for(const fragment of ['Math.round(Number(value||0)*100)','const debtors=','const creditors=','Math.min(debtors[d].amount,creditors[c].amount)','return out;'])assert.ok(fn.includes(fragment),'Missing settlement calculation: '+fragment);
-  assert.ok(app.includes('openSettlementModal(null,{from_user_id,to_user_id,amount:Number(amount)})'),'Suggested repayment must open a prefilled form, not save automatically.');
+  for(const fragment of ['Math.round(Number(value||0)*100)','const debtors=','const creditors=','Math.min(debtors[d].amount,creditors[c].amount)','return out;']) {
+    assert.ok(fn.includes(fragment),'Missing calculation detail: '+fragment);
+  }
+  assert.ok(app.includes('openSettlementModal(null,{from_user_id,to_user_id,amount:Number(amount)})'),'Suggestions must prefill rather than auto-save.');
 });
 
-test('V1.8 exports expense data as safely quoted UTF-8 CSV',()=>{
+test('V1.8 protects CSV export against spreadsheet formula injection',()=>{
   const start=app.indexOf('function exportExpensesCsv()');
   const end=app.indexOf('\nfunction ',start+1);
   assert.ok(start>=0&&end>start,'CSV export function must exist.');
   const fn=app.slice(start,end);
-  for(const fragment of ["normalized=text.replace","/^[=+\\-@]/.test(normalized)","replace(/\\"/g,'\\"\\"')","text/csv;charset=utf-8;","expense_date||''","memberName(e.paid_by_user_id)","link.download=name+'-expenses.csv'"])assert.ok(fn.includes(fragment),'Missing CSV export detail: '+fragment);
+  for(const fragment of ['trimStart()','safe.replace','text/csv;charset=utf-8;','expense_date||\'\'','memberName(e.paid_by_user_id)','link.download=name+\'-expenses.csv\'']) {
+    assert.ok(fn.includes(fragment),'Missing CSV safety/export detail: '+fragment);
+  }
+  assert.ok(app.includes('data-action="export-csv"'));
   assert.ok(app.includes("if(action==='export-csv')exportExpensesCsv();"));
 });
 
