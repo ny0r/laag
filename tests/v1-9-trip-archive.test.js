@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const app=await readFile(new URL('../index.html',import.meta.url),'utf8');
-const migration=await readFile(new URL('../supabase/migrations/20261222110000_v1_9_trip_archive_restore.sql',import.meta.url),'utf8');
+const migration=await readFile(new URL('../supabase/migrations/20261222113503_v1_9_trip_archive_restore.sql',import.meta.url),'utf8');
 const pkg=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
 
 function section(source,startMarker,endMarker){

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const app = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const deleteMigration = (await readFile(new URL('../supabase/migrations/20261222031533_add_owner_only_trip_deletion.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
 const prepareMigration = (await readFile(new URL('../supabase/migrations/20261222031706_prepare_trip_deletion_and_block_new_uploads.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
-const v19Migration = (await readFile(new URL('../supabase/migrations/20261222110000_v1_9_trip_archive_restore.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
+const v19Migration = (await readFile(new URL('../supabase/migrations/20261222113503_v1_9_trip_archive_restore.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
 const restrictMigration = (await readFile(new URL('../supabase/migrations/20261222031910_restrict_trip_delete_to_owner_rpc.sql', import.meta.url), 'utf8')).replace(/\s+/g, ' ').toLowerCase();
 
 test('delete_trip is an owner-checked SECURITY DEFINER function restricted to authenticated users', () => {
