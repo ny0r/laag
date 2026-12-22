@@ -813,7 +813,12 @@ if(start&&end&&end<start)throw new Error('End date should be on or after the sta
 const payload={name:String(form.get('name')).trim(),destination:String(form.get('destination')||'').trim(),description:String(form.get('description')||'').trim(),start_date:start,end_date:end,budget_amount:Number(form.get('budget_amount')||0),currency_code:String(form.get('currency_code')||'PHP'),owner_id:state.user.id};
 const {data,error}=await db.from('trips').insert(payload).select().single();if(error)throw error;
 const {error:memberError}=await db.from('trip_members').insert({trip_id:data.id,user_id:state.user.id,role:'owner'});
-if(memberError){await db.from('trips').delete().eq('id',data.id);throw memberError;}
+if(memberError){
+const {error:prepareError}=await db.rpc('begin_trip_deletion',{p_trip_id:data.id});
+const {error:deleteError}=prepareError?{error:prepareError}:await db.rpc('delete_trip',{p_trip_id:data.id});
+if(prepareError||deleteError)console.error('Could not clean up trip after owner membership failed.',prepareError||deleteError);
+throw memberError;
+}
 closeModal();state.trip=data;state.view='overview';await loadTrips();toast('Your trip workspace is ready.');
 });
 }
