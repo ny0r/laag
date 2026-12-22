@@ -1232,7 +1232,7 @@ function renderSettlementSuggestions() {
   return '<div class="settlement-suggestions"><div class="eyebrow small">SUGGESTED REPAYMENTS</div>'+suggestions.map(s=>'<div class="suggestion-row"><span>'+esc(s.from_name)+' pays <b>'+esc(s.to_name)+'</b></span><strong>'+money(s.amount)+'</strong>'+ (canEdit()?'<button type="button" class="small-action" data-suggest-settlement="'+s.from_user_id+'|'+s.to_user_id+'|'+s.amount+'">Record</button>':'')+'</div>').join('')+'</div>';
 }
 function exportExpensesCsv() {
-  const q=value=>{const text=String(value??'');const normalized=text.replace(/^[\\u0000-\\u0020]+/,'');const safe=/^[=+\\-@]/.test(normalized)?"'"+text:text;return '"'+safe.replace(/"/g,'""')+'"';};
+  const q=value=>{const text=String(value??'');const normalized=text.trimStart();const safe=/^[=+\\-@]/.test(normalized)?"'"+text:text;return '"'+safe.replace(/"/g,'""')+'"';};
   const rows=[['Date','Expense','Category','Paid by','Amount','Currency','Notes']];
   state.expenses.slice().sort((a,b)=>String(a.expense_date||'').localeCompare(String(b.expense_date||''))).forEach(e=>rows.push([e.expense_date||'',e.title||'',e.category||'Other',memberName(e.paid_by_user_id),Number(e.amount||0).toFixed(2),state.trip.currency_code||'',e.notes||'']));
   const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'});
