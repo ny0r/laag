@@ -202,6 +202,12 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.getByRole("button", { name: "Upload file" }).click();
   await expect(page.locator(".file-card")).toHaveCount(1);
 
+  await page.locator('#fileUploadForm input[type="file"]').setInputFiles(ticket);
+  await page.getByRole("button", { name: "Upload file" }).click();
+  await expect(page.locator("#toast")).toContainText("already stored");
+  const hashStoredOnce = await page.evaluate(() => window.__laagMockStore.storageFiles.length);
+  expect(hashStoredOnce).toBe(1);
+
   await page.locator('.nav-link[data-view="reservations"]').click();
   await expect(page.locator('#mainContent input[type="file"]')).toHaveCount(0);
 
