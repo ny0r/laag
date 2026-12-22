@@ -261,7 +261,9 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator("#toast")).toContainText("member shares updated");
   const editedExpense = await page.evaluate(() => ({ expense: window.__laagMockStore.expenses[0], splits: window.__laagMockStore.expense_splits }));
   expect(editedExpense.expense).toMatchObject({ title: "Updated mock dinner", amount: 1500.75 });
-  expect(editedExpense.splits[0].share_amount).toBe(1500.75);
+  expect(editedExpense.splits).toHaveLength(2);
+  expect(editedExpense.splits.reduce((total, split) => total + split.share_amount, 0)).toBe(1500.75);
+  expect(editedExpense.splits.map(split => split.share_amount).sort((a, b) => a - b)).toEqual([750.37, 750.38]);
   const expenseUpdateCalls = await page.evaluate(() => window.__laagMockStore.rpcCalls.filter(call => call.name === "update_expense_with_equal_splits"));
   expect(expenseUpdateCalls).toHaveLength(1);
   expect(expenseUpdateCalls[0].args.p_expense_id).toBe("expense-1");
