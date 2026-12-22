@@ -61,7 +61,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 "        return { data: null, error: null };",
 "      }",
 "      if (name === 'update_expense_with_equal_splits') {",
-"        const expense = tables.expenses.find(row => row.id === args.p_expense_id && row.trip_id === args.p_trip_id);",
+"        const expense = tables.expenses.find(row => row.id === args.p_expense_id);",
 "        if (!expense) return { data: null, error: { message: 'Expense not found' } };",
 "        Object.assign(expense, { title: args.p_title, amount: args.p_amount, category: args.p_category, paid_by_user_id: args.p_paid_by_user_id, expense_date: args.p_expense_date, notes: args.p_notes });",
 "        tables.expense_splits = tables.expense_splits.filter(row => row.expense_id !== args.p_expense_id);",
@@ -71,9 +71,10 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 "        return { data: null, error: null };",
 "      }",
 "      if (name === 'update_poll_with_options') {",
-"        const poll = tables.polls.find(row => row.id === args.p_poll_id && row.trip_id === args.p_trip_id);",
+"        const poll = tables.polls.find(row => row.id === args.p_poll_id);",
 "        if (!poll) return { data: null, error: { message: 'Poll not found' } };",
-"        poll.question = args.p_question;",
+"        poll.question = args.p_question;
+        poll.is_closed = args.p_is_closed;",
 "        const options = tables.poll_options.filter(row => row.poll_id === args.p_poll_id).sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')) || String(a.id).localeCompare(String(b.id)));",
 "        options.forEach((option, index) => { if (index < args.p_option_labels.length) option.label = args.p_option_labels[index]; });",
 "        if (args.p_option_labels.length < options.length) { const removed = new Set(options.slice(args.p_option_labels.length).map(row => row.id)); tables.poll_options = tables.poll_options.filter(row => !removed.has(row.id)); }",
@@ -327,13 +328,19 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator('#modalBody input[name="question"]').fill("Where should dinner be?");
   await page.locator('#modalBody input[name="option1"]').fill("Mactan seaside cafe");
   await page.locator('#modalBody input[name="option3"]').fill("Lapu-Lapu seafood");
+  await page.locator('#modalBody select[name="is_closed"]').selectOption("true");
   await page.getByRole("button", { name: "Save poll changes" }).click();
   await expect(page.locator("#toast")).toContainText("Poll and options updated");
   await expect(page.locator("#mainContent")).toContainText("Where should dinner be?");
   const editedPoll = await page.evaluate(() => ({ poll: window.__laagMockStore.polls[0], options: window.__laagMockStore.poll_options.filter(option => option.poll_id === "poll-1") }));
   expect(editedPoll.poll.question).toBe("Where should dinner be?");
+  expect(editedPoll.poll.is_closed).toBe(true);
   expect(editedPoll.options).toHaveLength(3);
   expect(editedPoll.options.map(option => option.label)).toEqual(["Mactan seaside cafe", "Sunset cruise", "Lapu-Lapu seafood"]);
+  await page.locator('[data-edit-poll="poll-1"]').click();
+  await page.locator('#modalBody select[name="is_closed"]').selectOption("false");
+  await page.getByRole("button", { name: "Save poll changes" }).click();
+  await expect(page.locator("#mainContent")).toContainText("CREW VOTE");
 
   await page.evaluate(() => { window.__laagMockStore.trip_members[0].role = "viewer"; });
   await page.locator(".trip-item").click();
