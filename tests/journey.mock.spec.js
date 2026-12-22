@@ -61,7 +61,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "        trip.owner_id = args.p_new_owner_id;",
     "        return { data: args.p_new_owner_id, error: null };",
     "      }",
-    "      if (name === 'archive_trip' || name === 'restore_trip') {"
+    "      if (name === 'archive_trip' || name === 'restore_trip') {",
 "        const trip = tables.trips.find(row => row.id === args.p_trip_id);",
 "        if (!trip) return { data: null, error: { message: 'Trip not found' } };",
 "        if (name === 'archive_trip') { trip.archived_at = new Date().toISOString(); trip.archived_by = user.id; }",
