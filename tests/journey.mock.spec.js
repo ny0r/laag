@@ -630,7 +630,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 
   await page.getByRole("button", { name: "Archive trip" }).click();
   await page.locator('#modalBody input[name="confirmName"]').fill("Mock trip to Cebu");
-  await page.getByRole("button", { name: "Archive trip", exact: true }).click();
+  await page.locator('#modalBody button[type="submit"]').click();
   await expect(page.locator("#mainContent h1")).toHaveText("Archived trips");
   await expect(page.locator(".archive-card")).toContainText("Mock trip to Cebu");
   const archiveCalls=await page.evaluate(()=>window.__laagMockStore.rpcCalls.filter(call=>call.name==="archive_trip"));
