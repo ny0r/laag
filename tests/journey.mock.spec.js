@@ -49,7 +49,19 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "    from: table => new Query(table),",
     "    rpc: async (name, args) => {",
 "      tables.rpcCalls.push({ name, args });",
-"      if (name === 'archive_trip' || name === 'restore_trip') {",
+"      if (name === 'transfer_trip_ownership') {
+        const trip = tables.trips.find(row => row.id === args.p_trip_id);
+        const previousOwner = tables.trip_members.find(row => row.trip_id === args.p_trip_id && row.user_id === trip?.owner_id);
+        const nextOwner = tables.trip_members.find(row => row.trip_id === args.p_trip_id && row.user_id === args.p_new_owner_id);
+        if (!trip || !previousOwner || !nextOwner || !['editor', 'viewer'].includes(nextOwner.role)) {
+          return { data: null, error: { message: 'Ownership transfer is not allowed' } };
+        }
+        previousOwner.role = 'editor';
+        nextOwner.role = 'owner';
+        trip.owner_id = args.p_new_owner_id;
+        return { data: args.p_new_owner_id, error: null };
+      }
+      if (name === 'archive_trip' || name === 'restore_trip') {",
 "        const trip = tables.trips.find(row => row.id === args.p_trip_id);",
 "        if (!trip) return { data: null, error: { message: 'Trip not found' } };",
 "        if (name === 'archive_trip') { trip.archived_at = new Date().toISOString(); trip.archived_by = user.id; }",
@@ -236,6 +248,40 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     store.poll_options.push({ id: "option-2", poll_id: "poll-1", label: "Sunset cruise", created_at: "2026-12-22T00:00:01.000Z" });
     store.trip_comments.push({ id: "comment-1", trip_id: id, body: "Meet at the lobby", author_id: "mock-user-1", created_at: new Date().toISOString() });
   }, tripId);
+  await page.locator(".trip-item").click();
+
+  // V2.0: hand ownership to an existing member. The current owner becomes an editor.
+  await page.locator('.nav-link[data-view="crew"]').click();
+  await expect(page.locator('[data-transfer-owner="mock-user-2"]')).toBeVisible();
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator('[data-transfer-owner="mock-user-2"]').click();
+  await expect(page.locator("#toast")).toContainText("Ownership transferred to Demo Traveler. You are now an editor.");
+  const ownershipHandover = await page.evaluate(() => {
+    const store = window.__laagMockStore;
+    return {
+      ownerId: store.trips[0].owner_id,
+      previousOwnerRole: store.trip_members.find(row => row.user_id === "mock-user-1").role,
+      newOwnerRole: store.trip_members.find(row => row.user_id === "mock-user-2").role,
+      calls: store.rpcCalls.filter(call => call.name === "transfer_trip_ownership")
+    };
+  });
+  expect(ownershipHandover).toMatchObject({
+    ownerId: "mock-user-2",
+    previousOwnerRole: "editor",
+    newOwnerRole: "owner"
+  });
+  expect(ownershipHandover.calls).toHaveLength(1);
+  expect(ownershipHandover.calls[0].args).toMatchObject({ p_trip_id: tripId, p_new_owner_id: "mock-user-2" });
+  await expect(page.locator('[data-transfer-owner]')).toHaveCount(0);
+  await expect(page.locator('[data-action="invite"]')).toHaveCount(0);
+
+  // Reset fixture ownership for the remaining owner-only journey checks.
+  await page.evaluate(() => {
+    const store = window.__laagMockStore;
+    store.trips[0].owner_id = "mock-user-1";
+    store.trip_members.find(row => row.user_id === "mock-user-1").role = "owner";
+    store.trip_members.find(row => row.user_id === "mock-user-2").role = "editor";
+  });
   await page.locator(".trip-item").click();
 
   const ownerPages = [
