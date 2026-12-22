@@ -309,6 +309,34 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .main-content{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   .sidebar{z-index:40}
 }
+
+/* Reserve real space for the trip picker when the workspace nav grows. */
+.sidebar{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.sidebar-brand{flex:0 0 auto;padding-bottom:16px}
+.workspace-label{flex:0 0 auto}
+.primary-nav{flex:0 1 auto;min-height:170px;max-height:calc(100dvh - 390px);overflow-y:auto;overscroll-behavior:contain}
+.trip-list-head{flex:0 0 auto;margin-top:12px}
+.trip-list{flex:1 1 auto;min-height:48px;max-height:24vh;overflow-y:auto;overscroll-behavior:contain}
+.sidebar-bottom{flex:0 0 auto;margin-top:auto}
+.sidebar-tip{padding:9px 8px;margin-bottom:8px}
+.profile-button{min-height:50px;padding:9px 6px 2px}
+@media(max-height:780px){
+  .sidebar{padding-top:14px;padding-bottom:10px}
+  .sidebar-brand{padding-bottom:10px}
+  .nav-link{min-height:40px;padding:8px 10px}
+  .primary-nav{min-height:150px;max-height:calc(100dvh - 340px)}
+  .trip-list-head{margin-top:8px;padding-bottom:6px}
+  .trip-list{min-height:44px;max-height:20vh}
+  .sidebar-tip{padding:7px 8px;margin-bottom:5px}
+  .sidebar-tip small{font-size:9px}
+  .profile-button{min-height:44px;padding:7px 5px 1px}
+}
+@media(max-height:560px){
+  .sidebar-tip{display:none}
+  .sidebar-brand{padding-bottom:7px}
+  .primary-nav{min-height:120px;max-height:calc(100dvh - 245px)}
+  .trip-list{min-height:40px;max-height:18vh}
+}
 </style>
 </head>
 <body>
