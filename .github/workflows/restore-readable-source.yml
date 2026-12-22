@@ -1,4 +1,4 @@
-name: Restore readable source
+name: Prepare readable source branch
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  restore-source:
+  prepare-source:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -23,34 +23,20 @@ jobs:
         with:
           node-version: 22
 
-      - name: Restore readable HTML and verify build
+      - name: Generate the dependency lockfile and verify build
         run: |
-          node --input-type=module <<'NODE'
-          import { brotliDecompressSync } from 'node:zlib';
-          import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-
-          if (!existsSync('index.html')) {
-            const html = brotliDecompressSync(readFileSync('index.html.br'));
-            writeFileSync('index.html', html);
-          }
-
-          const html = readFileSync('index.html', 'utf8');
-          if (!/^<!doctype html>/i.test(html.trimStart())) {
-            throw new Error('Restored source is not a valid HTML document.');
-          }
-          console.log(`Restored readable index.html (${Buffer.byteLength(html)} bytes)`);
-          NODE
-
+          npm install --package-lock-only --ignore-scripts --no-audit
+          npm ci
           npm run build
           test -s dist/index.html
           cmp index.html dist/index.html
 
-      - name: Commit readable source to branch
+      - name: Commit generated lockfile
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add package-lock.json
           if ! git diff --cached --quiet; then
-            git commit -m "Restore readable HTML source"
+            git commit -m "Add reproducible dependency lockfile"
             git push origin HEAD:restore-readable-source
           fi
