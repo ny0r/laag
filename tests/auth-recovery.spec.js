@@ -48,7 +48,7 @@ test('password reset request and recovery update work without exposing account e
   await expect(page.locator('#toast')).toContainText('If an account exists');
   const resetRequest = await page.evaluate(() => window.__authMock.resetRequest);
   expect(resetRequest.email).toBe('traveler@example.test');
-  expect(resetRequest.redirectTo).toBe(new URL('/', window.location.href).toString());
+  expect(resetRequest.redirectTo).toBe(await page.evaluate(() => new URL('/', location.href).toString()));
 
   await page.evaluate(() => window.__triggerPasswordRecovery());
   await expect(page.locator('#authTitle')).toHaveText('Choose a new password.');
