@@ -51,7 +51,7 @@ $function$;
 revoke all on function private.can_edit_trip(uuid) from public, anon;
 grant execute on function private.can_edit_trip(uuid) to authenticated;
 
-create or replace function public.archive_trip(p_trip_id uuid)
+create or replace function private.archive_trip(p_trip_id uuid)
 returns void
 language plpgsql
 security definer
@@ -94,7 +94,7 @@ begin
 end;
 $function$;
 
-create or replace function public.restore_trip(p_trip_id uuid)
+create or replace function private.restore_trip(p_trip_id uuid)
 returns void
 language plpgsql
 security definer
@@ -135,6 +135,31 @@ begin
       updated_at = now()
   where id = p_trip_id;
 end;
+$function$;
+
+revoke all on function private.archive_trip(uuid) from public, anon;
+revoke all on function private.restore_trip(uuid) from public, anon;
+grant execute on function private.archive_trip(uuid) to authenticated;
+grant execute on function private.restore_trip(uuid) to authenticated;
+
+-- Expose only SECURITY INVOKER wrappers through PostgREST. The privileged
+-- implementations stay in the unexposed private schema and check auth.uid().
+create or replace function public.archive_trip(p_trip_id uuid)
+returns void
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.archive_trip(p_trip_id);
+$function$;
+
+create or replace function public.restore_trip(p_trip_id uuid)
+returns void
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.restore_trip(p_trip_id);
 $function$;
 
 revoke all on function public.archive_trip(uuid) from public, anon;
@@ -433,7 +458,7 @@ grant update (
 -- Trip deletion preparation also changes a protected lifecycle column, so
 -- execute it as a tightly scoped owner-checking function instead of granting
 -- authenticated users direct update access to deletion_started_at.
-create or replace function public.begin_trip_deletion(p_trip_id uuid)
+create or replace function private.begin_trip_deletion(p_trip_id uuid)
 returns void
 language plpgsql
 security definer
@@ -457,6 +482,18 @@ begin
     raise exception 'Only the active trip owner can prepare this trip for deletion.';
   end if;
 end;
+$function$;
+
+revoke all on function private.begin_trip_deletion(uuid) from public, anon;
+grant execute on function private.begin_trip_deletion(uuid) to authenticated;
+
+create or replace function public.begin_trip_deletion(p_trip_id uuid)
+returns void
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.begin_trip_deletion(p_trip_id);
 $function$;
 
 revoke all on function public.begin_trip_deletion(uuid) from public, anon;
