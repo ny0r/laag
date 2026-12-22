@@ -1124,6 +1124,7 @@ catch(error){showError(error,'Could not sign out. Please try again.');}
 finally{button.disabled=false;}
 });
 function render() {
+renderMobileTabbarState();
 if (!state.trip) { renderNoTrips(); return; }
 if (state.view==='overview') renderOverview();
 if (state.view==='itinerary') renderItinerary();
