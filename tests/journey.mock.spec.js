@@ -61,7 +61,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "    removeChannel: async () => ({}),",
     "    storage: { from: () => ({",
     "      async list(prefix) { const folder = prefix + '/'; return { data: tables.storageFiles.filter(f => f.path.startsWith(folder)).map(f => ({ name: f.name, metadata: f.metadata, created_at: f.created_at })), error: null }; },",
-    "      async upload(path, file) { if (tables.storageFiles.some(f => f.path === path)) return { error: { message: 'The resource already exists', status: 409 } }; const row = { path, name: path.split('/').pop(), metadata: { size: file.size }, created_at: new Date().toISOString() }; tables.storageFiles.push(row); return { data: row, error: null }; },",
+    "      async upload(path, file) { if (tables.storageFiles.some(f => f.path === path)) return { error: { message: 'The resource already exists', status: 409 } }; const row = { path, name: path.split('/').pop(), metadata: { size: file.size }, created_at: new Date().toISOString(), body: file }; tables.storageFiles.push(row); return { data: row, error: null }; },",
+    "      async download(path) { const file = tables.storageFiles.find(f => f.path === path); return file ? { data: file.body, error: null } : { data: null, error: { message: 'Object not found' } }; },",
     "      async remove(paths) { const requested = new Set(paths); tables.storageFiles = tables.storageFiles.filter(f => !requested.has(f.path)); return { data: [], error: null }; },",
     "      async createSignedUrl(path) { return { data: { signedUrl: 'https://signed.example.test/' + encodeURIComponent(path) }, error: null }; }",
     "    }) }",
@@ -161,11 +162,24 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(taskRow.locator("label button")).toHaveCount(0);
   await expect(taskRow.locator("button[data-delete-task]")).toHaveCount(1);
 
+  const legacyContent = "%PDF-1.4 mock flight ticket";
+  await page.evaluate(({ id, content }) => {
+    const body = new Blob([content], { type: "application/pdf" });
+    const name = "12345678-1234-1234-1234-123456789abc-flight-ticket.pdf";
+    window.__laagMockStore.storageFiles.push({
+      path: id + "/" + name,
+      name,
+      metadata: { size: body.size },
+      created_at: new Date().toISOString(),
+      body
+    });
+  }, { id: tripId, content: legacyContent });
+
   await page.locator('.nav-link[data-view="files"]').click();
   await expect(page.locator("#fileUploadForm")).toHaveCount(1);
   await expect(page.locator('#fileUploadForm input[type="file"]')).toHaveCount(1);
   await expect(page.locator("#mainContent input[type=file]")).toHaveCount(1);
-  const ticket = { name: "flight-ticket.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 mock flight ticket") };
+  const ticket = { name: "flight-ticket.pdf", mimeType: "application/pdf", buffer: Buffer.from(legacyContent) };
   await page.locator('#fileUploadForm input[type="file"]').setInputFiles(ticket);
   await page.getByRole("button", { name: "Upload file" }).click();
   await expect(page.locator(".file-card")).toHaveCount(1);
