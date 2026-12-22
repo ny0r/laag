@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase mock", async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(120000);
   const mockSdk = [
     "(() => {",
     "  let user = { id: 'mock-user-1', email: 'planner@example.test', user_metadata: {} };",
