@@ -33,7 +33,7 @@
         <form id="authForm" class="auth-form">
           <div class="field" id="displayNameField" hidden><label for="displayName">YOUR NAME</label><input id="displayName" type="text" autocomplete="name" placeholder="What should friends call you?"></div>
           <div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
-          <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></div>
+          <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></div>
           <button class="btn btn-primary btn-wide" id="authSubmit" type="submit">Sign in <span>↗</span></button>
         </form>
         <div class="auth-switch"><span id="authSwitchText">New to Laag?</span> <button id="authSwitch" class="text-button" type="button">Create an account</button></div>
@@ -153,7 +153,19 @@ $('authSubtitle').textContent = signup ? 'Create an account and bring your crew 
 $('authSubmit').innerHTML = signup ? 'Create account <span>↗</span>' : 'Sign in <span>↗</span>';
 $('authSwitchText').textContent = signup ? 'Already have an account?' : 'New to Laag?';
 $('authSwitch').textContent = signup ? 'Sign in' : 'Create an account';
-$('password').autocomplete = signup ? 'new-password' : 'current-password';
+const passwordInput = $('password');
+passwordInput.autocomplete = signup ? 'new-password' : 'current-password';
+if (signup) {
+  passwordInput.minLength = 12;
+  passwordInput.pattern = '(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{12,}';
+  passwordInput.title = 'Use at least 12 characters, including uppercase and lowercase letters, a number, and a symbol.';
+  passwordInput.placeholder = '12+ characters, with a number and symbol';
+} else {
+  passwordInput.removeAttribute('minlength');
+  passwordInput.removeAttribute('pattern');
+  passwordInput.removeAttribute('title');
+  passwordInput.placeholder = 'Enter your password';
+}
 }
 $('authSwitch').addEventListener('click', () => setAuthMode(!state.isSignup));
 $('authForm').addEventListener('submit', async (event) => {
