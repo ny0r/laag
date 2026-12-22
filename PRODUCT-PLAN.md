@@ -49,12 +49,26 @@ A responsive, private-by-default group trip workspace with email accounts, invit
 - Reports use the current RLS-filtered trip state and escape dynamic text before placing it into the report document.
 - No schema migration, new database permission, storage bucket, paid API, or runtime package was added.
 
+## Delivered V1.8 — repayment guidance and expense export
+
+- Added cent-accurate repayment suggestions with a prefilled confirmation form rather than automatic settlement writes.
+- Added formula-safe UTF-8 CSV export for expenses in the Shared expenses view.
+- Verified the build, security regression suite, and browser journey for suggestions and CSV contents.
+
+## Delivered V1.9 — trip archive and restore
+
+- Added owner-confirmed, reversible archive and restore for trip workspaces.
+- Added an Archived trips library and a read-only archived view for existing members.
+- Enforced archive restrictions in RLS and owner-checked RPCs, including content writes, invites, membership changes, voting, and comments.
+- Narrowed trip lifecycle write permissions so archive metadata can only be changed through the archive/restore functions; preserved secure trip deletion preparation.
+- Kept existing private trip files and records intact and readable to members while archived.
+
 ## Next milestones
 
-1. Expense settlement suggestions and data export controls.
-2. Invite revocation, member transfer, and trip archive.
-3. Authenticated multi-user end-to-end coverage for notifications, photo privacy, invite joins, private file access, and realtime updates.
-4. Accessibility and performance audit using real authenticated production journeys.
+1. Authenticated multi-user end-to-end coverage for owner, editor, viewer, non-member, archive and restore permissions.
+2. Member transfer and workspace ownership handover.
+3. Accessibility and performance audit using real authenticated production journeys.
+4. Export and privacy controls for long-term trip records.
 
 ## Security requirements
 
