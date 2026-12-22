@@ -940,7 +940,7 @@ const html='<form class="modal-form"><div class="field"><label>WHAT WAS IT FOR?<
 openModal(editing?'Edit shared expense':'Log a group expense','KEEP THE SPLIT TRANSPARENT',html,async form=>{
 const amount=Math.round(Number(form.get('amount'))*100)/100;
 const args={p_trip_id:state.trip.id,p_title:String(form.get('title')).trim(),p_amount:amount,p_category:String(form.get('category')||'Other'),p_paid_by_user_id:String(form.get('paid_by_user_id')),p_expense_date:form.get('expense_date')||today(),p_notes:String(form.get('notes')||'').trim()};
-const result=editing?await db.rpc('update_expense_with_equal_splits',{...args,p_expense_id:expense.id}):await db.rpc('create_expense_with_equal_splits',args);
+const result=editing?await db.rpc('update_expense_with_equal_splits',{p_expense_id:expense.id,p_title:args.p_title,p_amount:args.p_amount,p_category:args.p_category,p_paid_by_user_id:args.p_paid_by_user_id,p_expense_date:args.p_expense_date,p_notes:args.p_notes}):await db.rpc('create_expense_with_equal_splits',args);
 if(result.error)throw result.error;
 closeModal();await loadTripData({silent:true});toast(editing?'Expense and member shares updated.':'Expense and equal split saved.');
 });
@@ -994,13 +994,14 @@ const fields=Array.from({length:count},(_,index)=>{
 const value=editing?(existingOptions[index]?.label||''):'';
 return '<div class="field"><label>OPTION '+(index+1)+(index<2?'':' (OPTIONAL)')+'</label><input name="option'+(index+1)+'" maxlength="160" '+(index<2?'required':'')+' value="'+esc(value)+'" placeholder="'+(index===0?'Beachside restaurant':index===1?'Sunset cruise':'Another idea')+'"></div>';
 }).join('');
-const html='<form class="modal-form"><div class="field"><label>YOUR QUESTION</label><input name="question" required maxlength="240" value="'+esc(poll?.question||'')+'" placeholder="Where should we go for dinner?"></div>'+fields+'<p class="helper-note">Editing option names keeps existing votes attached to the same choices.</p><button class="btn btn-primary modal-submit" type="submit">'+(editing?'Save poll changes ↗':'Create poll ↗')+'</button></form>';
+const statusField=editing?'<div class="field"><label>VOTING STATUS</label><select name="is_closed"><option value="false" '+(!poll.is_closed?'selected':'')+'>Open for votes</option><option value="true" '+(poll.is_closed?'selected':'')+'>Closed</option></select></div>':'';
+const html='<form class="modal-form"><div class="field"><label>YOUR QUESTION</label><input name="question" required maxlength="240" value="'+esc(poll?.question||'')+'" placeholder="Where should we go for dinner?"></div>'+statusField+fields+'<p class="helper-note">Editing option names keeps existing votes attached to the same choices. An option that already has votes cannot be removed.</p><button class="btn btn-primary modal-submit" type="submit">'+(editing?'Save poll changes ↗':'Create poll ↗')+'</button></form>';
 openModal(editing?'Edit group poll':'Create a group poll','LET EVERYONE WEIGH IN',html,async form=>{
 const labels=[1,2,3,4].slice(0,count).map(n=>String(form.get('option'+n)||'').trim()).filter(Boolean);
 if(labels.length<2||labels.length>4)throw new Error('A poll needs between two and four options.');
 if(new Set(labels.map(value=>value.toLocaleLowerCase())).size!==labels.length)throw new Error('Poll options must be different from one another.');
 if(editing){
-const {error}=await db.rpc('update_poll_with_options',{p_poll_id:poll.id,p_trip_id:state.trip.id,p_question:String(form.get('question')).trim(),p_option_labels:labels});
+const {error}=await db.rpc('update_poll_with_options',{p_poll_id:poll.id,p_question:String(form.get('question')).trim(),p_is_closed:form.get('is_closed')==='true',p_option_labels:labels});
 if(error)throw error;
 }else{
 const {data,error}=await db.from('polls').insert({trip_id:state.trip.id,question:String(form.get('question')).trim(),created_by:state.user.id}).select().single();if(error)throw error;
