@@ -25,6 +25,17 @@ Owners and editors can reopen existing itinerary activities, expenses, checklist
 - The overview includes upcoming reservations and a recent activity feed.
 - A database audit trail records creates, edits, and removals for trip details, itinerary activities, expenses, checklists, reservations, polls, repayments, and comments. Only trip members can read it, and clients cannot alter history directly.
 
+## V1.4 smart calendar and routes
+
+- Added month, week and day calendar views for dated itinerary activities and non-cancelled reservations, with day-by-day details.
+- Owners and editors can drag itinerary activities to a different date. Laag checks the target day for time overlaps with other activities and reservations and asks before proceeding.
+- Reservation dates remain editable in the existing reservation editor; viewers can browse the calendar but cannot move or edit events.
+- Added day-route links to Google Maps with multi-stop waypoints using ordinary map URLs, without a paid Maps API key.
+- Added an RFC 5545 `.ics` export containing dated activities and non-cancelled reservations for import into calendar apps.
+- Calendar data comes from existing trip-scoped tables and RLS policies; V1.4 adds no database migration or paid backend dependency.
+
+Calendar times are exported as floating local times because trips do not yet store a destination time zone. Confirm the time zone in your calendar app when importing schedules for trips across time zones.
+
 ## Trip deletion
 
 Trip owners can permanently delete a trip from **Edit trip**. The owner must type the exact trip name to confirm. Laag first marks the trip as pending deletion (which blocks new file uploads), removes its private Storage files through the Storage API in batches, and then invokes an owner-only database function. Related trip records are removed by foreign-key cascades. If cleanup is interrupted, the trip remains available to the owner so deletion can be retried.
