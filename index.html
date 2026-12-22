@@ -41,7 +41,7 @@ button:focus-visible,.field input:focus-visible,.field select:focus-visible,.fie
 .delete-trip-status{min-height:16px;color:#9f3f36!important;font-weight:600}
 .btn-danger{background:#9d4038;color:#fff;border:1px solid #9d4038}
 .btn-danger:hover{background:#84342e}
-.btn{gap:9px}.btn .btn-plus{display:inline-flex;align-items:center;justify-content:center;flex:0 0 1em;width:1em;height:1em;line-height:1;font-size:1.15em;font-weight:800;vertical-align:middle;transform:translateY(-.02em)}.btn .btn-plus+span{margin-left:0}</style>
+.btn{gap:9px}.btn .btn-plus{display:inline-flex;align-items:center;justify-content:center;flex:0 0 1em;width:1em;height:1em;line-height:1;font-size:1.15em;font-weight:800;vertical-align:middle;transform:translateY(-.02em)}.btn .btn-plus+span{margin-left:0}.comment-actions{display:flex;gap:8px;margin-top:6px}.history-list{display:flex;flex-direction:column;gap:2px}.history-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border,#e7e4df);min-width:0}.history-item:last-child{border-bottom:0}.history-dot{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-soft,#f2f0ec);font-weight:800;color:var(--text-secondary,#76716b)}.history-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.history-copy b{font-size:13px;overflow-wrap:anywhere}.history-copy small{font-size:11px;color:var(--text-muted,#858078)}.history-item>strong{font-size:13px;white-space:nowrap}.history-actions{display:flex;gap:7px;flex-wrap:wrap}.history-actions .small-action{white-space:nowrap}</style>
 </head>
 <body>
   <div id="authScreen" class="auth-screen">
@@ -125,7 +125,7 @@ const state = {
 user: null, profile: null, trips: [], trip: null, role: null, members: [],
 view: 'overview', isSignup: false, isRecovery: false, channel: null, loading: false,
 itinerary: [], expenses: [], splits: [], settlements: [], tasks: [],
-reservations: [], polls: [], options: [], votes: [], comments: [], files: [], invites: []
+reservations: [], polls: [], options: [], votes: [], comments: [], activityEvents: [], files: [], invites: []
 };
 const views = ['overview','itinerary','expenses','checklists','reservations','decisions','files','crew'];
 let toastTimer = null;
@@ -394,7 +394,7 @@ const pollKey=state.polls.map(p=>p.id).sort().join('|');
 if(state.channel&&realtimeTripId===tripId&&realtimePollKey===pollKey)return;
 stopRealtime();
 const channel=db.channel(`Laag-trip-${tripId}`);
-const tripScoped=['trip_members','itinerary_items','expenses','checklist_items','reservations','polls','trip_comments'];
+const tripScoped=['trip_members','itinerary_items','expenses','checklist_items','reservations','polls','trip_comments','activity_events'];
 tripScoped.forEach(table=>channel.on('postgres_changes',{event:'*',schema:'public',table,filter:`trip_id=eq.${tripId}`},scheduleRefresh));
 state.polls.forEach(p=>{
 channel.on('postgres_changes',{event:'*',schema:'public',table:'poll_votes',filter:`poll_id=eq.${p.id}`},scheduleRefresh);
@@ -432,12 +432,13 @@ db.from('settlements').select('*').eq('trip_id',id).order('created_at',{ascendin
 db.from('checklist_items').select('*').eq('trip_id',id).order('created_at',{ascending:true}),
 db.from('reservations').select('*').eq('trip_id',id).order('start_at',{ascending:true,nullsFirst:false}),
 db.from('polls').select('*').eq('trip_id',id).order('created_at',{ascending:false}),
-db.from('trip_comments').select('*').eq('trip_id',id).order('created_at',{ascending:false}).limit(30)
+db.from('trip_comments').select('*').eq('trip_id',id).order('created_at',{ascending:false}).limit(30),
+db.from('activity_events').select('*').eq('trip_id',id).order('created_at',{ascending:false}).limit(20)
 ]);
 if(!isCurrent())return;
 const failed=queries.find(q=>q.error);
 if(failed?.error){setSyncStatus('error','Sync issue');throw failed.error;}
-const [members,itinerary,expenses,settlements,tasks,reservations,polls,comments]=queries.map(q=>q.data||[]);
+const [members,itinerary,expenses,settlements,tasks,reservations,polls,comments,activityEvents]=queries.map(q=>q.data||[]);
 const role=members.find(m=>m.user_id===userId)?.role||null;
 const userIds=[...new Set([...members.map(m=>m.user_id),...expenses.map(e=>e.paid_by_user_id),...tasks.map(t=>t.assigned_to).filter(Boolean)])];
 let nextMembers=members;
@@ -478,6 +479,7 @@ state.tasks=tasks;
 state.reservations=reservations;
 state.polls=polls;
 state.comments=comments;
+state.activityEvents=activityEvents;
 state.role=role;
 state.splits=splits;
 state.options=options;
@@ -508,6 +510,7 @@ state.polls=[];
 state.options=[];
 state.votes=[];
 state.comments=[];
+state.activityEvents=[];
 state.files=[];
 state.invites=[];
 state.view='overview';
@@ -574,39 +577,48 @@ balances[settlement.to_user_id]=(balances[settlement.to_user_id]||0)-Number(sett
 return balances;
 }
 function renderOverview() {
-const spent = state.expenses.reduce((n,e)=>n+Number(e.amount),0);
-const done = state.tasks.filter(t=>t.is_done).length;
-const nextActivities = state.itinerary.filter(a=>!a.activity_date||a.activity_date>=today()).slice(0,4);
-const budget = Number(state.trip.budget_amount||0);
-const pct = budget>0 ? Math.min(100,spent/budget*100) : 0;
-$('mainContent').innerHTML = `
-<div class="welcome-row"><div><div class="eyebrow">YOUR LITTLE TRAVEL HQ</div><h1>Let’s make this one count.</h1><p class="page-subtitle">Everything your crew needs, all in one place.</p></div><div class="welcome-actions">${isOwner()?'<button class="btn btn-outline" data-action="edit-trip">Edit trip</button>':''}${isOwner()?'<button class="btn btn-outline" data-action="invite">♧ Invite friends</button>':''}${canEdit()?'<button class="btn btn-primary" data-action="add-activity"><span class="btn-plus" aria-hidden="true">+</span> Add to itinerary</button>':''}</div></div>
-<section class="trip-hero"><div class="hero-copy"><div class="hero-overline">✦ THE CREW IS GOING PLACES</div><h2>${esc(state.trip.name)}</h2><div class="hero-destination">${esc(state.trip.destination||'Destination to be decided')} ${state.trip.description?`· ${esc(state.trip.description)}`:''}</div><div class="hero-dates"><span>◷ &nbsp;${esc(dateRange(state.trip))}</span><span>♧ &nbsp;${state.members.length} ${state.members.length===1?'traveler':'travelers'}</span></div></div><div class="hero-side">${avatarStack()}<small>${state.members.length} ${state.members.length===1?'person':'people'} on this trip</small></div></section>
+const spent=state.expenses.reduce((n,e)=>n+Number(e.amount),0);
+const done=state.tasks.filter(t=>t.is_done).length;
+const nextActivities=state.itinerary.filter(a=>!a.activity_date||a.activity_date>=today()).slice(0,4);
+const upcomingReservations=state.reservations.filter(r=>r.status!=='cancelled'&&(!r.start_at||new Date(r.start_at)>=new Date())).slice(0,3);
+const budget=Number(state.trip.budget_amount||0);
+const pct=budget>0?Math.min(100,spent/budget*100):0;
+$('mainContent').innerHTML=\`
+<div class="welcome-row"><div><div class="eyebrow">YOUR LITTLE TRAVEL HQ</div><h1>Let’s make this one count.</h1><p class="page-subtitle">Everything your crew needs, all in one place.</p></div><div class="welcome-actions">\${isOwner()?'<button class="btn btn-outline" data-action="edit-trip">Edit trip</button>':''}\${isOwner()?'<button class="btn btn-outline" data-action="invite">♧ Invite friends</button>':''}\${canEdit()?'<button class="btn btn-primary" data-action="add-activity"><span class="btn-plus" aria-hidden="true">+</span> Add to itinerary</button>':''}</div></div>
+<section class="trip-hero"><div class="hero-copy"><div class="hero-overline">✦ THE CREW IS GOING PLACES</div><h2>\${esc(state.trip.name)}</h2><div class="hero-destination">\${esc(state.trip.destination||'Destination to be decided')} \${state.trip.description?\`· \${esc(state.trip.description)}\`:''}</div><div class="hero-dates"><span>◷ &nbsp;\${esc(dateRange(state.trip))}</span><span>♧ &nbsp;\${state.members.length} \${state.members.length===1?'traveler':'travelers'}</span></div></div><div class="hero-side">\${avatarStack()}<small>\${state.members.length} \${state.members.length===1?'person':'people'} on this trip</small></div></section>
 <div class="stats-grid">
-<div class="stat-card"><div class="stat-top">TOTAL SPENT <span class="stat-icon">₱</span></div><div class="stat-value">${money(spent)}</div><div class="stat-note">${state.expenses.length} shared ${state.expenses.length===1?'expense':'expenses'}</div></div>
-<div class="stat-card"><div class="stat-top">TRIP BUDGET <span class="stat-icon">◫</span></div><div class="stat-value">${budget?money(budget):'Not set'}</div><div class="stat-note">${budget?`${Math.max(0,budget-spent).toLocaleString('en-PH')} remaining`:'Add a budget in trip details'}</div></div>
-<div class="stat-card"><div class="stat-top">PLANNED MOMENTS <span class="stat-icon">✦</span></div><div class="stat-value">${state.itinerary.length}</div><div class="stat-note">${state.itinerary.filter(a=>a.activity_date===today()).length} scheduled today</div></div>
-<div class="stat-card"><div class="stat-top">PREP PROGRESS <span class="stat-icon">☑</span></div><div class="stat-value">${state.tasks.length?Math.round(done/state.tasks.length*100):0}%</div><div class="stat-note">${done} of ${state.tasks.length} tasks completed</div></div>
+<div class="stat-card"><div class="stat-top">TOTAL SPENT <span class="stat-icon">₱</span></div><div class="stat-value">\${money(spent)}</div><div class="stat-note">\${state.expenses.length} shared \${state.expenses.length===1?'expense':'expenses'}</div></div>
+<div class="stat-card"><div class="stat-top">TRIP BUDGET <span class="stat-icon">◫</span></div><div class="stat-value">\${budget?money(budget):'Not set'}</div><div class="stat-note">\${budget?\`\${Math.max(0,budget-spent).toLocaleString('en-PH')} remaining\`:'Add a budget in trip details'}</div></div>
+<div class="stat-card"><div class="stat-top">PLANNED MOMENTS <span class="stat-icon">✦</span></div><div class="stat-value">\${state.itinerary.length}</div><div class="stat-note">\${state.itinerary.filter(a=>a.activity_date===today()).length} scheduled today</div></div>
+<div class="stat-card"><div class="stat-top">PREP PROGRESS <span class="stat-icon">☑</span></div><div class="stat-value">\${state.tasks.length?Math.round(done/state.tasks.length*100):0}%</div><div class="stat-note">\${done} of \${state.tasks.length} tasks completed</div></div>
 </div>
 <div class="content-grid">
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">THE GOOD STUFF</div><h3>Coming up on the itinerary</h3></div><button class="inline-link" data-action="view-itinerary">View itinerary ↗</button></div>
-${nextActivities.length?`<div class="activity-list">${nextActivities.map(a=>`<div class="activity-row"><div class="activity-time">${a.start_time?esc(a.start_time.slice(0,5)):'Time TBD'}<br><span>${esc(dateLabel(a.activity_date,{month:'short',day:'numeric'}))}</span></div><span class="timeline-dot"></span><div class="activity-detail"><b>${esc(a.title)}</b><p>${esc(a.location||a.notes||'Details to come')}</p></div><div class="activity-cost">${Number(a.cost)?money(a.cost):''}</div></div>`).join('')}</div>`:'<div class="empty-inline"><strong>No itinerary plans yet.</strong>Add the first activity and let the fun begin.</div>'}
+\${nextActivities.length?\`<div class="activity-list">\${nextActivities.map(a=>\`<div class="activity-row"><div class="activity-time">\${a.start_time?esc(a.start_time.slice(0,5)):'Time TBD'}<br><span>\${esc(dateLabel(a.activity_date,{month:'short',day:'numeric'}))}</span></div><span class="timeline-dot"></span><div class="activity-detail"><b>\${esc(a.title)}</b><p>\${esc(a.location||a.notes||'Details to come')}</p></div><div class="activity-cost">\${Number(a.cost)?money(a.cost):''}</div></div>\`).join('')}</div>\`:'<div class="empty-inline"><strong>No itinerary plans yet.</strong>Add the first activity and let the fun begin.</div>'}
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">YOUR TRAVEL CREW</div><h3>Who’s coming along</h3></div><button class="inline-link" data-action="view-crew">See all ↗</button></div>
-${state.members.slice(0,5).map(m=>`<div class="crew-mini"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="crew-text"><b>${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.role)}</small></span><span class="role-tag">${esc(m.role.toUpperCase())}</span></div>`).join('')||'<div class="empty-inline">Your crew will appear here.</div>'}
-<div class="section-gap"><div class="panel-heading"><div><div class="eyebrow small">BUDGET CHECK</div><h3>Trip spending</h3></div></div><div class="budget-line"><span>${money(spent)} spent</span><span>${budget?money(budget):'No budget set'}</span></div><div class="budget-bar"><i style="width:${pct}%"></i></div><div class="budget-line"><span>${budget?`${pct.toFixed(0)}% of budget used`:'Set a budget to track spending'}</span><span>${budget?money(Math.max(0,budget-spent))+' left':''}</span></div></div>
+\${state.members.slice(0,5).map(m=>\`<div class="crew-mini"><span class="avatar">\${esc(initials(m.profile?.display_name))}</span><span class="crew-text"><b>\${esc(m.profile?.display_name||'Traveler')}\${m.user_id===state.user.id?' (you)':''}</b><small>\${esc(m.role)}</small></span><span class="role-tag">\${esc(m.role.toUpperCase())}</span></div>\`).join('')||'<div class="empty-inline">Your crew will appear here.</div>'}
+<div class="section-gap"><div class="panel-heading"><div><div class="eyebrow small">BUDGET CHECK</div><h3>Trip spending</h3></div></div><div class="budget-line"><span>\${money(spent)} spent</span><span>\${budget?money(budget):'No budget set'}</span></div><div class="budget-bar"><i style="width:\${pct}%"></i></div><div class="budget-line"><span>\${budget?\`\${pct.toFixed(0)}% of budget used\`:'Set a budget to track spending'}</span><span>\${budget?money(Math.max(0,budget-spent))+' left':''}</span></div></div>
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">ONE LESS THING TO REMEMBER</div><h3>Trip checklist</h3></div><button class="inline-link" data-action="view-checklists">Open list ↗</button></div>
-${state.tasks.slice(0,5).map(t=>`<label class="task-line ${t.is_done?'done':''}"><input type="checkbox" data-task-toggle="${t.id}" ${t.is_done?'checked':''} ${canEdit()?'':'disabled'}><span>${esc(t.title)}</span><small>${t.is_done?'Done':'To do'}</small></label>`).join('')||'<div class="empty-inline">No tasks yet. Add a few before the trip.</div>'}
+\${state.tasks.slice(0,5).map(t=>\`<label class="task-line \${t.is_done?'done':''}"><input type="checkbox" data-task-toggle="\${t.id}" \${t.is_done?'checked':''} \${canEdit()?'':'disabled'}><span>\${esc(t.title)}</span><small>\${t.is_done?'Done':'To do'}</small></label>\`).join('')||'<div class="empty-inline">No tasks yet. Add a few before the trip.</div>'}
+</div>
+<div class="panel"><div class="panel-heading"><div><div class="eyebrow small">NEXT BOOKINGS</div><h3>Reservations coming up</h3></div><button class="inline-link" data-action="view-reservations">View all ↗</button></div>
+\${upcomingReservations.length?upcomingReservations.map(r=>\`<div class="history-item"><div class="history-dot">▣</div><div class="history-copy"><b>\${esc(r.title)}</b><small>\${r.start_at?esc(new Date(r.start_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):'Date to be confirmed'} · \${esc(r.status)}</small></div></div>\`).join(''):'<div class="empty-inline">No upcoming reservations yet.</div>'}
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">KEEP THE CONVERSATION HERE</div><h3>Trip notes</h3></div><span class="soft-tag">CREW SPACE</span></div>
-<div class="comment-list">${state.comments.slice(0,3).map(c=>`<div class="comment"><span class="avatar">${esc(initials(memberName(c.author_id)))}</span><div class="comment-body"><b>${esc(memberName(c.author_id))}</b><small>${esc(new Date(c.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small><p>${esc(c.body)}</p></div></div>`).join('')||'<div class="empty-inline">A place for updates, reminders and little ideas.</div>'}</div>
+<div class="comment-list">\${state.comments.slice(0,4).map(c=>\`<div class="comment"><span class="avatar">\${esc(initials(memberName(c.author_id)))}</span><div class="comment-body"><b>\${esc(memberName(c.author_id))}</b><small>\${esc(new Date(c.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small><p>\${esc(c.body)}</p>\${c.author_id===state.user.id||isOwner()?\`<div class="comment-actions"><button type="button" class="small-action" data-edit-comment="\${c.id}">Edit</button><button type="button" class="small-action" data-delete-comment="\${c.id}">Delete</button></div>\`:''}</div></div>\`).join('')||'<div class="empty-inline">A place for updates, reminders and little ideas.</div>'}</div>
 <form id="commentForm" class="comment-form"><input name="body" maxlength="2000" placeholder="Leave a note for the crew…" required><button type="submit">Send</button></form>
 </div>
-</div><div class="footer-note">Made for the memories, not the group chat. <span>✦</span></div>`;
+<div class="panel"><div class="panel-heading"><div><div class="eyebrow small">WORKSPACE HISTORY</div><h3>Recent activity</h3></div><span class="soft-tag">LIVE</span></div>
+\${state.activityEvents.slice(0,8).map(event=>\`<div class="history-item"><div class="history-dot">\${event.action==='created'?'+':event.action==='removed'?'−':'↻'}</div><div class="history-copy"><b>\${esc(event.summary)}</b><small>\${esc(event.actor_name||'Trip member')} · \${esc(new Date(event.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small></div></div>\`).join('')||'<div class="empty-inline">Trip changes will appear here as your crew updates the workspace.</div>'}
+</div>
+</div><div class="footer-note">Made for the memories, not the group chat. <span>✦</span></div>\`;
 bindCommonActions();
 bindTaskCheckboxes();
 $('commentForm').addEventListener('submit',submitComment);
+document.querySelectorAll('[data-edit-comment]').forEach(b=>b.addEventListener('click',()=>{const comment=state.comments.find(c=>c.id===b.dataset.editComment);if(comment)openCommentModal(comment);}));
+document.querySelectorAll('[data-delete-comment]').forEach(b=>b.addEventListener('click',()=>{const comment=state.comments.find(c=>c.id===b.dataset.deleteComment);if(comment)deleteComment(comment);}));
 }
 function renderItinerary() {
 const groups = new Map();
@@ -619,12 +631,15 @@ document.querySelectorAll('[data-delete-itinerary]').forEach(b=>b.addEventListen
 }
 function renderExpenses() {
 const spent=state.expenses.reduce((n,e)=>n+Number(e.amount),0),budget=Number(state.trip.budget_amount||0),balances=getBalances();
-$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">NO AWKWARD MATH LATER</div><h1>Shared expenses</h1><p class="page-subtitle">Track what everyone pays and keep the split transparent.</p></div><div class="view-actions">${canEdit()?'<button class="btn btn-primary" data-action="add-expense"><span class="btn-plus" aria-hidden="true">+</span> Add expense</button>':''}</div></div>
-<div class="money-grid"><div class="money-box"><small>TOTAL SPENT</small><strong>${money(spent)}</strong><span>${state.expenses.length} expense entries</span></div><div class="money-box"><small>TRIP BUDGET</small><strong>${budget?money(budget):'Not set'}</strong><span>${budget?money(Math.max(0,budget-spent))+' remaining':'Add a budget when editing trip details'}</span></div><div class="money-box"><small>YOUR NET BALANCE</small><strong class="${(balances[state.user.id]||0)>=0?'positive':'negative'}">${money(balances[state.user.id]||0)}</strong><span>${(balances[state.user.id]||0)>=0?'You are owed overall':'Your share is outstanding overall'}</span></div></div>
-<div class="content-grid"><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">THE BREAKDOWN</div><h3>Expense history</h3></div><span class="soft-tag">${state.expenses.length} entries</span></div>${state.expenses.length?`<div class="table-wrap"><table><thead><tr><th>EXPENSE</th><th>PAID BY</th><th>CATEGORY</th><th>DATE</th><th class="right">AMOUNT</th>${canEdit()?'<th>ACTIONS</th>':''}</tr></thead><tbody>${state.expenses.map(e=>`<tr><td><b>${esc(e.title)}</b><small>${esc(e.notes||'Shared expense')}</small></td><td>${esc(memberName(e.paid_by_user_id))}</td><td>${esc(e.category)}</td><td>${esc(dateLabel(e.expense_date,{month:'short',day:'numeric'}))}</td><td class="right">${money(e.amount)}</td>${canEdit()?`<td><button type="button" class="small-action" data-edit-expense="${e.id}">Edit</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<div class="empty-inline">No expenses yet. Log the first shared cost when someone pays.</div>'}</div>
-<div class="panel"><div class="panel-heading"><div><div class="eyebrow small">SETTLE UP</div><h3>Who's owed what</h3></div></div>${state.members.map(m=>{const v=balances[m.user_id]||0;return `<div class="balance-row"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="balance-name">${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</span><strong class="${v>=0?'positive':'negative'}">${v>=0?'+':'−'}${money(Math.abs(v))}</strong></div>`;}).join('')||'<div class="empty-inline">Balances appear after an expense is added.</div>'}<p class="subtle-note">Amounts use an equal split among current trip members. Net balances include recorded repayments.</p>${canEdit()?'<button class="btn btn-outline btn-small" data-action="settlement"><span class="btn-plus" aria-hidden="true">+</span> Record repayment</button>':''}</div></div>`;
+$('mainContent').innerHTML = \`<div class="view-header"><div><div class="eyebrow">NO AWKWARD MATH LATER</div><h1>Shared expenses</h1><p class="page-subtitle">Track what everyone pays and keep the split transparent.</p></div><div class="view-actions">\${canEdit()?'<button class="btn btn-primary" data-action="add-expense"><span class="btn-plus" aria-hidden="true">+</span> Add expense</button>':''}</div></div>
+<div class="money-grid"><div class="money-box"><small>TOTAL SPENT</small><strong>\${money(spent)}</strong><span>\${state.expenses.length} expense entries</span></div><div class="money-box"><small>TRIP BUDGET</small><strong>\${budget?money(budget):'Not set'}</strong><span>\${budget?money(Math.max(0,budget-spent))+' remaining':'Add a budget when editing trip details'}</span></div><div class="money-box"><small>YOUR NET BALANCE</small><strong class="\${(balances[state.user.id]||0)>=0?'positive':'negative'}">\${money(balances[state.user.id]||0)}</strong><span>\${(balances[state.user.id]||0)>=0?'You are owed overall':'Your share is outstanding overall'}</span></div></div>
+<div class="content-grid"><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">THE BREAKDOWN</div><h3>Expense history</h3></div><span class="soft-tag">\${state.expenses.length} entries</span></div>\${state.expenses.length?\`<div class="table-wrap"><table><thead><tr><th>EXPENSE</th><th>PAID BY</th><th>CATEGORY</th><th>DATE</th><th class="right">AMOUNT</th>\${canEdit()?'<th>ACTIONS</th>':''}</tr></thead><tbody>\${state.expenses.map(e=>\`<tr><td><b>\${esc(e.title)}</b><small>\${esc(e.notes||'Shared expense')}</small></td><td>\${esc(memberName(e.paid_by_user_id))}</td><td>\${esc(e.category)}</td><td>\${esc(dateLabel(e.expense_date,{month:'short',day:'numeric'}))}</td><td class="right">\${money(e.amount)}</td>\${canEdit()?\`<td><button type="button" class="small-action" data-edit-expense="\${e.id}">Edit</button></td>\`:''}</tr>\`).join('')}</tbody></table></div>\`:'<div class="empty-inline">No expenses yet. Log the first shared cost when someone pays.</div>'}</div>
+<div class="panel"><div class="panel-heading"><div><div class="eyebrow small">SETTLE UP</div><h3>Who's owed what</h3></div></div>\${state.members.map(m=>{const v=balances[m.user_id]||0;return \`<div class="balance-row"><span class="avatar">\${esc(initials(m.profile?.display_name))}</span><span class="balance-name">\${esc(m.profile?.display_name||'Traveler')}\${m.user_id===state.user.id?' (you)':''}</span><strong class="\${v>=0?'positive':'negative'}">\${v>=0?'+':'−'}\${money(Math.abs(v))}</strong></div>\`;}).join('')||'<div class="empty-inline">Balances appear after an expense is added.</div>'}<p class="subtle-note">Amounts use an equal split among current trip members. Net balances include recorded repayments.</p>\${canEdit()?'<button class="btn btn-outline btn-small" data-action="settlement"><span class="btn-plus" aria-hidden="true">+</span> Record repayment</button>':''}</div></div>
+<div class="panel section-gap"><div class="panel-heading"><div><div class="eyebrow small">PAYMENT RECORDS</div><h3>Repayment history</h3></div><span class="soft-tag">\${state.settlements.length} records</span></div>\${state.settlements.length?\`<div class="history-list">\${state.settlements.map(s=>\`<div class="history-item"><div class="history-dot">↔</div><div class="history-copy"><b>\${esc(memberName(s.from_user_id))} paid \${esc(memberName(s.to_user_id))}</b><small>\${s.settled_at?esc(new Date(s.settled_at).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})):'Date not recorded'}</small></div><strong>\${money(s.amount)}</strong><div class="history-actions">\${canEdit()&&s.created_by===state.user.id?\`<button type="button" class="small-action" data-edit-settlement="\${s.id}">Edit</button>\`:''}\${canEdit()?\`<button type="button" class="small-action" data-delete-settlement="\${s.id}">Remove</button>\`:''}</div></div>\`).join('')}</div>\`:'<div class="empty-inline">No repayments recorded yet. When someone pays another traveler back, it will appear here.</div>'}</div>\`;
 bindCommonActions();
 document.querySelectorAll('[data-edit-expense]').forEach(b=>b.addEventListener('click',()=>{const expense=state.expenses.find(e=>e.id===b.dataset.editExpense);if(expense)openExpenseModal(expense);}));
+document.querySelectorAll('[data-edit-settlement]').forEach(b=>b.addEventListener('click',()=>{const settlement=state.settlements.find(s=>s.id===b.dataset.editSettlement);if(settlement)openSettlementModal(settlement);}));
+document.querySelectorAll('[data-delete-settlement]').forEach(b=>b.addEventListener('click',()=>deleteRow('settlements',b.dataset.deleteSettlement)));
 }
 function renderChecklists() {
 const groups = [...new Set(state.tasks.map(t=>t.list_name||'Before you go'))];
@@ -898,6 +913,7 @@ state.polls=[];
 state.options=[];
 state.votes=[];
 state.comments=[];
+state.activityEvents=[];
 state.files=[];
 state.invites=[];
 closeModal();
@@ -1010,16 +1026,28 @@ const {error:optionError}=await db.from('poll_options').insert(labels.map(label=
 closeModal();await loadTripData({silent:true});toast(editing?'Poll and options updated.':'Poll is ready for the crew.');
 });
 }
-function openSettlementModal() {
+function openSettlementModal(settlement=null) {
+if(!canEdit())return;
+if(state.members.length<2){toast('Invite another traveler before recording a repayment.');return;}
+const editing=!!settlement;
 const balances=getBalances();
 const debtors=state.members.filter(m=>(balances[m.user_id]||0)<-.01);
 const creditors=state.members.filter(m=>(balances[m.user_id]||0)>.01);
-if(!debtors.length||!creditors.length){toast('There are no outstanding balances to settle yet.');return;}
-openModal('Record a repayment','KEEP THE BALANCES UP TO DATE',`<form class="modal-form"><div class="field"><label>PAID BY</label><select name="from_user_id">${debtors.map(m=>`<option value="${m.user_id}">${esc(m.profile?.display_name||'Traveler')}</option>`).join('')}</select></div><div class="field"><label>PAID TO</label><select name="to_user_id">${creditors.map(m=>`<option value="${m.user_id}">${esc(m.profile?.display_name||'Traveler')}</option>`).join('')}</select></div><div class="field"><label>AMOUNT (${esc(state.trip.currency_code)})</label><input type="number" name="amount" min="0.01" step="0.01" required placeholder="0.00"></div><p class="helper-note">This records a repayment between two trip members and adjusts their net balances.</p><button class="btn btn-primary modal-submit" type="submit">Save repayment ↗</button></form>`,async form=>{
-const from=form.get('from_user_id'),to=form.get('to_user_id'),amount=Number(form.get('amount'));
+if(!editing&&(!debtors.length||!creditors.length)){toast('There are no outstanding balances to settle yet.');return;}
+const people=state.members.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
+const fromOptions=editing?people:debtors.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
+const toOptions=editing?people:creditors.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.profile?.display_name||'Traveler')+'</option>').join('');
+const localDateTime=value=>{const date=value?new Date(value):new Date();return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);};
+const html='<form class="modal-form"><div class="field"><label>PAID BY</label><select name="from_user_id" required>'+fromOptions+'</select></div><div class="field"><label>PAID TO</label><select name="to_user_id" required>'+toOptions+'</select></div><div class="form-row"><div class="field"><label>AMOUNT ('+esc(state.trip.currency_code)+')</label><input type="number" name="amount" min="0.01" step="0.01" required value="'+(settlement?.amount??'')+'" placeholder="0.00"></div><div class="field"><label>DATE / TIME</label><input type="datetime-local" name="settled_at" required value="'+localDateTime(settlement?.settled_at)+'"></div></div><p class="helper-note">Repayments update the trip’s net balances. Only the person who recorded a repayment can edit it; owners and editors can remove incorrect records.</p><button class="btn btn-primary modal-submit" type="submit">'+(editing?'Save repayment changes ↗':'Save repayment ↗')+'</button></form>';
+openModal(editing?'Edit repayment':'Record a repayment','KEEP THE BALANCES UP TO DATE',html,async form=>{
+const from=String(form.get('from_user_id')),to=String(form.get('to_user_id')),amount=Math.round(Number(form.get('amount'))*100)/100;
 if(from===to)throw new Error('Choose two different people.');
-const {error}=await db.from('settlements').insert({trip_id:state.trip.id,from_user_id:from,to_user_id:to,amount,settled_at:new Date().toISOString(),created_by:state.user.id});if(error)throw error;
-closeModal();await loadTripData({silent:true});toast('Repayment recorded.');
+if(!Number.isFinite(amount)||amount<=0)throw new Error('Enter a repayment amount greater than zero.');
+const settledAt=new Date(form.get('settled_at')).toISOString();
+const payload={from_user_id:from,to_user_id:to,amount,settled_at:settledAt};
+const result=editing?await db.from('settlements').update(payload).eq('id',settlement.id).eq('trip_id',state.trip.id).select('id').single():await db.from('settlements').insert({...payload,trip_id:state.trip.id,created_by:state.user.id}).select('id').single();
+if(result.error)throw result.error;
+closeModal();await loadTripData({silent:true});toast(editing?'Repayment updated.':'Repayment recorded.');
 });
 }
 async function openInviteModal() {
@@ -1053,9 +1081,26 @@ if(state.view==='crew')await loadOwnerInvites(tripId);
 finally{if(!button.disabled)setBusy(button,false);}
 });
 }
+function openCommentModal(comment) {
+if(!comment||!(comment.author_id===state.user.id||isOwner()))return;
+const html='<form class="modal-form"><div class="field"><label>TRIP NOTE</label><textarea name="body" maxlength="2000" rows="4" required>'+esc(comment.body)+'</textarea></div><p class="helper-note">The original author is preserved and the updated note remains visible to trip members.</p><button class="btn btn-primary modal-submit" type="submit">Save note ↗</button></form>';
+openModal('Edit trip note','KEEP THE CREW IN THE LOOP',html,async form=>{
+const body=String(form.get('body')||'').trim();
+if(!body)throw new Error('Write a note before saving.');
+const {error}=await db.from('trip_comments').update({body}).eq('id',comment.id).eq('trip_id',state.trip.id).select('id').single();
+if(error)throw error;
+closeModal();await loadTripData({silent:true});toast('Trip note updated.');
+});
+}
+async function deleteComment(comment) {
+if(!comment||!(comment.author_id===state.user.id||isOwner()))return;
+if(!confirm('Delete this trip note? This cannot be undone.'))return;
+try{const {error}=await db.from('trip_comments').delete().eq('id',comment.id).eq('trip_id',state.trip.id);if(error)throw error;toast('Trip note deleted.');await loadTripData({silent:true});}
+catch(error){showError(error,'Could not delete this trip note.');}
+}
 async function submitComment(event) {
 event.preventDefault();const input=event.currentTarget.elements.body;const body=input.value.trim();if(!body)return;
-try{const {error}=await db.from('trip_comments').insert({trip_id:state.trip.id,body,author_id:state.user.id});if(error)throw error;input.value='';await loadTripData({silent:true});}
+try{const {error}=await db.from('trip_comments').insert({trip_id:state.trip.id,body,author_id:state.user.id});if(error)throw error;input.value='';await loadTripData({silent:true});toast('Note shared with the crew.');}
 catch(error){showError(error,'Could not post your note.');}
 }
 async function deleteRow(table,id) {
