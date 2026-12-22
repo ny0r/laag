@@ -47,6 +47,8 @@ test('reminders are per-member, de-duplicated and checked on return or while the
   assert.ok(migration.includes('unique (recipient_id, reminder_key)'));
   assert.ok(migration.includes('create policy trip_notifications_insert_own_reminder'));
   assert.ok(app.includes('async function syncUpcomingReminders()'));
+  assert.ok(app.includes(".in('trip_id',tripIds)"));
+  assert.ok(app.includes('preferenceByTrip[trip.id]'));
   assert.ok(app.includes("error.code!=='23505'"));
   assert.ok(app.includes("document.addEventListener('visibilitychange'"));
   assert.ok(app.includes('},15*60*1000)'));
