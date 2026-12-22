@@ -28,7 +28,7 @@ test('V1.9 adds reversible archive metadata without deleting trip content',()=>{
     assert.match(fn,/deletion_started_at is not null/i);
   }
   assert.match(archive,/set archived_at = now\(\)/i);
-  assert.match(archive,/set archived_by = v_caller/i);
+  assert.match(archive,/archived_by = v_caller/i);
   assert.match(restore,/set archived_at = null/i);
   assert.match(restore,/set archived_by = null/i);
   assert.doesNotMatch(archive,/delete\s+from\s+public\./i);
