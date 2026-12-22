@@ -11,7 +11,7 @@ A responsive, private-by-default group trip workspace with email accounts, invit
 3. Calendar export (ICS) and map directions for itinerary items.
 4. Expense settlement suggestions and exportable budget summaries.
 5. Invite revocation, member transfer, trip archive, and data export controls.
-6. Automated end-to-end tests for sign-in, invites, role boundaries, expense splits, file access, and realtime updates.
+6. Expand the initial browser smoke suite into authenticated end-to-end coverage for sign-up/sign-in, invite joins, role boundaries, expense splits, private file access, and realtime updates. The initial CI suite now checks auth-screen behavior, mobile layout, JavaScript startup, production response, and security headers.
 
 ## Security requirements
 
