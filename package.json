@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.mjs",
     "serve": "node scripts/serve.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:security": "node --test tests/security-policy-contract.test.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"
