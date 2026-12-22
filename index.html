@@ -851,7 +851,7 @@ weekGridStart.setDate(weekGridStart.getDate()-weekGridStart.getDay());
 const gridStart=calendarMode==='month'?monthGridStart:calendarMode==='week'?weekGridStart:new Date(selectedDate);
 const dayCount=calendarMode==='month'?42:calendarMode==='week'?7:1;
 const rangeEnd=new Date(gridStart);rangeEnd.setDate(gridStart.getDate()+dayCount-1);
-const rangeStartKey=calendarDateKey(gridStart),rangeEndKey=calendarDateKey(rangeEnd);
+const rangeStartKey=calendarMode==='month'?calendarDateKey(monthStart):calendarDateKey(gridStart),rangeEndKey=calendarMode==='month'?calendarDateKey(monthEnd):calendarDateKey(rangeEnd);
 const eventList=calendarEvents();
 const selectedEvents=eventList.filter(event=>calendarEventOccursOn(event,calendarSelectedDate));
 const days=Array.from({length:dayCount},(_,index)=>{
