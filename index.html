@@ -1821,13 +1821,13 @@ const uploadForm=canEdit()
 '<button class="btn btn-primary" id="uploadMemoryPhotos" type="submit" disabled>Upload photos</button></div>'+
 '<p id="memoryUploadStatus" class="memory-upload-status" role="status" aria-live="polite"></p></form></section>'
 :'<p class="memory-viewer-note">You can browse shared memories. Owners and editors can add or manage photos.</p>';
-$('mainContent').innerHTML=
-'<div class="view-header memories-page-header"><div><div class="eyebrow">THE MOMENTS WORTH KEEPING</div><h1>Trip memories</h1><p class="page-subtitle">A shared album for the little moments and big adventures.</p></div><div class="memory-total">'+photos.length+' '+(photos.length===1?'memory':'memories')+'</div></div>'+
+paintMain('<div class="view-header memories-page-header"><div><div class="eyebrow">THE MOMENTS WORTH KEEPING</div><h1>Trip memories</h1><p class="page-subtitle">A shared album for the little moments and big adventures.</p></div><div class="memory-total">'+photos.length+' '+(photos.length===1?'memory':'memories')+'</div></div>'+
 uploadForm+
-(sections||'<section class="memory-empty-state"><span class="memory-empty-icon" aria-hidden="true">▧</span><h2>No memories yet</h2><p>Start a shared photo album for this trip. Add a few favorite moments and let the timeline grow with your crew.</p></section>');
+(sections||'<section class="memory-empty-state"><span class="memory-empty-icon" aria-hidden="true">▧</span><h2>No memories yet</h2><p>Start a shared photo album for this trip. Add a few favorite moments and let the timeline grow with your crew.</p></section>'));
 bindCommonActions();
 const form=$('memoriesUploadForm');
-if(form){
+if(form&&!form.dataset.bound){
+form.dataset.bound='true';
 const input=$('memoryPhotoFiles'),button=$('uploadMemoryPhotos'),status=$('memoryUploadStatus');
 input.addEventListener('change',()=>{
 const count=input.files?.length||0;
