@@ -98,6 +98,52 @@ button:focus-visible,.field input:focus-visible,.field select:focus-visible,.fie
 .calendar-grid.mode-day .calendar-day{min-height:220px;padding:14px}
 .calendar-grid.mode-day .calendar-event-chip{font-size:11px;padding:6px 8px}
 @media(max-width:600px){.calendar-grid.mode-week .calendar-day{min-height:120px}.calendar-grid.mode-day .calendar-day{min-height:180px}}
+
+/* V1.5 private in-app notifications */
+.topbar-right{position:relative}
+.notification-wrap{position:relative;display:flex;align-items:center}
+.notification-toggle{position:relative;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#4f6659;display:grid;place-items:center;font-size:16px;cursor:pointer}
+.notification-toggle:hover{background:#f7faf6;border-color:#cbd9ce}
+.notification-count{position:absolute;top:-6px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#b75f4f;color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.notification-count[hidden]{display:none}
+.notification-panel{position:absolute;right:0;top:calc(100% + 12px);z-index:50;width:min(390px,calc(100vw - 30px));max-height:min(620px,75vh);overflow:hidden;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 55px rgba(28,42,33,.16)}
+.notification-panel[hidden]{display:none}
+.notification-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;border-bottom:1px solid var(--line);background:#fff}
+.notification-panel-head>div:first-child{display:grid;gap:3px}
+.notification-panel-head b{font-size:14px;color:var(--ink)}
+.notification-panel-head small{font-size:10px;color:var(--muted)}
+.notification-panel-actions{display:flex;align-items:center;gap:8px}
+.notification-close{width:28px;height:28px;border:0;border-radius:8px;background:#f5f6f3;color:#6b776f;font-size:19px;cursor:pointer}
+.notification-mark-all-row{display:flex;justify-content:flex-end;padding:8px 14px 0}
+.notification-list{overflow:auto;overscroll-behavior:contain;max-height:500px;padding:4px 12px 12px}
+.notification-item{width:100%;display:flex;align-items:flex-start;gap:10px;padding:12px 7px;text-align:left;border:0;border-bottom:1px solid #eef0eb;background:#fff;cursor:pointer}
+.notification-item:hover{background:#fafbf8}
+.notification-item.unread{background:#f7faf6}
+.notification-item-dot{width:8px;height:8px;flex:0 0 8px;margin-top:5px;border-radius:50%;background:#7caa87}
+.notification-item-dot.reminder{background:#c68c5b}
+.notification-item-copy{display:grid;gap:4px;min-width:0;flex:1}
+.notification-item-copy b{font-size:11px;color:var(--ink);line-height:1.4}
+.notification-item-copy>span{font-size:10px;color:#67756c;line-height:1.45;overflow-wrap:anywhere}
+.notification-item-copy small{font-size:9px;color:#98a29b}
+.notification-unread-mark{width:6px;height:6px;border-radius:50%;background:#5d9270;flex:0 0 6px;margin-top:5px}
+.notification-empty{min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#8b978e;text-align:center;padding:24px}
+.notification-empty>span{font-size:22px;color:#c88c64}
+.notification-empty b{font-size:12px;color:#58695e}
+.notification-empty small{font-size:10px;max-width:230px;line-height:1.5}
+.notification-preferences-form{overflow:auto;padding:14px 16px 16px;display:grid;gap:3px}
+.notification-settings-title{font-size:9px;font-weight:800;letter-spacing:1.1px;color:#9ba49d;margin:14px 0 4px}
+.notification-setting{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:9px 0;border-bottom:1px solid #f0f1ed;font-size:11px;color:#53635a}
+.notification-setting-strong{align-items:flex-start}
+.notification-setting span{display:grid;gap:3px}
+.notification-setting b{font-size:11px;color:#46594d}
+.notification-setting small{font-size:9px;color:#929d95;line-height:1.4;max-width:235px}
+.notification-setting input{width:16px;height:16px;accent-color:#527c5f;flex:0 0 16px;margin:1px 0 0}
+.notification-reminder-days{display:grid;gap:7px;padding:10px 0;color:#5c6c61;font-size:10px}
+.notification-reminder-days select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font-size:11px}
+.notification-preference-actions{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.notification-preference-actions .btn{white-space:nowrap}
+@media(max-width:800px){.notification-panel{right:-48px;top:calc(100% + 10px)}.topbar-right{gap:10px}}
+@media(max-width:440px){.notification-panel{right:-6px;width:min(360px,calc(100vw - 24px));max-height:72vh}.notification-panel-head{padding:13px}.notification-preferences-form{padding:12px}}
 </style>
 </head>
 <body>
@@ -156,7 +202,7 @@ button:focus-visible,.field input:focus-visible,.field select:focus-visible,.fie
       <header class="topbar">
         <button id="mobileMenu" class="icon-button mobile-menu" aria-label="Open navigation">☰</button>
         <div class="breadcrumb"><span>MY SPACE</span><i>/</i><b id="breadcrumbTrip">All trips</b></div>
-        <div class="topbar-right"><span class="sync-status" id="syncStatus" data-state="connecting" role="status" aria-live="polite"><i></i><span id="syncStatusText">Connecting…</span></span><button id="topCreateTrip" class="btn btn-dark btn-small"><span class="btn-plus" aria-hidden="true">+</span> New trip</button></div>
+        <div class="topbar-right"><div class="notification-wrap"><button id="notificationToggle" class="notification-toggle" type="button" aria-label="Notifications" aria-expanded="false"><span aria-hidden="true">🔔</span><span id="notificationCount" class="notification-count" hidden>0</span></button><section id="notificationPanel" class="notification-panel" aria-label="Notifications" hidden></section></div><span class="sync-status" id="syncStatus" data-state="connecting" role="status" aria-live="polite"><i></i><span id="syncStatusText">Connecting…</span></span><button id="topCreateTrip" class="btn btn-dark btn-small"><span class="btn-plus" aria-hidden="true">+</span> New trip</button></div>
       </header>
       <div id="mainContent" class="main-content"></div>
     </main>
@@ -183,7 +229,7 @@ const state = {
 user: null, profile: null, trips: [], trip: null, role: null, members: [],
 view: 'overview', isSignup: false, isRecovery: false, channel: null, loading: false,
 itinerary: [], expenses: [], splits: [], settlements: [], tasks: [],
-reservations: [], polls: [], options: [], votes: [], comments: [], activityEvents: [], files: [], invites: []
+reservations: [], polls: [], options: [], votes: [], comments: [], activityEvents: [], files: [], invites: [], notifications: [], notificationPreferences: null, notificationChannel: null, notificationPanelOpen: false, notificationPanelMode: 'inbox'
 };
 const views = ['overview','itinerary','calendar','expenses','checklists','reservations','decisions','files','crew'];
 let calendarCursor = new Date();
@@ -225,6 +271,256 @@ $('toast').classList.add('show');
 clearTimeout(toastTimer);
 toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2800);
 }
+const defaultNotificationPreferences = () => ({
+  muted:false, plans:true, reservations:true, expenses:true, checklists:true,
+  polls:true, comments:true, repayments:true, reminders:true,
+  reminder_days_before:1, _saved:false
+});
+let notificationRealtimeUserId = null;
+let reminderSyncBusy = false;
+function updateNotificationBell() {
+  const button=$('notificationToggle'),count=$('notificationCount');
+  if(!button||!count)return;
+  const unread=state.notifications.filter(item=>!item.read_at).length;
+  count.textContent=unread>99?'99+':String(unread);
+  count.hidden=unread===0;
+  button.setAttribute('aria-label',unread?('Notifications, '+unread+' unread'):'Notifications');
+  button.setAttribute('aria-expanded',String(state.notificationPanelOpen));
+}
+async function loadNotifications() {
+  if(!state.user)return;
+  const {data,error}=await db.from('trip_notifications')
+    .select('id,trip_id,recipient_id,notification_kind,category,activity_event_id,reminder_key,title,body,read_at,created_at')
+    .eq('recipient_id',state.user.id).order('created_at',{ascending:false}).limit(40);
+  if(error)throw error;
+  state.notifications=data||[];
+  updateNotificationBell();
+  if(state.notificationPanelOpen)renderNotificationPanel();
+}
+function subscribeNotificationRealtime() {
+  if(!state.user)return;
+  if(state.notificationChannel&&notificationRealtimeUserId===state.user.id)return;
+  if(state.notificationChannel)db.removeChannel(state.notificationChannel);
+  const userId=state.user.id;
+  state.notificationChannel=db.channel('Laag-user-notifications-'+userId)
+    .on('postgres_changes',{event:'*',schema:'public',table:'trip_notifications',filter:'recipient_id=eq.'+userId},()=>{
+      loadNotifications().catch(error=>console.warn('Notification refresh failed',error));
+    }).subscribe();
+  notificationRealtimeUserId=userId;
+}
+async function loadNotificationPreferences(tripId) {
+  if(!state.user||!tripId){state.notificationPreferences=null;return;}
+  const {data,error}=await db.from('notification_preferences').select('*')
+    .eq('trip_id',tripId).eq('user_id',state.user.id).maybeSingle();
+  if(error)throw error;
+  state.notificationPreferences={...defaultNotificationPreferences(),...(data||{}),_saved:!!data};
+}
+function notificationRelativeTime(value) {
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime()))return '';
+  const seconds=Math.max(0,Math.floor((Date.now()-date.getTime())/1000));
+  if(seconds<60)return 'Just now';
+  if(seconds<3600)return Math.floor(seconds/60)+'m ago';
+  if(seconds<86400)return Math.floor(seconds/3600)+'h ago';
+  if(seconds<604800)return Math.floor(seconds/86400)+'d ago';
+  return date.toLocaleDateString('en-PH',{month:'short',day:'numeric'});
+}
+function notificationTripName(tripId) {
+  return state.trips.find(trip=>trip.id===tripId)?.name || (state.trip?.id===tripId?state.trip.name:'Shared trip');
+}
+function notificationPreferenceLabel(key) {
+  return ({plans:'Itinerary and trip changes',reservations:'Reservations and bookings',expenses:'Shared expenses',checklists:'Checklist updates',polls:'Group polls',comments:'Trip notes',repayments:'Repayments'})[key]||key;
+}
+function renderNotificationPanel() {
+  const panel=$('notificationPanel');
+  if(!panel)return;
+  panel.hidden=!state.notificationPanelOpen;
+  updateNotificationBell();
+  if(panel.hidden)return;
+  if(state.notificationPanelMode==='preferences') {
+    if(!state.trip) {
+      panel.innerHTML='<div class="notification-panel-head"><div><b>Notification preferences</b><small>Select a trip to change its settings.</small></div><button type="button" class="notification-close" id="notificationClose" aria-label="Close notifications">×</button></div><p class="notification-empty">Create or join a trip before configuring notifications.</p>';
+      $('notificationClose').addEventListener('click',closeNotificationPanel);
+      return;
+    }
+    const pref={...defaultNotificationPreferences(),...(state.notificationPreferences||{})};
+    const categories=['plans','reservations','expenses','checklists','polls','comments','repayments'];
+    const categoryFields=categories.map(key=>'<label class="notification-setting"><span>'+notificationPreferenceLabel(key)+'</span><input type="checkbox" data-notification-pref="'+key+'" '+(pref[key]?'checked':'')+'></label>').join('');
+    const dayOptions=[0,1,2,3,5,7,14].map(value=>'<option value="'+value+'" '+(Number(pref.reminder_days_before)===value?'selected':'')+'>'+(value===0?'Same day':value+' day'+(value===1?'':'s')+' before')+'</option>').join('');
+    panel.innerHTML='<div class="notification-panel-head"><div><b>Notification preferences</b><small>'+esc(state.trip.name)+'</small></div><button type="button" class="notification-close" id="notificationClose" aria-label="Close notifications">×</button></div>'+
+      '<form id="notificationPreferencesForm" class="notification-preferences-form">'+
+      '<label class="notification-setting notification-setting-strong"><span><b>Mute this trip</b><small>Pause activity alerts and reminders for this trip.</small></span><input type="checkbox" data-notification-pref="muted" '+(pref.muted?'checked':'')+'></label>'+
+      '<div class="notification-settings-title">ACTIVITY UPDATES</div>'+categoryFields+
+      '<div class="notification-settings-title">REMINDERS</div>'+
+      '<label class="notification-setting notification-setting-strong"><span><b>Upcoming trip reminders</b><small>In-app reminders for activities, bookings and trip start.</small></span><input type="checkbox" data-notification-pref="reminders" '+(pref.reminders?'checked':'')+'></label>'+
+      '<label class="notification-reminder-days"><span>Remind me this many days ahead</span><select name="reminder_days_before">'+dayOptions+'</select></label>'+
+      '<div class="notification-preference-actions"><button type="button" class="small-action" id="notificationBack">Back to inbox</button><button type="submit" class="btn btn-primary btn-small" id="saveNotificationPreferences">Save preferences</button></div></form>';
+    $('notificationClose').addEventListener('click',closeNotificationPanel);
+    $('notificationBack').addEventListener('click',()=>{state.notificationPanelMode='inbox';renderNotificationPanel();});
+    $('notificationPreferencesForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      saveNotificationPreferences(event.currentTarget).catch(error=>showError(error,'Could not save notification preferences.'));
+    });
+    return;
+  }
+  const unread=state.notifications.filter(item=>!item.read_at).length;
+  const rows=state.notifications.length?state.notifications.map(item=>{
+    const tripName=notificationTripName(item.trip_id);
+    return '<button type="button" class="notification-item '+(item.read_at?'':'unread')+'" data-open-notification="'+esc(item.id)+'">'+
+      '<span class="notification-item-dot '+(item.notification_kind==='reminder'?'reminder':'')+'"></span>'+
+      '<span class="notification-item-copy"><b>'+esc(item.title)+'</b><span>'+esc(item.body)+'</span><small>'+esc(tripName)+' · '+esc(notificationRelativeTime(item.created_at))+'</small></span>'+
+      (item.read_at?'':'<span class="notification-unread-mark" aria-label="Unread"></span>')+'</button>';
+  }).join(''):'<div class="notification-empty"><span>✦</span><b>You’re all caught up.</b><small>Trip changes and upcoming reminders will appear here.</small></div>';
+  panel.innerHTML='<div class="notification-panel-head"><div><b>Notifications</b><small>'+(unread?unread+' unread':'You’re up to date')+'</small></div>'+
+    '<div class="notification-panel-actions"><button type="button" class="small-action" id="notificationPreferences">Settings</button><button type="button" class="notification-close" id="notificationClose" aria-label="Close notifications">×</button></div></div>'+
+    (unread?'<div class="notification-mark-all-row"><button type="button" class="small-action" id="notificationMarkAll">Mark all as read</button></div>':'')+
+    '<div class="notification-list">'+rows+'</div>';
+  $('notificationClose').addEventListener('click',closeNotificationPanel);
+  $('notificationPreferences').addEventListener('click',async()=>{
+    if(state.trip) {
+      try{await loadNotificationPreferences(state.trip.id);}
+      catch(error){showError(error,'Unable to load notification preferences.');return;}
+    }
+    state.notificationPanelMode='preferences';renderNotificationPanel();
+  });
+  $('notificationMarkAll')?.addEventListener('click',()=>markAllNotificationsRead().catch(error=>showError(error,'Could not mark notifications as read.')));
+  panel.querySelectorAll('[data-open-notification]').forEach(button=>button.addEventListener('click',()=>{
+    openNotification(button.dataset.openNotification).catch(error=>showError(error,'Unable to open this notification.'));
+  }));
+}
+function closeNotificationPanel() {
+  state.notificationPanelOpen=false;
+  state.notificationPanelMode='inbox';
+  renderNotificationPanel();
+}
+async function saveNotificationPreferences(form) {
+  if(!state.user||!state.trip)return;
+  const button=$('saveNotificationPreferences');setBusy(button,true,'Saving…');
+  const value=key=>!!form.querySelector('[data-notification-pref="'+key+'"]')?.checked;
+  const payload={
+    muted:value('muted'),plans:value('plans'),reservations:value('reservations'),
+    expenses:value('expenses'),checklists:value('checklists'),polls:value('polls'),
+    comments:value('comments'),repayments:value('repayments'),reminders:value('reminders'),
+    reminder_days_before:Number(form.elements.reminder_days_before.value),updated_at:new Date().toISOString()
+  };
+  try{
+    let result;
+    if(state.notificationPreferences?._saved) {
+      result=await db.from('notification_preferences').update(payload).eq('trip_id',state.trip.id)
+        .eq('user_id',state.user.id).select('*').single();
+    } else {
+      result=await db.from('notification_preferences').insert({trip_id:state.trip.id,user_id:state.user.id,...payload}).select('*').single();
+    }
+    if(result.error)throw result.error;
+    state.notificationPreferences={...defaultNotificationPreferences(),...(result.data||payload),_saved:true};
+    state.notificationPanelMode='inbox';renderNotificationPanel();
+    toast('Notification preferences saved.');
+    syncUpcomingReminders().catch(error=>console.warn('Reminder sync failed',error));
+  } finally {setBusy(button,false);}
+}
+async function markNotificationRead(id) {
+  if(!state.user)return;
+  const now=new Date().toISOString();
+  const {error}=await db.from('trip_notifications').update({read_at:now}).eq('id',id).eq('recipient_id',state.user.id);
+  if(error)throw error;
+  state.notifications=state.notifications.map(item=>item.id===id?{...item,read_at:now}:item);
+  updateNotificationBell();
+}
+async function markAllNotificationsRead() {
+  if(!state.user)return;
+  const now=new Date().toISOString();
+  const {error}=await db.from('trip_notifications').update({read_at:now}).eq('recipient_id',state.user.id).is('read_at',null);
+  if(error)throw error;
+  state.notifications=state.notifications.map(item=>item.read_at?item:{...item,read_at:now});
+  renderNotificationPanel();
+}
+async function openNotification(id) {
+  const item=state.notifications.find(row=>row.id===id);
+  if(!item)return;
+  await markNotificationRead(id);
+  const trip=state.trips.find(row=>row.id===item.trip_id);
+  closeNotificationPanel();
+  if(!trip){toast('This trip is no longer available.');return;}
+  state.trip=trip;
+  state.view=item.category==='plans'?'calendar':
+    item.category==='reservations'?'reservations':
+    (item.category==='expenses'||item.category==='repayments')?'expenses':
+    item.category==='checklists'?'checklists':
+    item.category==='polls'?'decisions':'overview';
+  if(item.notification_kind==='reminder') {
+    if(item.reminder_key?.startsWith('reservation:'))state.view='reservations';
+    else if(item.reminder_key?.startsWith('itinerary:'))state.view='calendar';
+    else state.view='overview';
+  }
+  renderTripList();
+  await loadTripData();
+  $('sidebar').classList.remove('open');
+}
+function localDateKey(date) {
+  return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+}
+async function syncUpcomingReminders() {
+  if(reminderSyncBusy||!state.user||!state.trip||state.notificationPreferences?.muted||state.notificationPreferences?.reminders===false)return;
+  const trip=state.trip,userId=state.user.id;
+  const prefs={...defaultNotificationPreferences(),...(state.notificationPreferences||{})};
+  const daysAhead=Number.isInteger(Number(prefs.reminder_days_before))?Number(prefs.reminder_days_before):1;
+  const now=new Date(),todayKey=localDateKey(now);
+  const horizon=new Date(now.getFullYear(),now.getMonth(),now.getDate()+daysAhead,23,59,59,999);
+  const candidates=[];
+  const addDateReminder=(key,title,body,date,time=null)=>{
+    if(!date||date<todayKey||date>localDateKey(horizon))return;
+    if(time) {
+      const parts=String(time).slice(0,5).split(':').map(Number);
+      if(parts.length===2&&parts.every(Number.isFinite)) {
+        const eventAt=new Date(date+'T'+String(time).slice(0,5)+':00');
+        if(!Number.isNaN(eventAt.getTime())&&eventAt<now)return;
+      }
+    }
+    candidates.push({trip_id:trip.id,recipient_id:userId,notification_kind:'reminder',category:'reminders',reminder_key:key,title,body});
+  };
+  addDateReminder('trip:'+trip.id+':start:'+trip.start_date,'Your trip is coming up',
+    trip.name+' starts '+dateLabel(trip.start_date)+'.',trip.start_date);
+  state.itinerary.forEach(item=>{
+    if(!item.activity_date)return;
+    addDateReminder('itinerary:'+item.id+':'+item.activity_date+':'+(item.start_time||'any'),
+      'Upcoming itinerary activity',item.title+' · '+dateLabel(item.activity_date)+(item.start_time?' at '+String(item.start_time).slice(0,5):''),
+      String(item.activity_date).slice(0,10),item.start_time||null);
+  });
+  state.reservations.forEach(item=>{
+    if(!item.start_at||item.status==='cancelled')return;
+    const start=new Date(item.start_at);
+    if(Number.isNaN(start.getTime()))return;
+    const date=localDateKey(start),time=String(start.getHours()).padStart(2,'0')+':'+String(start.getMinutes()).padStart(2,'0');
+    addDateReminder('reservation:'+item.id+':'+item.start_at,'Upcoming booking',item.title+' · '+dateLabel(date)+' at '+time,date,time);
+  });
+  if(!candidates.length)return;
+  reminderSyncBusy=true;
+  try{
+    let inserted=false;
+    for(const candidate of candidates) {
+      const {error}=await db.from('trip_notifications').insert(candidate);
+      if(error&&error.code!=='23505')throw error;
+      if(!error)inserted=true;
+    }
+    if(inserted)await loadNotifications();
+  } finally {reminderSyncBusy=false;}
+}
+function openNotificationCenter() {
+  state.notificationPanelOpen=!state.notificationPanelOpen;
+  state.notificationPanelMode='inbox';
+  renderNotificationPanel();
+  if(state.notificationPanelOpen)loadNotifications().catch(error=>showError(error,'Unable to load notifications.'));
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&state.user)syncUpcomingReminders().catch(error=>console.warn('Reminder sync failed',error));
+});
+window.addEventListener('focus',()=>{
+  if(state.user)syncUpcomingReminders().catch(error=>console.warn('Reminder sync failed',error));
+});
+setInterval(()=>{
+  if(state.user&&!document.hidden)syncUpcomingReminders().catch(error=>console.warn('Reminder sync failed',error));
+},15*60*1000);
+
 function setSyncStatus(status,label) {
 const node=$('syncStatus');
 if(!node)return;
@@ -371,6 +667,8 @@ state.user = session.user;
 $('authScreen').hidden = true;
 $('appShell').hidden = false;
 await ensureProfile();
+await loadNotifications();
+subscribeNotificationRealtime();
 await acceptInviteFromUrl();
 await loadTrips();
 } finally { state.loading = false; }
@@ -543,18 +841,29 @@ state.comments=comments;
 state.activityEvents=activityEvents;
 state.role=role;
 state.splits=splits;
+await loadNotificationPreferences(id);
+if(!isCurrent())return;
 state.options=options;
 state.votes=votes;
 subscribeRealtime();
 $('breadcrumbTrip').textContent=state.trip.name;
 renderTripList();
 render();
+syncUpcomingReminders().catch(error=>console.warn('Reminder sync failed',error));
 if(!state.channel)setSyncStatus('synced','Cloud synced');
 }
 function clearSessionState() {
 tripLoadSequence++;
 clearTimeout(refreshTimer);
 stopRealtime();
+if(state.notificationChannel)db.removeChannel(state.notificationChannel);
+state.notificationChannel=null;
+notificationRealtimeUserId=null;
+state.notifications=[];
+state.notificationPreferences=null;
+state.notificationPanelOpen=false;
+state.notificationPanelMode='inbox';
+updateNotificationBell();
 state.user=null;
 state.profile=null;
 state.trips=[];
@@ -586,6 +895,7 @@ $('sidebar').classList.remove('open');
 render();
 window.scrollTo({top:0,behavior:'smooth'});
 }
+$('notificationToggle').addEventListener('click',openNotificationCenter);
 document.querySelectorAll('.nav-link').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
 $('mobileMenu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
 $('sidebarAddTrip').addEventListener('click',openTripModal);
