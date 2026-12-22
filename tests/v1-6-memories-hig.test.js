@@ -27,7 +27,7 @@ test('photo timeline uses private signed URLs and the existing private trip-file
   assert.ok(app.includes("const file=files[index],path=tripId+'/photos/'+crypto.randomUUID()"));
   assert.ok(app.includes("db.storage.from('trip-files').upload(path,file"));
   assert.ok(app.includes("db.from('trip_photos').insert({trip_id:tripId,uploaded_by:userId,storage_path:path,caption})"));
-  assert.ok(app.includes("['image/jpeg':'jpg'"));
+  assert.ok(app.includes("const allowed={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}"));
   assert.ok(app.includes('file.size>15*1024*1024'));
   assert.ok(app.includes("if(!canEdit())return"));
 });
