@@ -385,6 +385,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator("#memoryCaption").fill("Golden hour in Cebu");
   await page.getByRole("button", { name: "Save caption" }).click();
   await expect(page.locator(".memory-card")).toContainText("Golden hour in Cebu");
+  await page.locator('[data-photo-preview]').click();
+  await expect(page.locator("#memoryCaption")).toHaveValue("Golden hour in Cebu");
   page.once("dialog", dialog => dialog.accept());
   await page.locator("#deleteMemoryPhoto").click();
   await expect(page.locator(".memory-card")).toHaveCount(0);
