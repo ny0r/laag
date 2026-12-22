@@ -416,3 +416,48 @@ $function$;
 
 revoke all on function private.accept_trip_invite(text) from public, anon;
 grant execute on function private.accept_trip_invite(text) to authenticated;
+
+
+-- Keep archive metadata out of ordinary PostgREST writes. Trip creation and
+-- detail editing use narrow column grants; archive/restore use the RPCs above.
+revoke insert, update on public.trips from public, anon, authenticated;
+grant insert (
+  name, destination, description, start_date, end_date,
+  budget_amount, currency_code, owner_id
+) on public.trips to authenticated;
+grant update (
+  name, destination, description, start_date, end_date,
+  budget_amount, currency_code, updated_at
+) on public.trips to authenticated;
+
+-- Trip deletion preparation also changes a protected lifecycle column, so
+-- execute it as a tightly scoped owner-checking function instead of granting
+-- authenticated users direct update access to deletion_started_at.
+create or replace function public.begin_trip_deletion(p_trip_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_trip_id uuid;
+begin
+  if (select auth.uid()) is null then
+    raise exception 'You must sign in to delete a trip.';
+  end if;
+
+  update public.trips t
+  set deletion_started_at = coalesce(t.deletion_started_at, now())
+  where t.id = p_trip_id
+    and t.owner_id = (select auth.uid())
+    and t.archived_at is null
+  returning t.id into v_trip_id;
+
+  if v_trip_id is null then
+    raise exception 'Only the active trip owner can prepare this trip for deletion.';
+  end if;
+end;
+$function$;
+
+revoke all on function public.begin_trip_deletion(uuid) from public, anon;
+grant execute on function public.begin_trip_deletion(uuid) to authenticated;
