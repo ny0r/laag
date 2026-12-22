@@ -661,6 +661,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     window.__laagMockStore.trips[0].owner_id="mock-user-2";
     window.__laagMockStore.trip_members[0].role="viewer";
   });
+  await page.locator("#mobileMore").click();
   await page.locator(".trip-item").click();
   await expect(page.locator(".archived-trip-banner")).toBeVisible();
   await expect(page.locator("#restoreArchivedTrip")).toHaveCount(0);
@@ -671,6 +672,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     window.__laagMockStore.trips[0].owner_id="mock-user-1";
     window.__laagMockStore.trip_members[0].role="owner";
   });
+  await page.locator("#mobileMore").click();
   await page.locator(".trip-item").click();
   await expect(page.locator("#restoreArchivedTrip")).toBeVisible();
   await page.locator("#restoreArchivedTrip").click();
