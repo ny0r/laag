@@ -375,6 +375,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:600px){.budget-dashboard{padding:17px}.budget-dashboard-head{flex-direction:column}.budget-kpis{gap:8px}.budget-kpis b{font-size:14px}.budget-insights-grid{gap:16px}.budget-member-row{grid-template-columns:28px minmax(60px,1fr) auto auto;gap:6px}.budget-member-paid b,.budget-member-net b{font-size:9px}}
 @media print{.budget-dashboard{break-inside:avoid}}
 
+
+.settlement-suggestions{margin:14px 0;padding:14px;background:#f8faf7;border:1px solid #e8eee7;border-radius:10px}
+.settlement-suggestions>.eyebrow{margin-bottom:8px}
+.suggestion-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #e8eee7;font-size:11px;color:#59675f}
+.suggestion-row strong{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.suggestion-row .small-action{min-height:34px;padding:6px 10px}
+@media(max-width:540px){.suggestion-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}.suggestion-row .small-action{grid-column:1/-1;justify-self:start}}
 </style>
 </head>
 <body>
