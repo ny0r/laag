@@ -36,6 +36,18 @@ Owners and editors can reopen existing itinerary activities, expenses, checklist
 
 Calendar times are exported as floating local times because trips do not yet store a destination time zone. Confirm the time zone in your calendar app when importing schedules for trips across time zones.
 
+## V1.5 smart notifications and reminders
+
+- Added a notification bell and persistent in-app inbox with unread count, per-item read state, mark-all-as-read, and live refresh for the signed-in recipient.
+- Activity notifications are generated from the existing workspace audit events and sent to other trip members, never to the person who made the change.
+- Members can mute a trip or choose which plan, reservation, expense, checklist, poll, note, and repayment updates they receive.
+- Added configurable in-app reminders for trip start dates, itinerary activities, and bookings. Reminder records are deduplicated per member and per scheduled item.
+- Rescheduling or removing an itinerary activity or reservation clears its stale reminder; changing the trip start date clears the previous trip-start reminder.
+- Notification and preference rows are tied to the composite trip-membership key. Removing a member automatically removes their notification and preference rows. Clients cannot create activity notifications or edit notification content/read another member's inbox.
+- No email/SMS/push provider, Edge Function schedule, or paid service is required.
+
+Reminder checks scan the member's trips when a workspace loads, when the user returns to the tab, and periodically while Laag remains open. They do not run while the app is fully closed, so V1.5 reminders are in-app only and are not guaranteed email or browser-push alerts.
+
 ## Trip deletion
 
 Trip owners can permanently delete a trip from **Edit trip**. The owner must type the exact trip name to confirm. Laag first marks the trip as pending deletion (which blocks new file uploads), removes its private Storage files through the Storage API in batches, and then invokes an owner-only database function. Related trip records are removed by foreign-key cascades. If cleanup is interrupted, the trip remains available to the owner so deletion can be retried.
@@ -55,7 +67,7 @@ The human-readable `index.html` is the source of truth. Vercel runs `npm run bui
 
 Project reference: `wjddstgvwjixzpeywjzd` (Singapore region). The browser uses only the project's publishable key. Never place a Supabase secret/service-role key in browser code or GitHub.
 
-The schema includes profiles, trips, trip members and invites, itinerary items, expenses and splits, settlements, checklist items, reservations, polls/options/votes, comments, and a private `trip-files` storage bucket. All public application tables have RLS enabled. Supporting indexes cover the previously unindexed foreign-key columns, improving join and referenced-row delete/update performance as trip data grows. The latest security advisor check found no database policy/function lints, but did flag leaked-password protection as disabled in Supabase Auth.
+The schema includes profiles, trips, trip members and invites, itinerary items, expenses and splits, settlements, checklist items, reservations, polls/options/votes, comments, and a private `trip-files` storage bucket. All public application tables have RLS enabled. Supporting indexes cover the previously unindexed foreign-key columns, improving join and referenced-row delete/update performance as trip data grows. The latest V1.5 security advisor check found only the previously documented owner-scoped `public.delete_trip` SECURITY DEFINER warning and the Pro-only leaked-password-protection warning. The new notification trigger is private-schema, uses an empty search path, and is not executable by API roles.
 
 Before first sign-up and invite links are used in production, configure `https://laag-tana.vercel.app` in Supabase Authentication → URL Configuration as the Site URL and an allowed Redirect URL. Supabase's leaked-password protection requires the Pro plan or above; enable it in Authentication → Settings → Password Security when the project plan supports it.
 

@@ -138,6 +138,32 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator("#mainContent")).toContainText("Mock trip to Cebu");
   await expect(page.locator("#mainContent")).toContainText("Cebu, Philippines");
 
+  const notificationTripId = await page.evaluate(() => window.__laagMockStore.trips[0].id);
+  await page.evaluate((tripId) => {
+    window.__laagMockStore.trip_notifications.push({
+      id: "mock-notification-1", trip_id: tripId, recipient_id: "mock-user-1",
+      notification_kind: "activity", category: "plans", activity_event_id: "mock-event-1",
+      reminder_key: null, title: "Demo Traveler updated the itinerary",
+      body: "Updated an itinerary activity", read_at: null, created_at: new Date().toISOString()
+    });
+  }, notificationTripId);
+  await page.locator("#notificationToggle").click();
+  await expect(page.locator("#notificationPanel")).toBeVisible();
+  await expect(page.locator("#notificationPanel")).toContainText("Demo Traveler updated the itinerary");
+  await page.locator("#notificationPreferences").click();
+  await expect(page.locator("#notificationPanel")).toContainText("Notification preferences");
+  await page.locator('[data-notification-pref="expenses"]').uncheck();
+  await page.locator('#notificationPanel select[name="reminder_days_before"]').selectOption("3");
+  await page.locator("#saveNotificationPreferences").click();
+  await expect(page.locator("#toast")).toContainText("Notification preferences saved.");
+  const savedPreferences = await page.evaluate(() => window.__laagMockStore.notification_preferences[0]);
+  expect(savedPreferences).toMatchObject({ user_id: "mock-user-1", expenses: false, reminders: true, reminder_days_before: 3 });
+  await page.locator("#notificationMarkAll").click();
+  const notificationReadAt = await page.evaluate(() => window.__laagMockStore.trip_notifications[0].read_at);
+  expect(notificationReadAt).toBeTruthy();
+  await page.locator('[data-open-notification="mock-notification-1"]').click();
+  await expect(page.locator("#mainContent h1")).toHaveText("Calendar & routes");
+
   await page.locator('.nav-link[data-view="crew"]').click();
   await page.locator('[data-action="invite"]').click();
   await page.locator("#createInvite").click();

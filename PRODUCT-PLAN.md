@@ -22,14 +22,22 @@ A responsive, private-by-default group trip workspace with email accounts, invit
 - Reused existing trip-scoped records and RLS policies; no schema migration or paid backend service was required.
 - Added calendar contract and browser coverage for export, mapping, rescheduling, overlap warnings, and viewer restrictions.
 
+## Delivered V1.5 — smart notifications and reminders
+
+- Added a persistent in-app notification inbox with unread state, mark-read controls, and recipient-filtered Realtime updates.
+- Created activity notifications for other trip members from the existing audit stream, with the actor excluded.
+- Added per-trip mute and category preferences for plan, reservation, expense, checklist, poll, note, and repayment updates.
+- Added deduplicated in-app reminders for trip start, upcoming itinerary activities, and bookings, with a configurable 0–14 day lead time.
+- Tied notifications and preferences to trip membership so membership removal cascades their rows; enabled RLS and restricted clients to their own records.
+- Kept reminders client-checked while Laag is open or on return; no paid provider or scheduled-job service was added.
+
 ## Next milestones
 
-1. Notifications and reminders when the crew changes a plan.
-2. Photo album and trip memories timeline with image limits and private storage.
-3. Exportable PDF itinerary, expense and budget summaries.
-4. Expense settlement suggestions and data export controls.
-5. Invite revocation, member transfer, and trip archive.
-6. Expand authenticated end-to-end coverage for invite joins, private file access, realtime updates, and multi-user behavior.
+1. Photo album and trip memories timeline with image limits and private storage.
+2. Exportable PDF itinerary, expense and budget summaries.
+3. Expense settlement suggestions and data export controls.
+4. Invite revocation, member transfer, and trip archive.
+5. Authenticated multi-user end-to-end coverage for notifications, invite joins, private file access, and realtime updates.
 
 ## Security requirements
 
