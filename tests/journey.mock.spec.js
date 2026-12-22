@@ -47,7 +47,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "    from: table => new Query(table),",
     "    rpc: async (name, args) => {",
 "      tables.rpcCalls.push({ name, args });",
-"      if (name === 'delete_trip') {",
+"      if (name === 'begin_trip_deletion') return { data: null, error: null };
+      if (name === 'delete_trip') {",
 "        const tripId = args.p_trip_id;",
 "        const expenseIds = new Set(tables.expenses.filter(row => row.trip_id === tripId).map(row => row.id));",
 "        const pollIds = new Set(tables.polls.filter(row => row.trip_id === tripId).map(row => row.id));",
@@ -339,5 +340,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     deleteCalls: window.__laagMockStore.rpcCalls.filter(call => call.name === "delete_trip").length
   }));
   expect(deletionResult).toEqual({ trips: 0, members: 0, files: 0, deleteCalls: 1 });
+  const tripDeletionCalls = await page.evaluate(() => window.__laagMockStore.rpcCalls.filter(call => call.name === "begin_trip_deletion"));
+  expect(tripDeletionCalls).toHaveLength(1);
+  expect(tripDeletionCalls[0].args.p_trip_id).toBe(tripId);
   expect(expiresAt).toBeLessThan(Date.now() + 8 * 24 * 60 * 60 * 1000);
 });
