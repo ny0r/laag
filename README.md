@@ -48,6 +48,15 @@ Calendar times are exported as floating local times because trips do not yet sto
 
 Reminder checks scan the member's trips when a workspace loads, when the user returns to the tab, and periodically while Laag remains open. They do not run while the app is fully closed, so V1.5 reminders are in-app only and are not guaranteed email or browser-push alerts.
 
+## V1.6 trip photos, memories and interface design
+
+- Added a shared Memories timeline grouped by month, with private photo previews, optional captions, uploader/date details, and photo removal.
+- Owners and editors can upload JPG, PNG and WebP photos up to the existing 15 MB Storage bucket limit. Trip members can browse; viewers cannot upload, edit captions or delete.
+- Photo metadata is stored in `public.trip_photos` with RLS. Photo objects live under `{trip_id}/photos/` in the existing private `trip-files` bucket and are displayed using one-hour signed URLs.
+- Added Realtime photo updates and recursive Storage cleanup so permanent trip deletion also removes photos in nested folders.
+- Refreshed the wider app with an Apple Human Interface Guidelines-inspired web design: system-font typography, calm neutral surfaces, clearer hierarchy, adaptive spacing, larger touch targets, visible keyboard focus, and reduced-motion support. This is a web implementation inspired by HIG principles, not a native Apple app.
+- No new Storage bucket, paid image service, external font download, or paid backend dependency was introduced.
+
 ## Trip deletion
 
 Trip owners can permanently delete a trip from **Edit trip**. The owner must type the exact trip name to confirm. Laag first marks the trip as pending deletion (which blocks new file uploads), removes its private Storage files through the Storage API in batches, and then invokes an owner-only database function. Related trip records are removed by foreign-key cascades. If cleanup is interrupted, the trip remains available to the owner so deletion can be retried.
