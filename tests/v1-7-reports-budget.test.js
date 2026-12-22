@@ -49,7 +49,7 @@ test('V1.7 budget dashboard uses current trip data and exposes accessible usage'
 });
 
 test('V1.7 remains dependency-free and keeps package metadata synchronized', () => {
-  assert.ok(['1.7.0','1.8.0','1.9.0'].includes(pkg.version),'V1.7 functionality remains in the V1.9 package.');
+  assert.ok(['1.7.0','1.8.0','1.9.0','2.0.0'].includes(pkg.version),'V1.7 functionality remains in the V1.9 package.');
   assert.equal(pkg.dependencies,undefined,'No runtime PDF or chart dependency should be introduced.');
   assert.ok(pkg.scripts['test:security'].includes('tests/v1-7-reports-budget.test.js'));
 });
