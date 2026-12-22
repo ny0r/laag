@@ -614,7 +614,7 @@ closeModal();await loadTripData({silent:true});toast('Repayment recorded.');
 }
 async function openInviteModal() {
 if(!isOwner()){toast('Only the trip owner can create invitations.');return;}
-openModal('Bring your crew along','GOOD TIMES ARE BETTER TOGETHER','<div class="invite-panel"><b>Private invitation link</b><p>Create a one-time invitation link for a friend. Anyone with the link can join as an editor until it expires in 7 days.</p><div class="invite-url" id="inviteUrl">Create a link below to get started.</div></div><button class="btn btn-primary btn-wide" id="createInvite" type="button">Create invite link ↗</button><p class="subtle-note" style="margin-top:12px">Treat this like a key to your trip. Anyone who has the link can join while it is valid.</p>');
+openModal('Bring your crew along','GOOD TIMES ARE BETTER TOGETHER','<div class="invite-panel"><b>Private invitation link</b><p>Create a one-time invitation link for a friend. Anyone with the link can join as an editor until it expires in 7 days.</p><div class="invite-url" id="inviteUrl">Create a link below to get started.</div></div><button class="btn btn-primary btn-wide" id="createInvite" type="button">Create invite link ↗</button><p class="subtle-note" style="margin-top:12px">Treat this like a key to your trip. Anyone holding this link can join as an editor while it is valid. Share it only with people you trust.</p>');
 $('createInvite').addEventListener('click',async()=>{
 const button=$('createInvite');setBusy(button,true,'Creating…');
 try{
