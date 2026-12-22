@@ -36,7 +36,7 @@ test('audit trigger function is tightly scoped and logs each workspace record ty
 });
 
 test('repayment history supports safe updates without changing creator or trip ownership', () => {
-  assert.ok(app.includes('function openSettlementModal(settlement=null)'));
+  assert.match(app,/function openSettlementModal\\(settlement=null(?:,preset=null)?\\)/);
   assert.ok(app.includes('data-edit-settlement='));
   assert.ok(app.includes('data-delete-settlement='));
   assert.ok(app.includes('people(settlement.from_user_id)'));
