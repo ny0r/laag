@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 
 const app = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const migration = await readFile(new URL('../supabase/migrations/20261222223226_v2_0_ownership_transfer.sql', import.meta.url), 'utf8');
+const triggerCompatibility = await readFile(new URL('../supabase/migrations/20261222223528_v2_0_owner_guard_compat.sql', import.meta.url), 'utf8');
 
 function section(source, startMarker, endMarker) {
   const start = source.indexOf(startMarker);
@@ -59,4 +60,15 @@ test('crew UI only offers owner transfer to current owners and refreshes the new
   assert.match(app, /await loadTrips\(\)/);
   assert.match(app, /You are now an editor/i);
   assert.match(app, /isOwner\(\)&&m\.user_id!==state\.user\.id/);
+});
+
+test('ownership handover respects the legacy membership-owner trigger', () => {
+  const transfer = section(triggerCompatibility, 'create or replace function private.transfer_trip_ownership', 'revoke all on function private.transfer_trip_ownership');
+  const ownerUpdate = transfer.indexOf('update public.trips');
+  const previousOwnerDemotion = transfer.indexOf("set role = 'editor'");
+  const nextOwnerPromotion = transfer.indexOf("set role = 'owner'");
+  assert.ok(ownerUpdate >= 0 && previousOwnerDemotion > ownerUpdate && nextOwnerPromotion > previousOwnerDemotion);
+  assert.match(transfer, /guard_trip_member_roles trigger/i);
+  assert.match(transfer, /security definer/i);
+  assert.match(transfer, /set search_path = ''/i);
 });
