@@ -49,6 +49,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     "      onAuthStateChange(callback) { listeners.push(callback); return { data: { subscription: { unsubscribe() {} } } }; },",
     "      async getSession() { return { data: { session: currentSession }, error: null }; },",
     "      async signUp({ email, options }) {",
+    "        window.__laagSignupOptions = options;",
     "        user = { ...user, email, user_metadata: options?.data || {} };",
     "        currentSession = { access_token: 'mock-access-token', user };",
     "        listeners.forEach(callback => callback('SIGNED_IN', currentSession));",
@@ -66,12 +67,16 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     route.fulfill({ status: 200, contentType: "application/javascript", body: mockSdk })
   );
 
-  await page.goto("/");
+  await page.goto("/?invite=pending-demo-token");
   await page.getByRole("button", { name: "Create an account" }).click();
   await page.locator("#displayName").fill("Demo Planner");
   await page.locator("#email").fill("planner@example.test");
   await page.locator("#password").fill("LongSecurePass1!");
   await page.locator("#authSubmit").click();
+
+  const redirectTo = await page.evaluate(() => window.__laagSignupOptions.emailRedirectTo);
+  const confirmationRedirect = new URL(redirectTo);
+  expect(confirmationRedirect.searchParams.get("invite")).toBe("pending-demo-token");
 
   await expect(page.locator("#appShell")).toBeVisible();
   await expect(page.locator("#mainContent")).toContainText("Your next adventure starts here.");
