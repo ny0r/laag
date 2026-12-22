@@ -57,6 +57,14 @@ Reminder checks scan the member's trips when a workspace loads, when the user re
 - Refreshed the wider app with an Apple Human Interface Guidelines-inspired web design: system-font typography, calm neutral surfaces, clearer hierarchy, adaptive spacing, larger touch targets, visible keyboard focus, and reduced-motion support. This is a web implementation inspired by HIG principles, not a native Apple app.
 - No new Storage bucket, paid image service, external font download, or paid backend dependency was introduced.
 
+## V1.7 trip budget dashboard and PDF reports
+
+- Added an expenses dashboard with budget utilization, remaining / over-budget totals, category spending bars, and member paid / net-balance summaries.
+- Added a printable trip report covering budget, category totals, itinerary, expense ledger, member balances, reservations, and repayment history.
+- Use **Export PDF** in the Itinerary or Shared expenses view. Laag opens a print-ready A4 report; choose **Save as PDF** in the browser's print destination to create the PDF file.
+- Report content is assembled from the current trip workspace, with dynamic text HTML-escaped before rendering.
+- Uses the browser's built-in print-to-PDF flow. No PDF vendor, external chart library, new database table, migration, or paid service is required.
+
 ## Trip deletion
 
 Trip owners can permanently delete a trip from **Edit trip**. The owner must type the exact trip name to confirm. Laag first marks the trip as pending deletion (which blocks new file uploads), removes its private Storage files through the Storage API in batches, and then invokes an owner-only database function. Related trip records are removed by foreign-key cascades. If cleanup is interrupted, the trip remains available to the owner so deletion can be retried.

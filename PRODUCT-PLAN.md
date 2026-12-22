@@ -41,19 +41,20 @@ A responsive, private-by-default group trip workspace with email accounts, invit
 - Refreshed the app with Apple Human Interface Guidelines-inspired typography, hierarchy, spacing, system-style controls, keyboard focus, reduced-motion support, and responsive layouts.
 - No new bucket, paid image provider, native font download, external photo CDN, or paid service was added.
 
+## Delivered V1.7 — budget dashboard and PDF trip reports
+
+- Added a live trip-budget dashboard with spend-to-budget progress, remaining / over-budget state, category totals, and member contributions / net balances.
+- Added print-ready A4 trip reports with itinerary, expense ledger, budget summary, category breakdown, member balances, active reservations, and repayment history.
+- Export uses the browser's built-in print dialog; travelers can choose Save as PDF without a paid PDF provider or runtime dependency.
+- Reports use the current RLS-filtered trip state and escape dynamic text before placing it into the report document.
+- No schema migration, new database permission, storage bucket, paid API, or runtime package was added.
+
 ## Next milestones
 
-1. Exportable PDF itinerary, expense and budget summaries.
-2. Expense settlement suggestions and data export controls.
-3. Invite revocation, member transfer, and trip archive.
-4. Authenticated multi-user end-to-end coverage for notifications, photo privacy, invite joins, private file access, and realtime updates.
-
-
-1. Photo album and trip memories timeline with image limits and private storage.
-2. Exportable PDF itinerary, expense and budget summaries.
-3. Expense settlement suggestions and data export controls.
-4. Invite revocation, member transfer, and trip archive.
-5. Authenticated multi-user end-to-end coverage for notifications, invite joins, private file access, and realtime updates.
+1. Expense settlement suggestions and data export controls.
+2. Invite revocation, member transfer, and trip archive.
+3. Authenticated multi-user end-to-end coverage for notifications, photo privacy, invite joins, private file access, and realtime updates.
+4. Accessibility and performance audit using real authenticated production journeys.
 
 ## Security requirements
 
