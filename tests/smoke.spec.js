@@ -13,9 +13,9 @@ test.describe('Laag sign-in experience', () => {
 
     await expect(page.getByLabel('EMAIL ADDRESS')).toBeVisible();
     await expect(page.getByLabel('EMAIL ADDRESS')).toHaveAttribute('type', 'email');
-    await expect(page.getByLabel('PASSWORD')).toBeVisible();
-    await expect(page.getByLabel('PASSWORD')).toHaveAttribute('autocomplete', 'current-password');
-    await expect(page.getByLabel('PASSWORD')).not.toHaveAttribute('minlength');
+    await expect(page.locator('#password')).toBeVisible();
+    await expect(page.locator('#password')).toHaveAttribute('autocomplete', 'current-password');
+    await expect(page.locator('#password')).not.toHaveAttribute('minlength');
 
     await page.waitForFunction(() => Boolean(window.supabase?.createClient), null, { timeout: 15_000 });
   });
@@ -33,7 +33,7 @@ test.describe('Laag sign-in experience', () => {
   });
 
   test('enforces the configured password policy only during sign-up', async ({ page }) => {
-    const password = page.getByLabel('PASSWORD');
+    const password = page.locator('#password');
 
     await page.getByRole('button', { name: 'Create an account' }).click();
     await expect(password).toHaveAttribute('autocomplete', 'new-password');
