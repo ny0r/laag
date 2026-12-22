@@ -289,7 +289,7 @@ await startSession(data.session);
 finally { setBusy(button,false); }
 });
 async function startSession(session) {
-if (!session?.user || state.loading) return;
+if (!session?.user || state.loading || state.isRecovery) return;
 if (state.user?.id === session.user.id && !$('appShell').hidden) return;
 state.loading = true;
 try {
