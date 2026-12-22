@@ -14,7 +14,7 @@ function section(source, start, end) {
 }
 
 test('expense form calls one transactional RPC instead of two client inserts', () => {
-  const block = section(app, 'function openExpenseModal()', 'function openTaskModal()');
+  const block = section(app, 'function openExpenseModal(', 'function openTaskModal(');
   assert.match(block, /db\.rpc\('create_expense_with_equal_splits'/);
   assert.doesNotMatch(block, /db\.from\('expenses'\)\.insert/);
   assert.doesNotMatch(block, /db\.from\('expense_splits'\)\.insert/);
