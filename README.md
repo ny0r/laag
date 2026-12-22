@@ -6,6 +6,14 @@ Laag is a responsive group-trip planner for friends and family. It brings privat
 
 Production: https://laag-tana.vercel.app
 
+## V1.2 improvements
+
+- Expense records and equal member splits are written atomically through an authenticated, RLS-preserving Postgres function.
+- Owner-only invitation management includes pending-link listing and revocation; copying a link does not create another invitation.
+- Users can request a password reset and set a new password from the recovery email.
+- Workspace loading ignores stale responses when switching trips, and sign-out clears user-scoped data.
+- The sync indicator reflects connection status, and modal forms improve label associations and keyboard focus handling.
+
 ## Stack
 
 - Static HTML/CSS/JavaScript frontend
