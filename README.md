@@ -45,7 +45,7 @@ Calendar times are exported as floating local times because trips do not yet sto
 - Notification and preference rows are tied to the composite trip-membership key. Removing a member automatically removes their notification and preference rows. Clients cannot create activity notifications or edit notification content/read another member's inbox.
 - No email/SMS/push provider, Edge Function schedule, or paid service is required.
 
-Reminder checks run when the trip workspace loads, when the user returns to the tab, and periodically while Laag remains open. They do not run while the app is fully closed, so V1.5 reminders are in-app only and are not guaranteed email or browser-push alerts.
+Reminder checks scan the member's trips when a workspace loads, when the user returns to the tab, and periodically while Laag remains open. They do not run while the app is fully closed, so V1.5 reminders are in-app only and are not guaranteed email or browser-push alerts.
 
 ## Trip deletion
 
