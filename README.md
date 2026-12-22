@@ -42,6 +42,7 @@ Calendar times are exported as floating local times because trips do not yet sto
 - Activity notifications are generated from the existing workspace audit events and sent to other trip members, never to the person who made the change.
 - Members can mute a trip or choose which plan, reservation, expense, checklist, poll, note, and repayment updates they receive.
 - Added configurable in-app reminders for trip start dates, itinerary activities, and bookings. Reminder records are deduplicated per member and per scheduled item.
+- Rescheduling or removing an itinerary activity or reservation clears its stale reminder; changing the trip start date clears the previous trip-start reminder.
 - Notification and preference rows are tied to the composite trip-membership key. Removing a member automatically removes their notification and preference rows. Clients cannot create activity notifications or edit notification content/read another member's inbox.
 - No email/SMS/push provider, Edge Function schedule, or paid service is required.
 
