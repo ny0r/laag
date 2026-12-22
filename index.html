@@ -286,6 +286,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Compact bottom navigation for phone-sized viewports. */
+.mobile-tabbar{display:none}
+@media(max-width:800px){
+  .mobile-tabbar{
+    position:fixed;z-index:30;inset:auto 0 0;min-height:calc(64px + env(safe-area-inset-bottom));
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
+    background:rgba(255,255,255,.92);border-top:1px solid var(--line);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)
+  }
+  .mobile-tab-link{
+    display:flex;min-width:0;min-height:50px;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border:0;border-radius:10px;background:transparent;color:#77777e;padding:3px 2px
+  }
+  .mobile-tab-link>span{font-size:19px;line-height:1.2}
+  .mobile-tab-link small{font-size:10px;line-height:1.2;font-weight:600}
+  .mobile-tab-link.active{background:#eaf4ed;color:#216b4a}
+  .mobile-tab-link:focus-visible{outline-offset:-2px}
+  .mobile-menu{display:none!important}
+  .main-content{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .sidebar{z-index:40}
+}
 </style>
 </head>
 <body>
@@ -349,6 +372,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </header>
       <div id="mainContent" class="main-content"></div>
     </main>
+    <nav id="mobileTabBar" class="mobile-tabbar" aria-label="Primary navigation">
+      <button type="button" class="mobile-tab-link active" data-mobile-view="overview" aria-current="page"><span aria-hidden="true">⌂</span><small>Home</small></button>
+      <button type="button" class="mobile-tab-link" data-mobile-view="itinerary"><span aria-hidden="true">☷</span><small>Plan</small></button>
+      <button type="button" class="mobile-tab-link" data-mobile-view="calendar"><span aria-hidden="true">▦</span><small>Calendar</small></button>
+      <button type="button" class="mobile-tab-link" data-mobile-view="memories"><span aria-hidden="true">▧</span><small>Memories</small></button>
+      <button type="button" id="mobileMore" class="mobile-tab-link" data-mobile-view="more" aria-expanded="false"><span aria-hidden="true">···</span><small>More</small></button>
+    </nav>
   </div>
 
   <div id="modalBackdrop" class="modal-backdrop" hidden>
@@ -1057,6 +1087,16 @@ state.view='overview';
 state.isRecovery=false;
 state.loading=false;
 }
+function renderMobileTabbarState() {
+const primary=['overview','itinerary','calendar','memories'];
+document.querySelectorAll('[data-mobile-view]').forEach(button=>{
+const active=button.dataset.mobileView==='more'?!primary.includes(state.view):button.dataset.mobileView===state.view;
+button.classList.toggle('active',active);
+if(button.dataset.mobileView!=='more')button.setAttribute('aria-current',active?'page':'false');
+});
+const more=$('mobileMore');
+if(more)more.setAttribute('aria-expanded',String($('sidebar').classList.contains('open')));
+}
 function navigate(view) {
 if (!views.includes(view)) return;
 state.view = view;
@@ -1067,6 +1107,11 @@ window.scrollTo({top:0,behavior:'smooth'});
 }
 $('notificationToggle').addEventListener('click',openNotificationCenter);
 document.querySelectorAll('.nav-link').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
+document.querySelectorAll('[data-mobile-view]:not([data-mobile-view="more"])').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.mobileView)));
+$('mobileMore').addEventListener('click',()=>{
+const open=$('sidebar').classList.toggle('open');
+$('mobileMore').setAttribute('aria-expanded',String(open));
+});
 $('mobileMenu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
 $('sidebarAddTrip').addEventListener('click',openTripModal);
 $('topCreateTrip').addEventListener('click',openTripModal);
@@ -1091,6 +1136,7 @@ if (state.view==='decisions') renderPolls();
 if (state.view==='files') renderFiles();
 if (state.view==='crew') renderCrew();
 document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===state.view));
+renderMobileTabbarState();
 }
 function renderNoTrips() {
 $('breadcrumbTrip').textContent='Your trips';
