@@ -59,7 +59,7 @@ test('multi-photo upload checkpoints only the remaining files after each success
 });
 
 test('the inline application script parses as valid JavaScript', () => {
-  const scripts = [...app.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...app.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
   assert.ok(scripts.length > 0, 'The application should include its inline runtime script.');
   for (const script of scripts) assert.doesNotThrow(() => new Function(script[1]));
 });
