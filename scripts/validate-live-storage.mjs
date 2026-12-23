@@ -6,6 +6,29 @@ import { pathToFileURL } from 'node:url';
 const BUCKET = 'trip-files';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+function assertPublicApiKey(anonKey) {
+  if (typeof anonKey !== 'string' || !anonKey.trim()) {
+    throw new Error('SUPABASE_ANON_KEY must contain the public anon/publishable key.');
+  }
+  const key = anonKey.trim();
+  if (key.startsWith('sb_secret_')) {
+    throw new Error('A Supabase secret key is not allowed. Use the public anon/publishable key.');
+  }
+  if (key.startsWith('sb_publishable_')) return;
+  const parts = key.split('.');
+  if (parts.length === 3) {
+    try {
+      const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+      if (claims.role === 'anon') return;
+      throw new Error('A Supabase service-role or non-public JWT key is not allowed. Use the public anon/publishable key.');
+    } catch (error) {
+      if (error.message.includes('not allowed')) throw error;
+      throw new Error('SUPABASE_ANON_KEY is not a recognized public anon/publishable key.');
+    }
+  }
+  throw new Error('SUPABASE_ANON_KEY must be a public anon/publishable key, not a secret/service-role key.');
+}
+
 function apiUrl(baseUrl, path) {
   return new URL(path, baseUrl.replace(/\/+$/, '') + '/').toString();
 }
@@ -25,6 +48,7 @@ async function jsonOrThrow(response, label) {
 
 export function createSession({ supabaseUrl, anonKey, accessToken, fetchImpl = globalThis.fetch }) {
   if (typeof fetchImpl !== 'function') throw new TypeError('A fetch implementation is required.');
+  assertPublicApiKey(anonKey);
   const baseUrl = new URL(supabaseUrl);
   if (!['https:', 'http:'].includes(baseUrl.protocol)) throw new Error('SUPABASE_URL must use HTTP or HTTPS.');
 
@@ -93,6 +117,7 @@ export function createSession({ supabaseUrl, anonKey, accessToken, fetchImpl = g
 
 export async function signInWithPassword({ supabaseUrl, anonKey, email, password, fetchImpl = globalThis.fetch, label = 'Account' }) {
   if (!email || !password) throw new Error(label + ' email/password environment variables are missing.');
+  assertPublicApiKey(anonKey);
   const url = new URL('/auth/v1/token', supabaseUrl);
   url.searchParams.set('grant_type', 'password');
   const response = await fetchImpl(url.toString(), {
