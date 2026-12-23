@@ -7,7 +7,8 @@
     "build": "node build.mjs",
     "serve": "node scripts/serve.mjs",
     "test:e2e": "playwright test",
-    "test:security": "node --test tests/security-policy-contract.test.js tests/invite-permissions.test.js tests/comment-policy-contract.test.js tests/private-helper-permissions.test.js tests/foreign-key-indexes.test.js tests/trip-creation-policy.test.js tests/v1-2-contract.test.js tests/delete-trip.test.js tests/workspace-editing.test.js tests/workspace-v1-3.test.js tests/calendar-v1-4.test.js tests/v1-5-notifications.test.js tests/v1-6-memories-hig.test.js tests/v1-7-reports-budget.test.js tests/v1-8-settlement-export.test.js tests/journey-mock-script.test.js tests/v1-9-trip-archive.test.js tests/v2-0-ownership-transfer.test.js tests/expense-participants.test.js tests/v2-1-drafts.test.js tests/v2-2-security-reliability.test.js"
+    "test:security": "node --test tests/security-policy-contract.test.js tests/invite-permissions.test.js tests/comment-policy-contract.test.js tests/private-helper-permissions.test.js tests/foreign-key-indexes.test.js tests/trip-creation-policy.test.js tests/v1-2-contract.test.js tests/delete-trip.test.js tests/workspace-editing.test.js tests/workspace-v1-3.test.js tests/calendar-v1-4.test.js tests/v1-5-notifications.test.js tests/v1-6-memories-hig.test.js tests/v1-7-reports-budget.test.js tests/v1-8-settlement-export.test.js tests/journey-mock-script.test.js tests/v1-9-trip-archive.test.js tests/v2-0-ownership-transfer.test.js tests/expense-participants.test.js tests/v2-1-drafts.test.js tests/v2-2-security-reliability.test.js tests/live-storage-validation-script.test.js",
+    "test:live-storage": "node scripts/validate-live-storage.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"
