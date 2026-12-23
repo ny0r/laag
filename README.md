@@ -96,7 +96,7 @@ Reminder checks scan the member's trips when a workspace loads, when the user re
 - Added duplicate-submit protection for notes and poll votes, a retry state for failed workspace loads, and offline/reconnect sync status. Existing IndexedDB drafts remain scoped by account and trip and are checkpointed before trip changes and sign-out.
 - Added V2.2 permission and reliability regression contracts to the existing GitHub Actions security suite. No runtime dependency, paid Supabase branch, or plan upgrade is required.
 
-**Live validation boundary:** the connected Supabase project currently contains only one trip member, so the live database can confirm RLS configuration and grants but cannot independently prove real owner, editor, viewer and non-member sessions. V2.2 does not seed or modify customer trip data to fabricate those identities; a genuine multi-account browser test remains a separate validation step.
+**Live validation boundary:** the production Supabase project currently has only one real trip member. A rollback-only database test created synthetic owner, editor, viewer and non-member identities inside a transaction; 20 RLS scenarios passed and all fixture rows/policy changes were rolled back. This validates PostgreSQL authorization but is not a substitute for testing separate real sign-in sessions and browser clients. V2.2 does not seed or modify customer trip data to fabricate those identities.
 
 ## V2.1 device-local draft recovery
 
