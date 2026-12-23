@@ -88,6 +88,16 @@ Reminder checks scan the member's trips when a workspace loads, when the user re
 - Added a unique database index to prevent more than one owner membership per trip. Ownership transfer is available only to the current owner and requires explicit confirmation.
 - No email notification is sent by this action, and no new dependency, paid service, or plan upgrade is required.
 
+## V2.2 multi-user security and reliability
+
+- Enforced strict read-only access for viewers. Viewers can browse trip comments and poll results, but cannot post or edit trip notes, cast or change poll votes, or modify shared trip content.
+- Applied owner/editor checks in PostgreSQL Row Level Security so bypassing browser controls does not grant write access. Owners retain crew, invite, archive, deletion and ownership-transfer controls; editors can manage trip content without owner-only access. The public trip-deletion RPC is an invoker wrapper around an owner-checked private function, avoiding an exposed `SECURITY DEFINER` endpoint.
+- Removed anonymous-role privileges from public application tables, sequences and functions, removed authenticated `TRUNCATE`, `REFERENCES` and `TRIGGER` privileges that are not needed by the browser app, and tightened future default grants for objects created by the migration role. The connected database role cannot alter platform-owned `supabase_admin` default privileges, so those defaults are documented as a remaining platform-level limitation.
+- Added duplicate-submit protection for notes and poll votes, a retry state for failed workspace loads, and offline/reconnect sync status. Existing IndexedDB drafts remain scoped by account and trip and are checkpointed before trip changes and sign-out.
+- Added V2.2 permission and reliability regression contracts to the existing GitHub Actions security suite. No runtime dependency, paid Supabase branch, or plan upgrade is required.
+
+**Live validation boundary:** the production Supabase project currently has only one real trip member. A rollback-only database test created synthetic owner, editor, viewer and non-member identities inside a transaction; 20 RLS scenarios passed and all fixture rows/policy changes were rolled back. This validates PostgreSQL authorization but is not a substitute for testing separate real sign-in sessions and browser clients. V2.2 does not seed or modify customer trip data to fabricate those identities.
+
 ## V2.1 device-local draft recovery
 
 - Automatically saves unfinished trip notes, shared-file selections, Memories captions, and selected photos in the browser's IndexedDB store.
