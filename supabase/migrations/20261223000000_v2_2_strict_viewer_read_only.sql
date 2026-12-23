@@ -158,3 +158,49 @@ alter default privileges for role postgres in schema public
   revoke execute on functions from anon;
 alter default privileges for role postgres in schema public
   revoke truncate, references, trigger on tables from authenticated;
+
+
+-- Keep the RPC callable through PostgREST without exposing a SECURITY DEFINER
+-- function in the public API schema. The private implementation retains the
+-- same signed-in owner and prepared-deletion checks.
+create or replace function private.delete_trip(p_trip_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_caller uuid := (select auth.uid());
+  v_deleted_id uuid;
+begin
+  if v_caller is null then
+    raise exception 'You must sign in to delete a trip.';
+  end if;
+  if p_trip_id is null then
+    raise exception 'A trip is required.';
+  end if;
+  delete from public.trips t
+  where t.id = p_trip_id
+    and t.owner_id = v_caller
+    and t.deletion_started_at is not null
+  returning t.id into v_deleted_id;
+  if v_deleted_id is null then
+    raise exception 'Only the owner can finish a prepared trip deletion. Start the deletion again and retry.';
+  end if;
+end;
+$function$;
+
+revoke all on function private.delete_trip(uuid) from public, anon;
+grant execute on function private.delete_trip(uuid) to authenticated;
+
+create or replace function public.delete_trip(p_trip_id uuid)
+returns void
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.delete_trip(p_trip_id);
+$function$;
+
+revoke all on function public.delete_trip(uuid) from public, anon;
+grant execute on function public.delete_trip(uuid) to authenticated;
