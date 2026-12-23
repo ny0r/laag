@@ -3,10 +3,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [app, migration, columnGrants, initialSchema, ownership, packageSource] = await Promise.all([
+const [app, migration, columnGrants, fkIndexes, initialSchema, ownership, packageSource] = await Promise.all([
   read('../index.html'),
   read('../supabase/migrations/20261223000000_v2_2_strict_viewer_read_only.sql'),
   read('../supabase/migrations/20261223010000_v2_2_least_privilege_update_columns.sql'),
+  read('../supabase/migrations/20261223020000_v2_2_notification_fk_indexes.sql'),
   read('../supabase/migrations/20261222005959_initial_lakbay_schema.sql'),
   read('../supabase/migrations/20261222223226_v2_0_ownership_transfer.sql'),
   read('../package.json')
@@ -142,6 +143,15 @@ test('authenticated UPDATE grants are limited to fields used by the app and its 
   assert.ok(app.includes("db.from('poll_votes').upsert({poll_id:button.dataset.vote,option_id:button.dataset.option,user_id:userId}"));
   assert.ok(app.includes("db.rpc('update_expense_with_equal_splits'"));
   assert.ok(app.includes("db.rpc('update_poll_with_options'"));
+});
+
+
+test('V2.2 adds indexes for notification and archive foreign keys', () => {
+  const sql = flat(fkIndexes);
+  assert.ok(sql.includes('create index if not exists trip_notifications_activity_event_id_idx on public.trip_notifications (activity_event_id);'));
+  assert.ok(sql.includes('create index if not exists trip_notifications_trip_recipient_idx on public.trip_notifications (trip_id, recipient_id);'));
+  assert.ok(sql.includes('create index if not exists trips_archived_by_idx on public.trips (archived_by);'));
+  assert.doesNotMatch(sql, /drop index|drop table|delete from/);
 });
 
 test('workspace loading provides a retry path and connectivity status', () => {
