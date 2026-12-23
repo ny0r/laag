@@ -19,7 +19,7 @@
 ### Validation
 - The latest tested PR commit passed 116 Node security/policy tests (including seven validator tests with a full mocked four-role run) and all 8 Playwright Chromium tests. The live Storage validator itself remains opt-in and has not been run against the user accounts.
 - Rollback-only database tests passed the owner/editor/viewer/non-member RLS matrix and the private Storage matrix. Synthetic fixtures and Storage metadata objects were rolled back.
-- The real four-account browser sign-in matrix, the opt-in live Storage API run, and production migration approval remain open release gates. The V2.2 migrations have not been applied to production.
+- The three V2.2 migrations were applied to production on 2026-12-24. The real four-account browser sign-in matrix and the opt-in live Storage API run have not been performed.
 
 ### Notes
 - V2.2 remains a draft; this entry does not represent a production release.

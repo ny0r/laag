@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 const [app, migration, columnGrants, fkIndexes, initialSchema, ownership, packageSource, storageDeletion, photoSchema] = await Promise.all([
   read('../index.html'),
-  read('../supabase/migrations/20261223000000_v2_2_strict_viewer_read_only.sql'),
-  read('../supabase/migrations/20261223010000_v2_2_least_privilege_update_columns.sql'),
-  read('../supabase/migrations/20261223020000_v2_2_notification_fk_indexes.sql'),
+  read('../supabase/migrations/20261223225324_v2_2_strict_viewer_read_only.sql'),
+  read('../supabase/migrations/20261223225332_v2_2_least_privilege_update_columns.sql'),
+  read('../supabase/migrations/20261223225336_v2_2_notification_fk_indexes.sql'),
   read('../supabase/migrations/20261222005959_initial_lakbay_schema.sql'),
   read('../supabase/migrations/20261222223226_v2_0_ownership_transfer.sql'),
   read('../package.json'),
