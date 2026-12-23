@@ -1,0 +1,116 @@
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+const [app, migration, initialSchema, ownership, packageSource] = await Promise.all([
+  read('../index.html'),
+  read('../supabase/migrations/20261223000000_v2_2_strict_viewer_read_only.sql'),
+  read('../supabase/migrations/20261222005959_initial_lakbay_schema.sql'),
+  read('../supabase/migrations/20261222223226_v2_0_ownership_transfer.sql'),
+  read('../package.json')
+]);
+const flat = source => source.replace(/\s+/g, ' ').toLowerCase();
+
+function policy(source, name) {
+  const match = source.match(new RegExp('create policy "?'+name+'"?[\\s\\S]*?;','i'));
+  assert.ok(match, 'Missing policy definition: '+name);
+  return flat(match[0]);
+}
+
+test('the client role matrix keeps owners and editors writable and viewers read-only', () => {
+  assert.match(app, /const canEdit = \(\) => !state\.trip\?\.archived_at && \['owner','editor'\]\.includes\(state\.role\);/);
+  assert.match(app, /const isOwner = \(\) => !state\.trip\?\.archived_at && state\.role === 'owner';/);
+  assert.match(policy(initialSchema,'itinerary_editor_insert'), /private\.can_edit_trip/);
+  assert.match(policy(initialSchema,'expenses_editor_insert'), /private\.can_edit_trip/);
+  assert.match(policy(initialSchema,'polls_editor_insert'), /private\.can_edit_trip/);
+  assert.match(policy(ownership,'owner_change_members'), /role in \('editor', 'viewer'\)/);
+});
+
+test('viewers retain read access to comments and poll results', () => {
+  assert.match(policy(initialSchema,'comments_member_read'), /private\.is_trip_member/);
+  assert.match(policy(initialSchema,'votes_member_read'), /private\.is_trip_member/);
+  assert.match(policy(initialSchema,'polls_member_read'), /private\.is_trip_member/);
+  assert.match(policy(initialSchema,'members_read_trip'), /private\.is_trip_member/);
+});
+
+test('comment insert, edit and delete require owner/editor access at the database layer', () => {
+  for (const name of [
+    'comments_editor_add',
+    'comments_author_or_owner_update',
+    'comments_author_or_owner_delete'
+  ]) {
+    assert.match(policy(migration,name), /private\.can_edit_trip/);
+    assert.match(policy(migration,name), /archived_at is null/);
+    assert.match(policy(migration,name), /deletion_started_at is null/);
+  }
+  assert.match(policy(migration,'comments_editor_add'), /author_id = \(select auth\.uid\(\)\)/);
+  assert.match(policy(migration,'comments_author_or_owner_update'), /author_id = \(select auth\.uid\(\)\)/);
+  assert.match(policy(migration,'comments_author_or_owner_update'), /private\.is_trip_owner/);
+});
+
+test('poll voting, vote changes and vote removal require owner/editor access', () => {
+  for (const name of ['editors_vote_self','editors_change_own_vote','editors_remove_own_vote']) {
+    const definition = policy(migration,name);
+    assert.match(definition, /private\.can_edit_trip/);
+    assert.match(definition, /p\.is_closed = false/);
+    assert.match(definition, /archived_at is null/);
+    assert.match(definition, /deletion_started_at is null/);
+    assert.match(definition, /user_id = \(select auth\.uid\(\)\)/);
+  }
+});
+
+test('the UI hides comment and vote controls from viewers and guards direct handlers', () => {
+  assert.match(app, /You have view-only access\. Owners and editors can post trip notes\./);
+  assert.match(app, /!state\.trip\?\.archived_at&&canEdit\(\)&&\(c\.author_id===state\.user\.id\|\|isOwner\(\)\)/);
+  assert.match(app, /!p\.is_closed&&!state\.trip\?\.archived_at&&canEdit\(\)/);
+  assert.match(app, /if\(!canEdit\(\)\|\|!state\.trip\|\|!state\.user\|\|form\.dataset\.submitting==='true'\)return;/);
+  assert.match(app, /if\(!canEdit\(\)\|\|state\.trip\?\.archived_at\|\|button\.dataset\.voting==='true'\)return;/);
+});
+
+test('owner-only actions remain owner-gated', () => {
+  assert.match(policy(initialSchema,'owner_create_invites'), /private\.is_trip_owner/);
+  assert.match(policy(initialSchema,'owner_delete_invites'), /private\.is_trip_owner/);
+  assert.match(policy(initialSchema,'trips_owner_update'), /private\.is_trip_owner/);
+  assert.match(policy(ownership,'owner_remove_members'), /private\.is_trip_owner/);
+  assert.match(ownership, /private\.transfer_trip_ownership[\s\S]*?only the current trip owner/i);
+});
+
+test('anonymous API grants and RLS-bypassing table grants are revoked', () => {
+  const sql = flat(migration);
+  assert.match(sql, /revoke all privileges on all tables in schema public from anon/);
+  assert.match(sql, /revoke all privileges on all sequences in schema public from anon/);
+  assert.match(sql, /revoke execute on all functions in schema public from anon/);
+  assert.match(sql, /revoke truncate, references, trigger on all tables in schema public from authenticated/);
+  assert.match(sql, /alter default privileges for role postgres in schema public revoke all on tables from anon/);
+  assert.match(sql, /alter default privileges for role postgres in schema public revoke execute on functions from anon/);
+  assert.match(sql, /revoke truncate, references, trigger on tables from authenticated/);
+});
+
+test('workspace loading provides a retry path and connectivity status', () => {
+  assert.match(app, /function renderWorkspaceLoadError\(tripId,\{silent=false\}= \{\}\)/);
+  assert.match(app, /id="retryWorkspaceLoad"/);
+  assert.match(app, /async function loadTripData\(options=\{\}\)/);
+  assert.match(app, /window\.addEventListener\('offline'/);
+  assert.match(app, /window\.addEventListener\('online'/);
+});
+
+test('comment and poll submissions are protected against repeated clicks', () => {
+  assert.match(app, /form\.dataset\.submitting='true';setBusy\(button,true,'Sending…'\)/);
+  assert.match(app, /button\.dataset\.voting='true';setBusy\(button,true,'Saving…'\)/);
+  assert.match(app, /finally\{[\s\S]*?form\.dataset\.submitting='false'/);
+});
+
+test('drafts remain account/trip scoped and are checkpointed before navigation', () => {
+  assert.match(app, /function localDraftId\(userId,tripId,formId\).*encodeURIComponent\(userId\).*encodeURIComponent\(tripId\)/);
+  assert.match(app, /await savePendingLocalDrafts\(\);\s+tripLoadSequence\+\+;\s+state\.trip = next/);
+  assert.match(app, /await savePendingLocalDrafts\(\);\s+const \{error\}=await db\.auth\.signOut\(\)/);
+  assert.match(app, /localDraftContext\(form\)\?\.userId!==context\.userId/);
+  assert.match(app, /localDraftContext\(form\)\?\.tripId!==context\.tripId/);
+});
+
+test('the V2.2 permission and reliability regression suite is part of CI', () => {
+  const pkg = JSON.parse(packageSource);
+  assert.equal(pkg.version, '2.2.0');
+  assert.match(pkg.scripts['test:security'], /tests\/v2-2-security-reliability\.test\.js/);
+});
