@@ -55,7 +55,7 @@ test('workspace navigation and account/trip transitions flush pending drafts bef
   assert.match(flush, /clearTimeout\(timer\)/);
   assert.match(flush, /localDraftTimers\.delete\(form\)/);
   assert.match(flush, /return saveLocalDraftForm\(form\)/);
-  const navigation = section(app, 'async function navigate(view)', " $('notificationToggle')");
+  const navigation = section(app, 'async function navigate(view)', "$('notificationToggle')");
   assert.match(navigation, /await savePendingLocalDrafts\(\)/);
   const tripList = section(app, 'function renderTripList()', 'function stopRealtime()');
   assert.match(tripList, /await savePendingLocalDrafts\(\)/);
