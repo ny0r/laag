@@ -3,9 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [app, migration, initialSchema, ownership, packageSource] = await Promise.all([
+const [app, migration, columnGrants, initialSchema, ownership, packageSource] = await Promise.all([
   read('../index.html'),
   read('../supabase/migrations/20261223000000_v2_2_strict_viewer_read_only.sql'),
+  read('../supabase/migrations/20261223010000_v2_2_least_privilege_update_columns.sql'),
   read('../supabase/migrations/20261222005959_initial_lakbay_schema.sql'),
   read('../supabase/migrations/20261222223226_v2_0_ownership_transfer.sql'),
   read('../package.json')
@@ -103,6 +104,38 @@ test('anonymous API grants and RLS-bypassing table grants are revoked', () => {
   assert.match(sql, /alter default privileges for role postgres in schema public revoke all on tables from anon/);
   assert.match(sql, /alter default privileges for role postgres in schema public revoke execute on functions from anon/);
   assert.match(sql, /revoke truncate, references, trigger on tables from authenticated/);
+});
+
+
+test('authenticated UPDATE grants are limited to fields used by the app and its invoker RPCs', () => {
+  const sql = flat(columnGrants);
+  assert.match(sql, /revoke update on table[\\s\\S]*?public\\.trip_comments, public\\.trip_invites, public\\.profiles from authenticated/);
+
+  const allowed = {
+    itinerary_items: ['title','activity_date','start_time','end_time','location','category','cost','notes','updated_at'],
+    checklist_items: ['title','list_name','assigned_to','due_date','is_done','updated_at'],
+    expenses: ['title','amount','category','paid_by_user_id','expense_date','notes'],
+    expense_splits: ['share_amount'],
+    polls: ['question','is_closed'],
+    poll_options: ['label'],
+    poll_votes: ['poll_id','option_id','user_id'],
+    reservations: ['title','reservation_type','status','provider','confirmation_code','start_at','end_at','amount','location','notes'],
+    settlements: ['from_user_id','to_user_id','amount','settled_at'],
+    trip_comments: ['body']
+  };
+
+  for (const [table, columns] of Object.entries(allowed)) {
+    const match = sql.match(new RegExp('grant update\\\\s*\\\\(([^)]+)\\\\)\\\\s*on table public\\\\.'+table+'\\\\s+to authenticated'));
+    assert.ok(match, 'Missing restricted UPDATE grant for '+table);
+    assert.deepEqual(match[1].split(',').map(column => column.trim()), columns, 'Unexpected UPDATE columns for '+table);
+  }
+
+  for (const table of ['trip_invites','profiles']) {
+    assert.doesNotMatch(sql, new RegExp('grant update\\\\s*\\\\([^)]*\\\\)\\\\s*on table public\\\\.'+table+'\\\\s+to authenticated'));
+  }
+  assert.match(app, /db\\.from\\('poll_votes'\\)\\.upsert\\(\\{poll_id:button\\.dataset\\.vote,option_id:button\\.dataset\\.option,user_id:userId\\}/);
+  assert.match(app, /db\\.rpc\\('update_expense_with_equal_splits'/);
+  assert.match(app, /db\\.rpc\\('update_poll_with_options'/);
 });
 
 test('workspace loading provides a retry path and connectivity status', () => {
