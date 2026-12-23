@@ -3,12 +3,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [app, migration, initialSchema, ownership, packageSource] = await Promise.all([
+const [app, migration, columnGrants, fkIndexes, initialSchema, ownership, packageSource, storageDeletion, photoSchema] = await Promise.all([
   read('../index.html'),
-  read('../supabase/migrations/20261223000000_v2_2_strict_viewer_read_only.sql'),
+  read('../supabase/migrations/20261223225324_v2_2_strict_viewer_read_only.sql'),
+  read('../supabase/migrations/20261223225332_v2_2_least_privilege_update_columns.sql'),
+  read('../supabase/migrations/20261223225336_v2_2_notification_fk_indexes.sql'),
   read('../supabase/migrations/20261222005959_initial_lakbay_schema.sql'),
   read('../supabase/migrations/20261222223226_v2_0_ownership_transfer.sql'),
-  read('../package.json')
+  read('../package.json'),
+  read('../supabase/migrations/20261222031706_prepare_trip_deletion_and_block_new_uploads.sql'),
+  read('../supabase/migrations/20261222071348_v1_6_trip_photos.sql')
 ]);
 const flat = source => source.replace(/\s+/g, ' ').toLowerCase();
 
@@ -77,20 +81,20 @@ test('owner-only actions remain owner-gated', () => {
 });
 
 test('the public trip deletion RPC is an invoker wrapper around an owner-checked private definer', () => {
-  assert.match(migration, /create or replace function private\.delete_trip\(p_trip_id uuid\)/);
+  assert.ok(migration.includes('create or replace function private.delete_trip(p_trip_id uuid)'));
   const privateDelete = migration.slice(
     migration.indexOf('create or replace function private.delete_trip'),
     migration.indexOf('create or replace function public.delete_trip')
   );
   assert.match(privateDelete, /security definer/);
   assert.match(privateDelete, /set search_path = ''/);
-  assert.match(privateDelete, /auth\.uid\(\)/);
-  assert.match(privateDelete, /t\.owner_id = v_caller/);
-  assert.match(privateDelete, /t\.deletion_started_at is not null/);
-  assert.match(privateDelete, /revoke all on function private\.delete_trip\(uuid\) from public, anon/);
+  assert.ok(privateDelete.includes('auth.uid()'));
+  assert.ok(privateDelete.includes('t.owner_id = v_caller'));
+  assert.ok(privateDelete.includes('t.deletion_started_at is not null'));
+  assert.ok(privateDelete.includes('revoke all on function private.delete_trip(uuid) from public, anon'));
   const publicDelete = migration.slice(migration.indexOf('create or replace function public.delete_trip'));
   assert.match(publicDelete, /security invoker/);
-  assert.match(publicDelete, /select private\.delete_trip\(p_trip_id\)/);
+  assert.ok(publicDelete.includes('select private.delete_trip(p_trip_id)'));
   assert.doesNotMatch(publicDelete, /security definer/);
 });
 
@@ -103,6 +107,78 @@ test('anonymous API grants and RLS-bypassing table grants are revoked', () => {
   assert.match(sql, /alter default privileges for role postgres in schema public revoke all on tables from anon/);
   assert.match(sql, /alter default privileges for role postgres in schema public revoke execute on functions from anon/);
   assert.match(sql, /revoke truncate, references, trigger on tables from authenticated/);
+});
+
+
+test('authenticated UPDATE grants are limited to fields used by the app and its invoker RPCs', () => {
+  const sql = flat(columnGrants);
+  assert.ok(sql.includes('revoke update on table public.itinerary_items, public.checklist_items, public.expenses, public.expense_splits, public.polls, public.poll_options, public.poll_votes, public.reservations, public.settlements, public.trip_comments, public.trip_invites, public.profiles from authenticated'));
+
+  const allowed = {
+    itinerary_items: ['title','activity_date','start_time','end_time','location','category','cost','notes','updated_at'],
+    checklist_items: ['title','list_name','assigned_to','due_date','is_done','updated_at'],
+    expenses: ['title','amount','category','paid_by_user_id','expense_date','notes'],
+    expense_splits: ['share_amount'],
+    polls: ['question','is_closed'],
+    poll_options: ['label'],
+    poll_votes: ['poll_id','option_id','user_id'],
+    reservations: ['title','reservation_type','status','provider','confirmation_code','start_at','end_at','amount','location','notes'],
+    settlements: ['from_user_id','to_user_id','amount','settled_at'],
+    trip_comments: ['body']
+  };
+
+  for (const [table, columns] of Object.entries(allowed)) {
+    const clause = 'on table public.'+table+' to authenticated';
+    const clauseIndex = sql.indexOf(clause);
+    assert.ok(clauseIndex >= 0, 'Missing restricted UPDATE grant for '+table);
+    const grantStart = sql.lastIndexOf('grant update (', clauseIndex);
+    assert.ok(grantStart >= 0, 'Missing UPDATE column list for '+table);
+    const columnsStart = grantStart + 'grant update ('.length;
+    const columnsEnd = sql.indexOf(')', columnsStart);
+    const actual = sql.slice(columnsStart, columnsEnd).trim().split(',').map(column => column.trim());
+    assert.deepEqual(actual, columns, 'Unexpected UPDATE columns for '+table);
+  }
+
+  for (const table of ['trip_invites','profiles']) {
+    assert.ok(!sql.includes('on table public.'+table+' to authenticated'));
+  }
+  assert.ok(app.includes("db.from('poll_votes').upsert({poll_id:button.dataset.vote,option_id:button.dataset.option,user_id:userId}"));
+  assert.ok(app.includes("db.rpc('update_expense_with_equal_splits'"));
+  assert.ok(app.includes("db.rpc('update_poll_with_options'"));
+});
+
+
+test('private Storage policies allow member reads and restrict uploads/deletes to editors', () => {
+  const bucketStart = initialSchema.indexOf("insert into storage.buckets");
+  const bucketEnd = initialSchema.indexOf('create policy "trip_files_member_read"', bucketStart);
+  assert.ok(bucketStart >= 0 && bucketEnd > bucketStart, 'Missing private trip-files bucket configuration');
+  const bucket = flat(initialSchema.slice(bucketStart, bucketEnd));
+  assert.match(bucket, /values \('trip-files', 'trip-files', false,/);
+
+  const memberRead = policy(initialSchema, 'trip_files_member_read');
+  assert.match(memberRead, /for select to authenticated/);
+  assert.match(memberRead, /private\.is_trip_member/);
+
+  const editorUpload = policy(storageDeletion, 'trip_files_editor_upload');
+  assert.match(editorUpload, /for insert to authenticated/);
+  assert.match(editorUpload, /private\.can_edit_trip/);
+  assert.match(editorUpload, /deletion_started_at is null/);
+
+  const editorDelete = policy(initialSchema, 'trip_files_editor_delete');
+  assert.match(editorDelete, /for delete to authenticated/);
+  assert.match(editorDelete, /private\.can_edit_trip/);
+
+  assert.match(policy(photoSchema, 'trip_photos_member_read'), /private\.is_trip_member/);
+  assert.match(policy(photoSchema, 'trip_photos_editor_insert'), /private\.can_edit_trip/);
+  assert.match(policy(photoSchema, 'trip_photos_editor_delete'), /private\.can_edit_trip/);
+});
+
+test('V2.2 adds indexes for notification and archive foreign keys', () => {
+  const sql = flat(fkIndexes);
+  assert.ok(sql.includes('create index if not exists trip_notifications_activity_event_id_idx on public.trip_notifications (activity_event_id);'));
+  assert.ok(sql.includes('create index if not exists trip_notifications_trip_recipient_idx on public.trip_notifications (trip_id, recipient_id);'));
+  assert.ok(sql.includes('create index if not exists trips_archived_by_idx on public.trips (archived_by);'));
+  assert.doesNotMatch(sql, /drop index|drop table|delete from/);
 });
 
 test('workspace loading provides a retry path and connectivity status', () => {

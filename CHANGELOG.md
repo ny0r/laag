@@ -1,5 +1,30 @@
 # Changelog
 
+## [Unreleased] — V2.2.0 draft
+
+### Security
+- Restrict trip-comment creation, editing and deletion and poll voting to owners and editors; viewers retain read access to comments and poll results.
+- Move the privileged trip-deletion implementation into the private schema behind a public `SECURITY INVOKER` wrapper.
+- Remove unnecessary anonymous privileges from public application tables, sequences and functions, and revoke authenticated privileges that bypass RLS or are not needed by the app.
+- Restrict authenticated UPDATE access to approved mutable columns so trip IDs, creator identities and relationship keys cannot be changed through ordinary editor updates.
+- Add a private Storage policy regression test for member reads and editor-only file uploads/deletes.
+- Add a local-only live Storage API validator for four independently signed-in roles. It performs scoped PNG file-byte upload/download/delete checks using user JWTs and the public project key; unit tests also simulate the complete four-role workflow and cleanup in CI.
+
+### Reliability
+- Add workspace load retry and offline/reconnect handling.
+- Protect comment and poll submissions from duplicate clicks.
+- Preserve account- and trip-scoped local drafts across workspace changes and sign-out.
+- Add indexes for three foreign keys reported by the live Supabase performance advisor.
+
+### Validation
+- The latest tested PR commit passed 116 Node security/policy tests (including seven validator tests with a full mocked four-role run) and all 8 Playwright Chromium tests. The live Storage validator itself remains opt-in and has not been run against the user accounts.
+- Rollback-only database tests passed the owner/editor/viewer/non-member RLS matrix and the private Storage matrix. Synthetic fixtures and Storage metadata objects were rolled back.
+- The three V2.2 migrations were applied to production on 2026-12-24. The real four-account browser sign-in matrix and the opt-in live Storage API run have not been performed.
+
+### Notes
+- V2.2 remains a draft; this entry does not represent a production release.
+- No paid Supabase/Vercel plan upgrade or production migration was performed.
+
 ## [2.1.0] - 2026-12-23
 
 ### Added

@@ -88,6 +88,26 @@ Reminder checks scan the member's trips when a workspace loads, when the user re
 - Added a unique database index to prevent more than one owner membership per trip. Ownership transfer is available only to the current owner and requires explicit confirmation.
 - No email notification is sent by this action, and no new dependency, paid service, or plan upgrade is required.
 
+## V2.2 multi-user security and reliability
+
+- Enforced strict read-only access for viewers. Viewers can browse trip comments and poll results, but cannot post or edit trip notes, cast or change poll votes, or modify shared trip content.
+- Applied owner/editor checks in PostgreSQL Row Level Security so bypassing browser controls does not grant write access. Owners retain crew, invite, archive, deletion and ownership-transfer controls; editors can manage trip content without owner-only access. The public trip-deletion RPC is an invoker wrapper around an owner-checked private function, avoiding an exposed `SECURITY DEFINER` endpoint.
+- Removed anonymous-role privileges from public application tables, sequences and functions, removed authenticated `TRUNCATE`, `REFERENCES` and `TRIGGER` privileges that are not needed by the browser app, and tightened future default grants for objects created by the migration role. The connected database role cannot alter platform-owned `supabase_admin` default privileges, so those defaults are documented as a remaining platform-level limitation.
+- Restricted authenticated `UPDATE` privileges to the specific mutable columns used by the app and its invoker RPCs. Trip IDs, creator/author identities, poll-option relationships, expense-split ownership, and other row identity fields are no longer writable through ordinary update requests. The read-state and memory-caption features retain their existing narrow column grants.
+- Added indexes for the `trip_notifications.activity_event_id`, `(trip_id, recipient_id)`, and `trips.archived_by` foreign keys identified by the live Supabase performance advisor.
+- Added duplicate-submit protection for notes and poll votes, a retry state for failed workspace loads, and offline/reconnect sync status. Existing IndexedDB drafts remain scoped by account and trip and are checkpointed before trip changes and sign-out.
+- Added V2.2 permission and reliability regression contracts to the existing GitHub Actions security suite. A local-only `scripts/validate-live-storage.mjs` can sign in as four test accounts and verify real private Storage API transfers without a service-role key; its request-safety unit tests run in CI, while the credentialed live test remains opt-in. No runtime dependency, paid Supabase branch, or plan upgrade is required.
+
+
+
+### Final real-session gate
+
+See [V2.2 real multi-user validation](docs/V2.2-REAL-SESSION-VALIDATION.md) for the owner, editor, viewer, and non-member sign-in checklist. It uses a disposable test trip and keeps production migration application as a separate approval.
+
+**Automated validation:** the latest V2.2 PR workflow on commit `3776f8e5661ad5d0d9052639fc0d288e6ff40d8a` passed 116 Node security/policy regression tests (including seven validator tests and a complete mocked four-role Storage run) and all 8 Playwright tests. The browser journey switches between distinct mocked owner, editor, viewer and non-member identities; these are not separate authenticated Supabase sessions. A rollback-only database matrix passed 20 RLS scenarios, and a separate Storage RLS matrix verified owner/editor upload and delete, member read, viewer write denial, and non-member isolation. Synthetic users, trip rows, policy changes and metadata-only Storage objects were rolled back and verified absent. These database checks exercise PostgreSQL policies but do not replace real sign-in sessions. The opt-in live Storage validator performs HTTP file-byte transfers, but it has not yet been run because it requires four real test-account credentials and a disposable trip. Its key guard rejects secret/service-role keys before network requests.
+
+**Live validation boundary:** the three V2.2 migrations were applied to production on 2026-12-24, after a rolled-back rehearsal of owner, editor and viewer database permissions. V2.2 was released without the real owner, editor, viewer and non-member sign-in sessions, and without the live Storage API validator; both still need local test-account credentials.
+
 ## V2.1 device-local draft recovery
 
 - Automatically saves unfinished trip notes, shared-file selections, Memories captions, and selected photos in the browser's IndexedDB store.
@@ -117,7 +137,7 @@ The human-readable `index.html` is the source of truth. Vercel runs `npm run bui
 
 Project reference: `wjddstgvwjixzpeywjzd` (Singapore region). The browser uses only the project's publishable key. Never place a Supabase secret/service-role key in browser code or GitHub.
 
-The schema includes profiles, trips, trip members and invites, itinerary items, expenses and splits, settlements, checklist items, reservations, polls/options/votes, comments, and a private `trip-files` storage bucket. All public application tables have RLS enabled. Supporting indexes cover the previously unindexed foreign-key columns, improving join and referenced-row delete/update performance as trip data grows. The latest V1.5 security advisor check found only the previously documented owner-scoped `public.delete_trip` SECURITY DEFINER warning and the Pro-only leaked-password-protection warning. The new notification trigger is private-schema, uses an empty search path, and is not executable by API roles.
+The schema includes profiles, trips, trip members and invites, itinerary items, expenses and splits, settlements, checklist items, reservations, polls/options/votes, comments, memories, notifications, and the private `trip-files` Storage bucket. All 18 public application tables have RLS enabled. V2.2 adds indexes for three foreign keys reported by the performance advisor and moves the privileged trip-deletion code into the private schema, leaving an invoker wrapper in the public schema. After the migrations, the security advisor reports only the disabled leaked-password protection feature (available only on a paid plan). The app's private-schema helpers use an empty search path.
 
 Before first sign-up and invite links are used in production, configure `https://laag-tana.vercel.app` in Supabase Authentication → URL Configuration as the Site URL and an allowed Redirect URL. Supabase's leaked-password protection requires the Pro plan or above; enable it in Authentication → Settings → Password Security when the project plan supports it.
 
