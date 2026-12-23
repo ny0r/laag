@@ -104,7 +104,7 @@ test('comment and poll submissions are protected against repeated clicks', () =>
 test('drafts remain account/trip scoped and are checkpointed before navigation', () => {
   assert.match(app, /function localDraftId\(userId,tripId,formId\).*encodeURIComponent\(userId\).*encodeURIComponent\(tripId\)/);
   assert.match(app, /await savePendingLocalDrafts\(\);\s+tripLoadSequence\+\+;\s+state\.trip = next/);
-  assert.match(app, /await savePendingLocalDrafts\(\);\s+const \{error\}=await db\.auth\.signOut\(\)/);
+  assert.match(app, /await savePendingLocalDrafts\(\);\s*const \{error\}=await db\.auth\.signOut\(\)/);
   assert.match(app, /localDraftContext\(form\)\?\.userId!==context\.userId/);
   assert.match(app, /localDraftContext\(form\)\?\.tripId!==context\.tripId/);
 });
