@@ -1020,6 +1020,7 @@ $('tripList').innerHTML = state.trips.length ? state.trips.map(trip => `
 document.querySelectorAll('[data-trip-id]').forEach(button => button.addEventListener('click', async () => {
 const next = state.trips.find(t => t.id === button.dataset.tripId);
 if (!next) return;
+await savePendingLocalDrafts();
 tripLoadSequence++;
 state.trip = next; state.view = 'overview'; renderTripList(); await loadTripData();
 $('sidebar').classList.remove('open');
@@ -1193,8 +1194,9 @@ if(button.dataset.mobileView!=='more')button.setAttribute('aria-current',active?
 const more=$('mobileMore');
 if(more)more.setAttribute('aria-expanded',String($('sidebar').classList.contains('open')));
 }
-function navigate(view) {
+async function navigate(view) {
 if (!views.includes(view)) return;
+await savePendingLocalDrafts();
 state.view = view;
 document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
 $('sidebar').classList.remove('open');
@@ -1215,7 +1217,7 @@ $('profileButton').addEventListener('click',()=>$('profileMenu').hidden=!$('prof
 $('signOut').addEventListener('click',async()=>{
 const button=$('signOut');
 button.disabled=true;
-try{const {error}=await db.auth.signOut();if(error)throw error;}
+try{await savePendingLocalDrafts();const {error}=await db.auth.signOut();if(error)throw error;}
 catch(error){showError(error,'Could not sign out. Please try again.');}
 finally{button.disabled=false;}
 });
@@ -1517,7 +1519,12 @@ catch(error){console.warn('Laag could not clear a submitted local draft.',error)
 }
 async function savePendingLocalDrafts(){
 const forms=Array.from(document.querySelectorAll(LOCAL_DRAFT_SELECTOR));
-await Promise.all(forms.map(form=>saveLocalDraftForm(form)));
+await Promise.all(forms.map(form=>{
+const timer=localDraftTimers.get(form);
+if(timer)clearTimeout(timer);
+localDraftTimers.delete(form);
+return saveLocalDraftForm(form);
+}));
 }
 async function deleteLocalDraftsForTrip(userId,tripId){
 const records=await readAllLocalDrafts();
@@ -2279,7 +2286,7 @@ const {error:deleteError}=prepareError?{error:prepareError}:await db.rpc('delete
 if(prepareError||deleteError)console.error('Could not clean up trip after owner membership failed.',prepareError||deleteError);
 throw memberError;
 }
-closeModal();state.trip=data;state.view='overview';await loadTrips();toast('Your trip workspace is ready.');
+await savePendingLocalDrafts();closeModal();state.trip=data;state.view='overview';await loadTrips();toast('Your trip workspace is ready.');
 });
 }
 async function collectStorageObjectPaths(bucket,folder) {
@@ -2508,6 +2515,7 @@ async function openArchiveTripModal() {
   openModal('Archive this trip','KEEP IT SAFE FOR LATER','<form class="modal-form"><p class="helper-note">Archiving keeps this private workspace and all its data. Your crew can still view it, but no one can edit, add content, vote, or use old invitations until you restore the trip.</p><div class="field"><label>TYPE THE TRIP NAME TO CONFIRM</label><input name="confirmName" required autocomplete="off" placeholder="'+esc(trip.name)+'"></div><button class="btn btn-primary modal-submit" type="submit">Archive trip</button></form>',async form=>{
     if(state.trip?.id!==tripId||!isOwner())throw new Error('Only the active trip owner can archive this trip.');
     if(String(form.get('confirmName')||'').trim()!==trip.name)throw new Error('The trip name does not match. Nothing has been archived.');
+    await savePendingLocalDrafts();
     const {error}=await db.rpc('archive_trip',{p_trip_id:tripId});
     if(error)throw error;
     closeModal();state.view='archive';
