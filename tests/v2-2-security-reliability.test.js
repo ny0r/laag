@@ -88,7 +88,7 @@ test('anonymous API grants and RLS-bypassing table grants are revoked', () => {
 });
 
 test('workspace loading provides a retry path and connectivity status', () => {
-  assert.match(app, /function renderWorkspaceLoadError\(tripId,\{silent=false\}= \{\}\)/);
+  assert.match(app, /function renderWorkspaceLoadError\(tripId,\{silent=false\}=\{\}\)/);
   assert.match(app, /id="retryWorkspaceLoad"/);
   assert.match(app, /async function loadTripData\(options=\{\}\)/);
   assert.match(app, /window\.addEventListener\('offline'/);
