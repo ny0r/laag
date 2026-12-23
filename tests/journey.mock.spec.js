@@ -700,6 +700,9 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   }, tripId);
   expect(outsiderReads).toEqual({ trips: 0, members: 0, comments: 0, polls: 0 });
   await expect(page.locator(".trip-item")).toHaveCount(0);
+  await expect(page.locator("#userEmail")).toHaveText("outsider@example.test");
+  await expect(page.locator("#tripList")).toContainText("No trips yet.");
+  await expect(page.locator("#mainContent")).toContainText("Your next adventure starts here.");
 
   await page.evaluate(() => window.__laagSetMockUser({ id: "mock-user-1", email: "planner@example.test" }));
   await expect(page.getByRole("button", { name: "Edit trip" })).toBeVisible();
