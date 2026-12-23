@@ -76,6 +76,24 @@ test('owner-only actions remain owner-gated', () => {
   assert.match(ownership, /private\.transfer_trip_ownership[\s\S]*?only the current trip owner/i);
 });
 
+test('the public trip deletion RPC is an invoker wrapper around an owner-checked private definer', () => {
+  assert.match(migration, /create or replace function private\\.delete_trip\\(p_trip_id uuid\\)/);
+  const privateDelete = migration.slice(
+    migration.indexOf('create or replace function private.delete_trip'),
+    migration.indexOf('create or replace function public.delete_trip')
+  );
+  assert.match(privateDelete, /security definer/);
+  assert.match(privateDelete, /set search_path = ''/);
+  assert.match(privateDelete, /auth\\.uid\\(\\)/);
+  assert.match(privateDelete, /t\\.owner_id = v_caller/);
+  assert.match(privateDelete, /t\\.deletion_started_at is not null/);
+  assert.match(privateDelete, /revoke all on function private\\.delete_trip\\(uuid\\) from public, anon/);
+  const publicDelete = migration.slice(migration.indexOf('create or replace function public.delete_trip'));
+  assert.match(publicDelete, /security invoker/);
+  assert.match(publicDelete, /select private\\.delete_trip\\(p_trip_id\\)/);
+  assert.doesNotMatch(publicDelete, /security definer/);
+});
+
 test('anonymous API grants and RLS-bypassing table grants are revoked', () => {
   const sql = flat(migration);
   assert.match(sql, /revoke all privileges on all tables in schema public from anon/);
