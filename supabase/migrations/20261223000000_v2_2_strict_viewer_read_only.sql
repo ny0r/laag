@@ -176,17 +176,14 @@ begin
   if v_caller is null then
     raise exception 'You must sign in to delete a trip.';
   end if;
-
   if p_trip_id is null then
     raise exception 'A trip is required.';
   end if;
-
   delete from public.trips t
   where t.id = p_trip_id
     and t.owner_id = v_caller
     and t.deletion_started_at is not null
   returning t.id into v_deleted_id;
-
   if v_deleted_id is null then
     raise exception 'Only the owner can finish a prepared trip deletion. Start the deletion again and retry.';
   end if;
