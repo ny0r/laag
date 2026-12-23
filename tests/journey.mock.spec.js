@@ -127,7 +127,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 "      return { data: 'mock-expense-atomic-id', error: null };",
 "    },",
 "    storage: { from: () => ({",
-"      async list(prefix, options = {}) { if (!mockIsMember(prefix)) return { data: [], error: null }; const folder = prefix + '/'; const rowsByName = new Map(); for (const file of tables.storageFiles.filter(file => file.path.startsWith(folder))) { const remainder = file.path.slice(folder.length); const segment = remainder.split('/')[0]; if (!segment) continue; const isFolder = remainder.includes('/'); rowsByName.set(segment, isFolder ? { id: null, name: segment, metadata: null, created_at: file.created_at } : { id: 'mock-file-id', name: segment, metadata: file.metadata, created_at: file.created_at }); } const rows = [...rowsByName.values()]; return { data: rows.slice(options.offset || 0, (options.offset || 0) + (options.limit || 100)), error: null }; },",
+"      async list(prefix, options = {}) { if (!mockIsMember(String(prefix).split('/')[0])) return { data: [], error: null }; const folder = prefix + '/'; const rowsByName = new Map(); for (const file of tables.storageFiles.filter(file => file.path.startsWith(folder))) { const remainder = file.path.slice(folder.length); const segment = remainder.split('/')[0]; if (!segment) continue; const isFolder = remainder.includes('/'); rowsByName.set(segment, isFolder ? { id: null, name: segment, metadata: null, created_at: file.created_at } : { id: 'mock-file-id', name: segment, metadata: file.metadata, created_at: file.created_at }); } const rows = [...rowsByName.values()]; return { data: rows.slice(options.offset || 0, (options.offset || 0) + (options.limit || 100)), error: null }; },",
 "      async upload(path, file) { if (tables.storageFiles.some(f => f.path === path)) return { error: { message: 'The resource already exists', status: 409 } }; const row = { path, name: path.split('/').pop(), metadata: { size: file.size }, created_at: new Date().toISOString(), body: file }; tables.storageFiles.push(row); return { data: row, error: null }; },",
 "      async download(path) { const file = tables.storageFiles.find(f => f.path === path); return file ? { data: file.body, error: null } : { data: null, error: { message: 'Object not found' } }; },",
 "      async remove(paths) { const requested = new Set(paths); tables.storageFiles = tables.storageFiles.filter(f => !requested.has(f.path)); return { data: [], error: null }; },",
@@ -731,9 +731,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(hasHorizontalOverflow).toBe(false);
 
-  await page.evaluate(() => { window.__laagMockStore.trip_members[0].role = "owner"; });
-  await page.locator("#mobileMore").click();
-  await page.locator(".trip-item").click();
+  await page.evaluate(() => window.__laagSetMockUser({ id: "mock-user-1", email: "planner@example.test" }));
   await expect(page.getByRole("button", { name: "Edit trip" })).toBeVisible();
   const beforeArchiveData=await page.evaluate(()=>({
     trips:window.__laagMockStore.trips.length,
