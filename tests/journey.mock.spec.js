@@ -155,6 +155,19 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator("#mainContent")).toContainText("Mock trip to Cebu");
   await expect(page.locator("#mainContent")).toContainText("Cebu, Philippines");
 
+  // Offline and reconnect events should update the sync status and trigger a workspace reload.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+    window.dispatchEvent(new Event("offline"));
+  });
+  await expect(page.locator("#syncStatusText")).toHaveText("Offline · local drafts stay on this device");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    window.dispatchEvent(new Event("online"));
+  });
+  await expect(page.locator("#syncStatusText")).toHaveText("Syncing…");
+  await expect(page.locator("#mainContent")).toContainText("Mock trip to Cebu");
+
   const notificationTripId = await page.evaluate(() => window.__laagMockStore.trips[0].id);
   await page.evaluate((tripId) => {
     window.__laagMockStore.trip_notifications.push({
