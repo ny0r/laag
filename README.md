@@ -92,7 +92,7 @@ Reminder checks scan the member's trips when a workspace loads, when the user re
 
 - Enforced strict read-only access for viewers. Viewers can browse trip comments and poll results, but cannot post or edit trip notes, cast or change poll votes, or modify shared trip content.
 - Applied owner/editor checks in PostgreSQL Row Level Security so bypassing browser controls does not grant write access. Owners retain crew, invite, archive, deletion and ownership-transfer controls; editors can manage trip content without owner-only access.
-- Removed anonymous-role privileges from public application tables, sequences and functions, removed authenticated `TRUNCATE`, `REFERENCES` and `TRIGGER` privileges that are not needed by the browser app, and tightened future default grants.
+- Removed anonymous-role privileges from public application tables, sequences and functions, removed authenticated `TRUNCATE`, `REFERENCES` and `TRIGGER` privileges that are not needed by the browser app, and tightened future default grants for both PostgreSQL object-creation roles used by the project.
 - Added duplicate-submit protection for notes and poll votes, a retry state for failed workspace loads, and offline/reconnect sync status. Existing IndexedDB drafts remain scoped by account and trip and are checkpointed before trip changes and sign-out.
 - Added V2.2 permission and reliability regression contracts to the existing GitHub Actions security suite. No runtime dependency, paid Supabase branch, or plan upgrade is required.
 
