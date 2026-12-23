@@ -50,6 +50,21 @@ test('successful comments and files clear drafts while failed submissions retain
   assert.match(app, /document\.visibilityState==='hidden'/);
 });
 
+test('workspace navigation and account/trip transitions flush pending drafts before replacing forms', () => {
+  const flush = section(app, 'async function savePendingLocalDrafts()', 'async function deleteLocalDraftsForTrip');
+  assert.match(flush, /clearTimeout\(timer\)/);
+  assert.match(flush, /localDraftTimers\.delete\(form\)/);
+  assert.match(flush, /return saveLocalDraftForm\(form\)/);
+  const navigation = section(app, 'async function navigate(view)', " $('notificationToggle')");
+  assert.match(navigation, /await savePendingLocalDrafts\(\)/);
+  const tripList = section(app, 'function renderTripList()', 'function stopRealtime()');
+  assert.match(tripList, /await savePendingLocalDrafts\(\)/);
+  const signOut = section(app, "$('signOut').addEventListener", 'function render()');
+  assert.match(signOut, /await savePendingLocalDrafts\(\)/);
+  assert.match(app, /await savePendingLocalDrafts\(\);closeModal\(\);state\.trip=data/);
+  assert.match(app, /await savePendingLocalDrafts\(\);\s+const \{error\}=await db\.rpc\('archive_trip'/);
+});
+
 test('multi-photo upload checkpoints only the remaining files after each successful photo', () => {
   const upload = section(app, 'async function uploadMemoryPhotos(form)', 'function openMemoryPhoto(photoId)');
   assert.match(upload, /const remainingFiles=files\.slice\(index\+1\)/);
