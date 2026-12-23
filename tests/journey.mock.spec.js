@@ -571,13 +571,32 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
     store.trip_photos.push({ id: "viewer-memory-row", trip_id: id, uploaded_by: "mock-user-2", storage_path: path, caption: "Crew ferry ride", created_at: new Date().toISOString() });
   }, tripId);
   await page.evaluate(() => {
+    window.__laagMockStore.trip_members[0].role = "editor";
+  });
+  await page.locator(".trip-item").click();
+  await expect(page.locator("#mainContent h1")).toHaveText("Let’s make this one count.");
+  await expect(page.locator("#commentForm")).toBeVisible();
+  await expect(page.locator('[data-action="invite"]')).toHaveCount(0);
+  await page.locator('.nav-link[data-view="itinerary"]').click();
+  await expect(page.locator('[data-action="add-activity"]')).toBeVisible();
+  await page.locator('.nav-link[data-view="decisions"]').click();
+  await expect(page.locator('[data-vote]')).toHaveCount(3);
+  await page.locator('.nav-link[data-view="crew"]').click();
+  await expect(page.locator("#mainContent")).toContainText("EDITOR");
+  await expect(page.locator('[data-member-role]')).toHaveCount(0);
+  await expect(page.locator('[data-transfer-owner]')).toHaveCount(0);
+  await expect(page.locator('[data-remove-member]')).toHaveCount(0);
+
+  await page.evaluate(() => {
     window.__laagMockStore.trip_members[0].role = "viewer";
     window.__laagMockStore.trip_comments.push({ id: "comment-other", trip_id: window.__laagMockStore.trips[0].id, body: "Editor-only note", author_id: "mock-user-2", created_at: new Date().toISOString() });
   });
   await page.locator(".trip-item").click();
   await expect(page.locator("#mainContent h1")).toHaveText("Let’s make this one count.");
   await expect(page.locator('[data-action="invite"]')).toHaveCount(0);
-  await expect(page.locator("#commentForm")).toBeVisible();
+  await expect(page.locator("#commentForm")).toHaveCount(0);
+  await expect(page.locator("#mainContent")).toContainText("You have view-only access. Owners and editors can post trip notes.");
+  await expect(page.locator("#mainContent")).toContainText("Editor-only note");
   await expect(page.locator('[data-edit-comment]')).toHaveCount(0);
   await expect(page.locator('[data-delete-comment]')).toHaveCount(0);
 
@@ -606,7 +625,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator('.nav-link[data-view="decisions"]').click();
   await expect(page.locator('[data-action="add-poll"]')).toHaveCount(0);
   await expect(page.locator('[data-edit-poll]')).toHaveCount(0);
-  await expect(page.locator('[data-vote]')).toHaveCount(3);
+  await expect(page.locator('[data-vote]')).toHaveCount(0);
+  await expect(page.locator("#mainContent")).toContainText("CREW VOTE");
   await page.locator('.nav-link[data-view="memories"]').click();
   await expect(page.locator("#mainContent h1")).toHaveText("Trip memories");
   await expect(page.locator(".memory-card")).toHaveCount(1);
