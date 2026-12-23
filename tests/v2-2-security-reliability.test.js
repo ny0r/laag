@@ -109,7 +109,7 @@ test('anonymous API grants and RLS-bypassing table grants are revoked', () => {
 
 test('authenticated UPDATE grants are limited to fields used by the app and its invoker RPCs', () => {
   const sql = flat(columnGrants);
-  assert.match(sql, /revoke update on table[\\s\\S]*?public\\.trip_comments, public\\.trip_invites, public\\.profiles from authenticated/);
+  assert.ok(sql.includes('revoke update on table public.itinerary_items, public.checklist_items, public.expenses, public.expense_splits, public.polls, public.poll_options, public.poll_votes, public.reservations, public.settlements, public.trip_comments, public.trip_invites, public.profiles from authenticated'));
 
   const allowed = {
     itinerary_items: ['title','activity_date','start_time','end_time','location','category','cost','notes','updated_at'],
@@ -125,17 +125,16 @@ test('authenticated UPDATE grants are limited to fields used by the app and its 
   };
 
   for (const [table, columns] of Object.entries(allowed)) {
-    const match = sql.match(new RegExp('grant update\\\\s*\\\\(([^)]+)\\\\)\\\\s*on table public\\\\.'+table+'\\\\s+to authenticated'));
-    assert.ok(match, 'Missing restricted UPDATE grant for '+table);
-    assert.deepEqual(match[1].split(',').map(column => column.trim()), columns, 'Unexpected UPDATE columns for '+table);
+    const statement = 'grant update ('+columns.join(', ')+') on table public.'+table+' to authenticated';
+    assert.ok(sql.includes(statement), 'Missing restricted UPDATE grant for '+table);
   }
 
   for (const table of ['trip_invites','profiles']) {
-    assert.doesNotMatch(sql, new RegExp('grant update\\\\s*\\\\([^)]*\\\\)\\\\s*on table public\\\\.'+table+'\\\\s+to authenticated'));
+    assert.ok(!sql.includes('grant update (') || !sql.includes('on table public.'+table+' to authenticated'));
   }
-  assert.match(app, /db\\.from\\('poll_votes'\\)\\.upsert\\(\\{poll_id:button\\.dataset\\.vote,option_id:button\\.dataset\\.option,user_id:userId\\}/);
-  assert.match(app, /db\\.rpc\\('update_expense_with_equal_splits'/);
-  assert.match(app, /db\\.rpc\\('update_poll_with_options'/);
+  assert.ok(app.includes("db.from('poll_votes').upsert({poll_id:button.dataset.vote,option_id:button.dataset.option,user_id:userId}"));
+  assert.ok(app.includes("db.rpc('update_expense_with_equal_splits'"));
+  assert.ok(app.includes("db.rpc('update_poll_with_options'"));
 });
 
 test('workspace loading provides a retry path and connectivity status', () => {
