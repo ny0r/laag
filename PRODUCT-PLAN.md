@@ -70,10 +70,20 @@ A responsive, private-by-default group trip workspace with email accounts, invit
 - Added database constraints and RLS/column-grant hardening so ordinary member role changes cannot create another owner or alter member identity.
 - Added a crew-page transfer action with explicit confirmation and a post-transfer role refresh.
 
+## Implemented V2.2 — security and reliability (draft; release gate open)
+
+- Restrict comments and poll votes to owners and editors while keeping comments and results readable to trip members, including viewers.
+- Move privileged trip deletion behind an unexposed private-schema helper and a public invoker wrapper.
+- Revoke unnecessary anonymous API privileges and restrict authenticated UPDATE access to approved mutable columns.
+- Add FK indexes for the three live performance-advisor findings, plus retry/offline/reconnect handling and duplicate-submit protection.
+- Add CI coverage for Storage access policies and record rollback-only owner/editor/viewer/non-member database checks.
+- Automated validation currently passes, but four independent real sign-in sessions and a separate production migration approval are still required before merge/release.
+
 ## Next milestones
 
-1. Authenticated multi-user end-to-end coverage for owner, editor, viewer, non-member, archive and restore permissions.
-3. Accessibility and performance audit using real authenticated production journeys.
+1. Complete the real authenticated owner/editor/viewer/non-member session matrix, including archive/restore, cross-session updates, reconnect behavior, and real Storage API upload/download.
+2. V2.3 offline-first sync reliability: durable pending-write queue, retry/backoff, conflict detection and reconciliation across tabs/devices, with clear per-item sync status. Keep device-local drafts distinct from server-synced changes.
+3. Accessibility and performance audit using real authenticated journeys and representative trip data.
 4. Export and privacy controls for long-term trip records.
 
 ## Security requirements
