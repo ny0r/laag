@@ -948,6 +948,7 @@ if (state.user?.id === session.user.id && !$('appShell').hidden) return;
 state.loading = true;
 try {
 state.user = session.user;
+await pruneExpiredLocalDrafts(state.user.id).catch(error=>console.warn('Local draft cleanup skipped.',error));
 $('authScreen').hidden = true;
 $('appShell').hidden = false;
 await ensureProfile();
@@ -999,6 +1000,7 @@ $('breadcrumbTrip').textContent = 'Your trips';
 const {data,error} = await db.from('trips').select('*').order('created_at',{ascending:false});
 if (error) throw error;
 state.trips = data || [];
+await pruneUnavailableTripDrafts(state.user.id,state.trips.map(trip=>trip.id)).catch(error=>console.warn('Unavailable trip draft cleanup skipped.',error));
 if (state.pendingTripId) {
 state.trip = state.trips.find(t => t.id === state.pendingTripId) || null;
 state.pendingTripId = null;
@@ -1018,6 +1020,7 @@ $('tripList').innerHTML = state.trips.length ? state.trips.map(trip => `
 document.querySelectorAll('[data-trip-id]').forEach(button => button.addEventListener('click', async () => {
 const next = state.trips.find(t => t.id === button.dataset.tripId);
 if (!next) return;
+await savePendingLocalDrafts();
 tripLoadSequence++;
 state.trip = next; state.view = 'overview'; renderTripList(); await loadTripData();
 $('sidebar').classList.remove('open');
@@ -1191,8 +1194,9 @@ if(button.dataset.mobileView!=='more')button.setAttribute('aria-current',active?
 const more=$('mobileMore');
 if(more)more.setAttribute('aria-expanded',String($('sidebar').classList.contains('open')));
 }
-function navigate(view) {
+async function navigate(view) {
 if (!views.includes(view)) return;
+await savePendingLocalDrafts();
 state.view = view;
 document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
 $('sidebar').classList.remove('open');
@@ -1213,7 +1217,7 @@ $('profileButton').addEventListener('click',()=>$('profileMenu').hidden=!$('prof
 $('signOut').addEventListener('click',async()=>{
 const button=$('signOut');
 button.disabled=true;
-try{const {error}=await db.auth.signOut();if(error)throw error;}
+try{await savePendingLocalDrafts();const {error}=await db.auth.signOut();if(error)throw error;}
 catch(error){showError(error,'Could not sign out. Please try again.');}
 finally{button.disabled=false;}
 });
@@ -1316,7 +1320,218 @@ balances[settlement.to_user_id]=(balances[settlement.to_user_id]||0)-Number(sett
 });
 return balances;
 }
+
+const LOCAL_DRAFT_DB='laag-local-drafts';
+const LOCAL_DRAFT_VERSION=1;
+const LOCAL_DRAFT_TTL=14*24*60*60*1000;
+const LOCAL_DRAFT_SELECTOR='#commentForm,#fileUploadForm,#memoriesUploadForm';
+let localDraftDbPromise=null;
+const localDraftTimers=new WeakMap();
+function openLocalDraftDb(){
+if(!('indexedDB' in window))return Promise.reject(new Error('This browser does not support local draft storage.'));
+if(localDraftDbPromise)return localDraftDbPromise;
+localDraftDbPromise=new Promise((resolve,reject)=>{
+const request=indexedDB.open(LOCAL_DRAFT_DB,LOCAL_DRAFT_VERSION);
+request.onupgradeneeded=()=>{
+const database=request.result;
+if(!database.objectStoreNames.contains('drafts'))database.createObjectStore('drafts',{keyPath:'id'});
+};
+request.onsuccess=()=>resolve(request.result);
+request.onerror=()=>reject(request.error||new Error('Could not open local draft storage.'));
+request.onblocked=()=>reject(new Error('Local draft storage is busy in another tab. Close older Laag tabs and try again.'));
+}).catch(error=>{localDraftDbPromise=null;throw error;});
+return localDraftDbPromise;
+}
+function localDraftId(userId,tripId,formId){return encodeURIComponent(userId)+'|'+encodeURIComponent(tripId)+'|'+formId;}
+function localDraftContext(form){
+const parts=String(form?.dataset?.owner||'').split('/');
+return parts.length===2&&parts[0]&&parts[1]?{userId:parts[0],tripId:parts[1]}:null;
+}
+function readLocalDraft(id){
+return openLocalDraftDb().then(database=>new Promise((resolve,reject)=>{
+const transaction=database.transaction('drafts','readonly');
+const request=transaction.objectStore('drafts').get(id);
+request.onsuccess=()=>resolve(request.result||null);
+request.onerror=()=>reject(request.error||transaction.error||new Error('Could not read the local draft.'));
+transaction.onabort=()=>reject(transaction.error||new Error('Local draft read was interrupted.'));
+}));
+}
+function writeLocalDraft(record){
+return openLocalDraftDb().then(database=>new Promise((resolve,reject)=>{
+const transaction=database.transaction('drafts','readwrite');
+transaction.objectStore('drafts').put(record);
+transaction.oncomplete=()=>resolve();
+transaction.onerror=()=>reject(transaction.error||new Error('Could not save the local draft.'));
+transaction.onabort=()=>reject(transaction.error||new Error('Local draft save was interrupted.'));
+}));
+}
+function removeLocalDraft(id){
+return openLocalDraftDb().then(database=>new Promise((resolve,reject)=>{
+const transaction=database.transaction('drafts','readwrite');
+transaction.objectStore('drafts').delete(id);
+transaction.oncomplete=()=>resolve();
+transaction.onerror=()=>reject(transaction.error||new Error('Could not clear the local draft.'));
+transaction.onabort=()=>reject(transaction.error||new Error('Local draft cleanup was interrupted.'));
+}));
+}
+function readAllLocalDrafts(){
+return openLocalDraftDb().then(database=>new Promise((resolve,reject)=>{
+const transaction=database.transaction('drafts','readonly');
+const request=transaction.objectStore('drafts').getAll();
+request.onsuccess=()=>resolve(request.result||[]);
+request.onerror=()=>reject(request.error||transaction.error||new Error('Could not inspect local drafts.'));
+transaction.onabort=()=>reject(transaction.error||new Error('Local draft inspection was interrupted.'));
+}));
+}
+async function deleteLocalDraftRecords(records){
+if(!records.length)return;
+const database=await openLocalDraftDb();
+await new Promise((resolve,reject)=>{
+const transaction=database.transaction('drafts','readwrite');
+const store=transaction.objectStore('drafts');
+records.forEach(record=>store.delete(record.id));
+transaction.oncomplete=resolve;
+transaction.onerror=()=>reject(transaction.error||new Error('Could not clean up local drafts.'));
+transaction.onabort=()=>reject(transaction.error||new Error('Local draft cleanup was interrupted.'));
+});
+}
+async function pruneExpiredLocalDrafts(userId){
+const cutoff=Date.now()-LOCAL_DRAFT_TTL;
+const records=await readAllLocalDrafts();
+await deleteLocalDraftRecords(records.filter(record=>record.userId===userId&&Number(record.updatedAt||0)<cutoff));
+}
+async function pruneUnavailableTripDrafts(userId,tripIds){
+const allowed=new Set(tripIds);
+const records=await readAllLocalDrafts();
+await deleteLocalDraftRecords(records.filter(record=>record.userId===userId&&!allowed.has(record.tripId)));
+}
+function localDraftNotice(form,message){
+if(form?.dataset?.draftNoticeShown==='true')return;
+if(form?.dataset)form.dataset.draftNoticeShown='true';
+toast(message);
+}
+function localDraftSnapshot(form,filesOverride=null){
+const context=localDraftContext(form);
+if(!context||!form.id)return null;
+const fields={};
+Array.from(form.elements||[]).forEach(control=>{
+if(!control.name||control.disabled||control.type==='file'||['submit','button','reset','checkbox','radio'].includes(control.type))return;
+fields[control.name]=String(control.value??'');
+});
+const files=[];
+const fileInputs=Array.from(form.querySelectorAll('input[type="file"][name]'));
+fileInputs.forEach(input=>{
+const selected=filesOverride&&input.name==='photos'?filesOverride:Array.from(input.files||[]);
+selected.forEach(file=>files.push({
+inputName:input.name,name:file.name,type:file.type||'application/octet-stream',
+lastModified:Number(file.lastModified)||Date.now(),blob:file.slice(0,file.size,file.type)
+}));
+});
+const meaningful=Object.values(fields).some(value=>value.length>0)||files.length>0;
+return {id:localDraftId(context.userId,context.tripId,form.id),userId:context.userId,tripId:context.tripId,formId:form.id,fields,files,updatedAt:Date.now(),meaningful};
+}
+async function saveLocalDraftForm(form,filesOverride=null){
+const record=localDraftSnapshot(form,filesOverride);
+if(!record)return;
+try{
+if(!record.meaningful){await removeLocalDraft(record.id);return;}
+try{await writeLocalDraft(record);}
+catch(error){
+if(!record.files.length)throw error;
+await writeLocalDraft({...record,files:[]});
+localDraftNotice(form,'Your text draft was saved, but this browser could not store the selected files. Keep the originals available before refreshing.');
+}
+}catch(error){
+console.warn('Laag could not save a local draft.',error);
+localDraftNotice(form,'Laag could not save this draft in browser storage. Keep this tab open and avoid refreshing.');
+}
+}
+function scheduleLocalDraftSave(form){
+if(!form||form.dataset.draftRestoring==='true'||form.dataset.uploading==='true')return;
+form.dataset.draftRevision=String((Number(form.dataset.draftRevision)||0)+1);
+const previous=localDraftTimers.get(form);
+if(previous)clearTimeout(previous);
+localDraftTimers.set(form,setTimeout(()=>saveLocalDraftForm(form),300));
+}
+function setLocalFileInput(input,files){
+if(!input||typeof DataTransfer==='undefined')return false;
+const transfer=new DataTransfer();
+files.forEach(file=>transfer.items.add(file));
+input.files=transfer.files;
+input.dispatchEvent(new Event('change',{bubbles:true}));
+return true;
+}
+async function restoreLocalDraftForm(form){
+const context=localDraftContext(form);
+if(!context||!form.id)return;
+const revision=Number(form.dataset.draftRevision)||0;
+const id=localDraftId(context.userId,context.tripId,form.id);
+const record=await readLocalDraft(id);
+if(!record)return;
+if(Date.now()-Number(record.updatedAt||0)>LOCAL_DRAFT_TTL){
+await removeLocalDraft(id);
+return;
+}
+if(!form.isConnected||Number(form.dataset.draftRevision||0)!==revision||localDraftContext(form)?.userId!==context.userId||localDraftContext(form)?.tripId!==context.tripId)return;
+form.dataset.draftRestoring='true';
+let restored=false,filesRestored=false;
+try{
+Object.entries(record.fields||{}).forEach(([name,value])=>{
+const control=form.elements.namedItem(name);
+if(control&&control.type!=='file'&&!String(control.value||'')&&String(value).length){
+control.value=String(value);restored=true;
+}
+});
+const inputs=Array.from(form.querySelectorAll('input[type="file"][name]'));
+for(const input of inputs){
+if(input.files?.length)continue;
+const saved=(record.files||[]).filter(item=>item.inputName===input.name&&item.blob);
+if(!saved.length)continue;
+try{
+const files=saved.map(item=>new File([item.blob],item.name,{type:item.type,lastModified:item.lastModified}));
+if(setLocalFileInput(input,files)){filesRestored=true;restored=true;}
+}catch(error){console.warn('Laag could not restore a selected file.',error);}
+}
+}finally{form.dataset.draftRestoring='false';}
+if(restored)toast(filesRestored?'Your unfinished draft and selected files were restored from this device.':'Your unfinished draft was restored from this device.');
+}
+function activateLocalDraftForms(){
+document.querySelectorAll(LOCAL_DRAFT_SELECTOR).forEach(form=>{
+if(!form.dataset.owner&&state.user?.id&&state.trip?.id)form.dataset.owner=state.user.id+'/'+state.trip.id;
+if(form.dataset.draftBound==='true')return;
+form.dataset.draftBound='true';
+form.addEventListener('input',()=>scheduleLocalDraftSave(form));
+form.addEventListener('change',()=>scheduleLocalDraftSave(form));
+restoreLocalDraftForm(form).catch(error=>{
+console.warn('Laag could not restore a local draft.',error);
+localDraftNotice(form,'Your saved draft could not be restored from this browser.');
+});
+});
+}
+async function clearLocalDraftForm(form){
+const context=localDraftContext(form);
+if(!context||!form.id)return;
+const timer=localDraftTimers.get(form);
+if(timer)clearTimeout(timer);
+localDraftTimers.delete(form);
+try{await removeLocalDraft(localDraftId(context.userId,context.tripId,form.id));}
+catch(error){console.warn('Laag could not clear a submitted local draft.',error);}
+}
+async function savePendingLocalDrafts(){
+const forms=Array.from(document.querySelectorAll(LOCAL_DRAFT_SELECTOR));
+await Promise.all(forms.map(form=>{
+const timer=localDraftTimers.get(form);
+if(timer)clearTimeout(timer);
+localDraftTimers.delete(form);
+return saveLocalDraftForm(form);
+}));
+}
+async function deleteLocalDraftsForTrip(userId,tripId){
+const records=await readAllLocalDrafts();
+await deleteLocalDraftRecords(records.filter(record=>record.userId===userId&&record.tripId===tripId));
+}
 // Repaints the page but keeps forms the user may be filling in (typed text, chosen files, cursor).
+
 function paintMain(html) {
   const main=$('mainContent'),owner=(state.user?.id||'')+'/'+(state.trip?.id||'');
   const selector='#commentForm,#fileUploadForm,#memoriesUploadForm';
@@ -1330,6 +1545,7 @@ function paintMain(html) {
     fresh.replaceWith(old);
     if(old.contains(focused))focused.focus({preventScroll:true});
   });
+  activateLocalDraftForms();
 }
 function renderOverview() {
 const spent=state.expenses.reduce((n,e)=>n+Number(e.amount),0);
@@ -1363,7 +1579,7 @@ ${upcomingReservations.length?upcomingReservations.map(r=>`<div class="history-i
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">KEEP THE CONVERSATION HERE</div><h3>Trip notes</h3></div><span class="soft-tag">CREW SPACE</span></div>
 <div class="comment-list">${state.comments.slice(0,4).map(c=>`<div class="comment"><span class="avatar">${esc(initials(memberName(c.author_id)))}</span><div class="comment-body"><b>${esc(memberName(c.author_id))}</b><small>${esc(new Date(c.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small><p>${esc(c.body)}</p>${!state.trip?.archived_at&&(c.author_id===state.user.id||isOwner())?`<div class="comment-actions"><button type="button" class="small-action" data-edit-comment="${c.id}">Edit</button><button type="button" class="small-action" data-delete-comment="${c.id}">Delete</button></div>`:''}</div></div>`).join('')||'<div class="empty-inline">A place for updates, reminders and little ideas.</div>'}</div>
-${state.trip?.archived_at?'<p class="subtle-note">This trip is archived and read-only. Restore it to post notes.</p>':'<form id="commentForm" class="comment-form"><input name="body" maxlength="2000" placeholder="Leave a note for the crew…" required><button type="submit">Send</button></form>'}
+${state.trip?.archived_at?'<p class="subtle-note">This trip is archived and read-only. Restore it to post notes.</p>':'<form id="commentForm" class="comment-form"><input name="body" maxlength="2000" placeholder="Leave a note for the crew…" required><button type="submit">Send</button></form><p class="subtle-note">Unsent notes are saved privately in this browser for 14 days.</p>'}
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">WORKSPACE HISTORY</div><h3>Recent activity</h3></div><span class="soft-tag">LIVE</span></div>
 ${state.activityEvents.slice(0,8).map(event=>`<div class="history-item"><div class="history-dot">${event.action==='created'?'+':event.action==='removed'?'−':'↻'}</div><div class="history-copy"><b>${esc(event.summary)}</b><small>${esc(event.actor_name||'Trip member')} · ${esc(new Date(event.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small></div></div>`).join('')||'<div class="empty-inline">Trip changes will appear here as your crew updates the workspace.</div>'}
@@ -1746,7 +1962,7 @@ function displayStorageFileName(name=''){return String(name).replace(/^(?:[a-f0-
 async function sha256File(file){const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');}
 async function renderFiles() {
 try { await loadFiles(); } catch(error){showError(error,'Unable to load trip files.');}
-paintMain(`<div class="view-header"><div><div class="eyebrow">KEEP THE IMPORTANT THINGS CLOSE</div><h1>Files & tickets</h1><p class="page-subtitle">Store booking PDFs, screenshots and useful trip documents privately.</p></div></div><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">PRIVATE TRIP STORAGE</div><h3>Shared documents</h3></div>${canEdit()?'<span class="soft-tag">15 MB MAX PER FILE</span>':''}</div>${canEdit()?`<form id="fileUploadForm" class="file-upload"><p style="font-size:11px;font-weight:700;margin:0 0 10px">Choose a ticket, PDF or trip photo</p><input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><button class="btn btn-primary btn-small" type="submit" style="margin-left:8px">Upload file</button><p class="subtle-note">Only trip members can access files. Keep sensitive identity documents off shared trip storage.</p></form>`:''}<div class="file-grid" style="margin-top:16px">${state.files.map(f=>`<div class="file-card"><span class="file-icon">${displayStorageFileName(f.name).toLowerCase().endsWith('.pdf')?'▤':'▧'}</span><b>${esc(displayStorageFileName(f.name))}</b><small>${(f.metadata?.size?Math.round(f.metadata.size/1024):0).toLocaleString()} KB · ${esc(f.created_at?dateLabel(f.created_at):'Uploaded')}</small><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="small-action" data-download-file="${esc(f.name)}">Open / download ↗</button>${canEdit()?`<button type="button" class="small-action" data-remove-file="${esc(f.name)}">Remove</button>`:''}</div></div>`).join('')||'<div class="empty-inline" style="grid-column:1/-1">No files uploaded yet. Add flight confirmations, booking PDFs or activity tickets.</div>'}</div></div>`);
+paintMain(`<div class="view-header"><div><div class="eyebrow">KEEP THE IMPORTANT THINGS CLOSE</div><h1>Files & tickets</h1><p class="page-subtitle">Store booking PDFs, screenshots and useful trip documents privately.</p></div></div><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">PRIVATE TRIP STORAGE</div><h3>Shared documents</h3></div>${canEdit()?'<span class="soft-tag">15 MB MAX PER FILE</span>':''}</div>${canEdit()?`<form id="fileUploadForm" class="file-upload"><p style="font-size:11px;font-weight:700;margin:0 0 10px">Choose a ticket, PDF or trip photo</p><input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><button class="btn btn-primary btn-small" type="submit" style="margin-left:8px">Upload file</button><p class="subtle-note">Only trip members can access files. Keep sensitive identity documents off shared trip storage. Unfinished uploads are saved in this browser for 14 days.</p></form>`:''}<div class="file-grid" style="margin-top:16px">${state.files.map(f=>`<div class="file-card"><span class="file-icon">${displayStorageFileName(f.name).toLowerCase().endsWith('.pdf')?'▤':'▧'}</span><b>${esc(displayStorageFileName(f.name))}</b><small>${(f.metadata?.size?Math.round(f.metadata.size/1024):0).toLocaleString()} KB · ${esc(f.created_at?dateLabel(f.created_at):'Uploaded')}</small><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="small-action" data-download-file="${esc(f.name)}">Open / download ↗</button>${canEdit()?`<button type="button" class="small-action" data-remove-file="${esc(f.name)}">Remove</button>`:''}</div></div>`).join('')||'<div class="empty-inline" style="grid-column:1/-1">No files uploaded yet. Add flight confirmations, booking PDFs or activity tickets.</div>'}</div></div>`);
 bindCommonActions();
 const form=$('fileUploadForm');
 if(form&&!form.dataset.bound){form.dataset.bound='true';form.addEventListener('submit',async event=>{
@@ -1760,18 +1976,19 @@ const button=form.querySelector('button'); setBusy(button,true,'Uploading…');
 try {
 const digest=await sha256File(file);
 const existing=state.files.find(f=>f.name.startsWith(digest+'-'));
-if(existing){toast('This exact file is already stored in this trip.');return;}
+if(existing){await clearLocalDraftForm(form);form.reset();toast('This exact file is already stored in this trip.');return;}
 const legacyFiles=state.files.filter(f=>!/^[a-f0-9]{64}-/i.test(f.name)&&Number(f.metadata?.size)===file.size);
 for(const legacyFile of legacyFiles){
 const {data:legacyBlob,error:downloadError}=await db.storage.from('trip-files').download(`${state.trip.id}/${legacyFile.name}`);
 if(downloadError)throw new Error('Could not check existing files for duplicates. Refresh and try again.');
-if(await sha256File(legacyBlob)===digest){toast('This exact file is already stored in this trip.');return;}
+if(await sha256File(legacyBlob)===digest){await clearLocalDraftForm(form);form.reset();toast('This exact file is already stored in this trip.');return;}
 }
 const objectName=`${digest}-${safeName}`;
 const path=`${state.trip.id}/${objectName}`;
 const {error}=await db.storage.from('trip-files').upload(path,file,{contentType:file.type,upsert:false});
 if(error){await loadFiles();if(!state.files.some(f=>f.name===objectName))throw error;toast('This exact file is already stored in this trip.');}
 else toast('File uploaded to this trip.');
+await clearLocalDraftForm(form);
 form.reset();
 await renderFiles();
 }
@@ -1815,7 +2032,7 @@ return '<section class="memory-month"><div class="memory-month-heading"><h2>'+es
 }).join('');
 const uploadForm=canEdit()
 ?'<section class="memory-upload-panel"><form id="memoriesUploadForm" class="memory-upload-form">'+
-'<div class="memory-upload-copy"><span class="memory-upload-symbol" aria-hidden="true">＋</span><div><b>Add to your memories</b><small>Choose JPG, PNG or WebP photos. Up to 15 MB each.</small></div></div>'+
+'<div class="memory-upload-copy"><span class="memory-upload-symbol" aria-hidden="true">＋</span><div><b>Add to your memories</b><small>Choose JPG, PNG or WebP photos. Up to 15 MB each. Unfinished captions and selected photos are saved in this browser for 14 days.</small></div></div>'+
 '<div class="memory-upload-controls"><label class="memory-file-picker" for="memoryPhotoFiles">Choose photos</label><input id="memoryPhotoFiles" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required aria-label="Choose trip photos">'+
 '<label class="memory-caption-field"><span>Caption (optional)</span><input name="caption" type="text" maxlength="500" placeholder="A little note about these moments"></label>'+
 '<button class="btn btn-primary" id="uploadMemoryPhotos" type="submit" disabled>Upload photos</button></div>'+
@@ -1868,7 +2085,12 @@ await db.storage.from('trip-files').remove([path]);
 throw rowError;
 }
 uploaded++;
+const remainingFiles=files.slice(index+1);
+setLocalFileInput(form.elements.photos,remainingFiles);
+status.textContent='Uploaded '+uploaded+' of '+files.length+' photos. '+remainingFiles.length+' remaining.';
+await saveLocalDraftForm(form,remainingFiles);
 }
+await clearLocalDraftForm(form);
 form.reset();
 status.textContent=uploaded+' photo'+(uploaded===1?'':'s')+' added to your memories.';
 await loadTripData({silent:true});
@@ -2064,7 +2286,7 @@ const {error:deleteError}=prepareError?{error:prepareError}:await db.rpc('delete
 if(prepareError||deleteError)console.error('Could not clean up trip after owner membership failed.',prepareError||deleteError);
 throw memberError;
 }
-closeModal();state.trip=data;state.view='overview';await loadTrips();toast('Your trip workspace is ready.');
+await savePendingLocalDrafts();closeModal();state.trip=data;state.view='overview';await loadTrips();toast('Your trip workspace is ready.');
 });
 }
 async function collectStorageObjectPaths(bucket,folder) {
@@ -2133,6 +2355,7 @@ if(error)throw new Error('Deletion is safely paused. Some files may already be r
 }
 const {error}=await db.rpc('delete_trip',{p_trip_id:tripId});
 if(error)throw new Error(paths.length?'Trip files were removed, but the trip record could not be deleted. Please retry or contact support.':error.message||'Trip could not be deleted.');
+await deleteLocalDraftsForTrip(state.user.id,tripId).catch(error=>console.warn('Deleted trip drafts could not be cleared.',error));
 tripLoadSequence++;
 stopRealtime();
 state.trip=null;
@@ -2292,6 +2515,7 @@ async function openArchiveTripModal() {
   openModal('Archive this trip','KEEP IT SAFE FOR LATER','<form class="modal-form"><p class="helper-note">Archiving keeps this private workspace and all its data. Your crew can still view it, but no one can edit, add content, vote, or use old invitations until you restore the trip.</p><div class="field"><label>TYPE THE TRIP NAME TO CONFIRM</label><input name="confirmName" required autocomplete="off" placeholder="'+esc(trip.name)+'"></div><button class="btn btn-primary modal-submit" type="submit">Archive trip</button></form>',async form=>{
     if(state.trip?.id!==tripId||!isOwner())throw new Error('Only the active trip owner can archive this trip.');
     if(String(form.get('confirmName')||'').trim()!==trip.name)throw new Error('The trip name does not match. Nothing has been archived.');
+    await savePendingLocalDrafts();
     const {error}=await db.rpc('archive_trip',{p_trip_id:tripId});
     if(error)throw error;
     closeModal();state.view='archive';
@@ -2361,7 +2585,7 @@ catch(error){showError(error,'Could not delete this trip note.');}
 async function submitComment(event) {
 if(state.trip?.archived_at)return;
 event.preventDefault();const input=event.currentTarget.elements.body;const body=input.value.trim();if(!body)return;
-try{const {error}=await db.from('trip_comments').insert({trip_id:state.trip.id,body,author_id:state.user.id});if(error)throw error;input.value='';await loadTripData({silent:true});toast('Note shared with the crew.');}
+try{const {error}=await db.from('trip_comments').insert({trip_id:state.trip.id,body,author_id:state.user.id});if(error)throw error;await clearLocalDraftForm(event.currentTarget);input.value='';await loadTripData({silent:true});toast('Note shared with the crew.');}
 catch(error){showError(error,'Could not post your note.');}
 }
 async function deleteRow(table,id) {
@@ -2370,6 +2594,8 @@ if(!confirm('Remove this item from the trip?'))return;
 try{const {error}=await db.from(table).delete().eq('id',id);if(error)throw error;toast('Item removed.');await loadTripData({silent:true});}
 catch(error){showError(error);}
 }
+window.addEventListener('pagehide',()=>{savePendingLocalDrafts().catch(error=>console.warn('Final local draft save failed.',error));});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')savePendingLocalDrafts().catch(error=>console.warn('Background local draft save failed.',error));});
 $('authScreen').hidden=false;
 $('appShell').hidden=true;
 db.auth.onAuthStateChange((event,session)=>{
