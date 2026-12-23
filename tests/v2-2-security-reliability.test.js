@@ -3,14 +3,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [app, migration, columnGrants, fkIndexes, initialSchema, ownership, packageSource] = await Promise.all([
+const [app, migration, columnGrants, fkIndexes, initialSchema, ownership, packageSource, storageDeletion, photoSchema] = await Promise.all([
   read('../index.html'),
   read('../supabase/migrations/20261223000000_v2_2_strict_viewer_read_only.sql'),
   read('../supabase/migrations/20261223010000_v2_2_least_privilege_update_columns.sql'),
   read('../supabase/migrations/20261223020000_v2_2_notification_fk_indexes.sql'),
   read('../supabase/migrations/20261222005959_initial_lakbay_schema.sql'),
   read('../supabase/migrations/20261222223226_v2_0_ownership_transfer.sql'),
-  read('../package.json')
+  read('../package.json'),
+  read('../supabase/migrations/20261222031706_prepare_trip_deletion_and_block_new_uploads.sql'),
+  read('../supabase/migrations/20261222071348_v1_6_trip_photos.sql')
 ]);
 const flat = source => source.replace(/\s+/g, ' ').toLowerCase();
 
@@ -145,6 +147,31 @@ test('authenticated UPDATE grants are limited to fields used by the app and its 
   assert.ok(app.includes("db.rpc('update_poll_with_options'"));
 });
 
+
+test('private Storage policies allow member reads and restrict uploads/deletes to editors', () => {
+  const bucketStart = initialSchema.indexOf("insert into storage.buckets");
+  const bucketEnd = initialSchema.indexOf('create policy "trip_files_member_read"', bucketStart);
+  assert.ok(bucketStart >= 0 && bucketEnd > bucketStart, 'Missing private trip-files bucket configuration');
+  const bucket = flat(initialSchema.slice(bucketStart, bucketEnd));
+  assert.match(bucket, /values \('trip-files', 'trip-files', false,/);
+
+  const memberRead = policy(initialSchema, 'trip_files_member_read');
+  assert.match(memberRead, /for select to authenticated/);
+  assert.match(memberRead, /private\.is_trip_member/);
+
+  const editorUpload = policy(storageDeletion, 'trip_files_editor_upload');
+  assert.match(editorUpload, /for insert to authenticated/);
+  assert.match(editorUpload, /private\.can_edit_trip/);
+  assert.match(editorUpload, /deletion_started_at is null/);
+
+  const editorDelete = policy(initialSchema, 'trip_files_editor_delete');
+  assert.match(editorDelete, /for delete to authenticated/);
+  assert.match(editorDelete, /private\.can_edit_trip/);
+
+  assert.match(policy(photoSchema, 'trip_photos_member_read'), /private\.is_trip_member/);
+  assert.match(policy(photoSchema, 'trip_photos_editor_insert'), /private\.can_edit_trip/);
+  assert.match(policy(photoSchema, 'trip_photos_editor_delete'), /private\.can_edit_trip/);
+});
 
 test('V2.2 adds indexes for notification and archive foreign keys', () => {
   const sql = flat(fkIndexes);
