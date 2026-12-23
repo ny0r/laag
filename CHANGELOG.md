@@ -8,7 +8,7 @@
 - Remove unnecessary anonymous privileges from public application tables, sequences and functions, and revoke authenticated privileges that bypass RLS or are not needed by the app.
 - Restrict authenticated UPDATE access to approved mutable columns so trip IDs, creator identities and relationship keys cannot be changed through ordinary editor updates.
 - Add a private Storage policy regression test for member reads and editor-only file uploads/deletes.
-- Add a local-only live Storage API validator for four independently signed-in roles. It performs scoped real file-byte upload/download/delete checks using user JWTs and the public project key; unit tests also simulate the complete four-role workflow and cleanup in CI.
+- Add a local-only live Storage API validator for four independently signed-in roles. It performs scoped PNG file-byte upload/download/delete checks using user JWTs and the public project key; unit tests also simulate the complete four-role workflow and cleanup in CI.
 
 ### Reliability
 - Add workspace load retry and offline/reconnect handling.
