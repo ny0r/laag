@@ -125,12 +125,19 @@ test('authenticated UPDATE grants are limited to fields used by the app and its 
   };
 
   for (const [table, columns] of Object.entries(allowed)) {
-    const statement = 'grant update ('+columns.join(', ')+') on table public.'+table+' to authenticated';
-    assert.ok(sql.includes(statement), 'Missing restricted UPDATE grant for '+table);
+    const clause = 'on table public.'+table+' to authenticated';
+    const clauseIndex = sql.indexOf(clause);
+    assert.ok(clauseIndex >= 0, 'Missing restricted UPDATE grant for '+table);
+    const grantStart = sql.lastIndexOf('grant update (', clauseIndex);
+    assert.ok(grantStart >= 0, 'Missing UPDATE column list for '+table);
+    const columnsStart = grantStart + 'grant update ('.length;
+    const columnsEnd = sql.indexOf(')', columnsStart);
+    const actual = sql.slice(columnsStart, columnsEnd).trim().split(',').map(column => column.trim());
+    assert.deepEqual(actual, columns, 'Unexpected UPDATE columns for '+table);
   }
 
   for (const table of ['trip_invites','profiles']) {
-    assert.ok(!sql.includes('grant update (') || !sql.includes('on table public.'+table+' to authenticated'));
+    assert.ok(!sql.includes('on table public.'+table+' to authenticated'));
   }
   assert.ok(app.includes("db.from('poll_votes').upsert({poll_id:button.dataset.vote,option_id:button.dataset.option,user_id:userId}"));
   assert.ok(app.includes("db.rpc('update_expense_with_equal_splits'"));
