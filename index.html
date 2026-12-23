@@ -2636,7 +2636,8 @@ async function submitComment(event) {
  try{
    const {error}=await db.from('trip_comments').insert({trip_id:tripId,body,author_id:userId});
    if(error)throw error;
-   await clearLocalDraftForm(form);
+   try{await clearLocalDraftForm(form);}
+   catch(draftError){console.warn('The note was posted, but its local draft could not be cleared.',draftError);}
    input.value='';
    toast('Note shared with the crew.');
    if(state.trip?.id===tripId&&state.user?.id===userId){
