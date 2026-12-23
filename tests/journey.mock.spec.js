@@ -774,23 +774,13 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator('[data-mobile-view="overview"]').click();
   await expect(page.locator("#commentForm")).toHaveCount(0);
 
-  await page.evaluate(() => {
-    window.__laagMockStore.trips[0].owner_id="mock-user-2";
-    window.__laagMockStore.trip_members[0].role="viewer";
-  });
-  await page.locator("#mobileMore").click();
-  await page.locator(".trip-item").click();
+  await page.evaluate(() => window.__laagSetMockUser({ id: "mock-user-2", email: "editor@example.test" }));
   await expect(page.locator(".archived-trip-banner")).toBeVisible();
   await expect(page.locator("#restoreArchivedTrip")).toHaveCount(0);
   await expect(page.locator('[data-action="invite"]')).toHaveCount(0);
   await expect(page.locator('[data-action="add-activity"]')).toHaveCount(0);
 
-  await page.evaluate(() => {
-    window.__laagMockStore.trips[0].owner_id="mock-user-1";
-    window.__laagMockStore.trip_members[0].role="owner";
-  });
-  await page.locator("#mobileMore").click();
-  await page.locator(".trip-item").click();
+  await page.evaluate(() => window.__laagSetMockUser({ id: "mock-user-1", email: "planner@example.test" }));
   await expect(page.locator("#restoreArchivedTrip")).toBeVisible();
   await page.locator("#restoreArchivedTrip").click();
   await expect(page.locator(".archived-trip-banner")).toHaveCount(0);
