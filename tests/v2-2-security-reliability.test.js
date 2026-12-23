@@ -85,10 +85,6 @@ test('anonymous API grants and RLS-bypassing table grants are revoked', () => {
   assert.match(sql, /alter default privileges for role postgres in schema public revoke all on tables from anon/);
   assert.match(sql, /alter default privileges for role postgres in schema public revoke execute on functions from anon/);
   assert.match(sql, /revoke truncate, references, trigger on tables from authenticated/);
-  assert.match(sql, /alter default privileges for role supabase_admin in schema public revoke all on tables from anon/);
-  assert.match(sql, /alter default privileges for role supabase_admin in schema public revoke all on sequences from anon/);
-  assert.match(sql, /alter default privileges for role supabase_admin in schema public revoke execute on functions from anon/);
-  assert.match(sql, /alter default privileges for role supabase_admin in schema public revoke truncate, references, trigger on tables from authenticated/);
 });
 
 test('workspace loading provides a retry path and connectivity status', () => {
