@@ -577,7 +577,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator(".trip-item").click();
   await expect(page.locator("#mainContent h1")).toHaveText("Let’s make this one count.");
   await expect(page.locator('[data-action="invite"]')).toHaveCount(0);
-  await expect(page.locator("#commentForm")).toBeVisible();
+  await expect(page.locator("#commentForm")).toHaveCount(0);
+  await expect(page.locator("#mainContent")).toContainText("You have view-only access. Owners and editors can post trip notes.");
   await expect(page.locator('[data-edit-comment]')).toHaveCount(0);
   await expect(page.locator('[data-delete-comment]')).toHaveCount(0);
 
@@ -606,7 +607,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.locator('.nav-link[data-view="decisions"]').click();
   await expect(page.locator('[data-action="add-poll"]')).toHaveCount(0);
   await expect(page.locator('[data-edit-poll]')).toHaveCount(0);
-  await expect(page.locator('[data-vote]')).toHaveCount(3);
+  await expect(page.locator('[data-vote]')).toHaveCount(0);
+  await expect(page.locator(".poll-option")).toHaveCount(3);
   await page.locator('.nav-link[data-view="memories"]').click();
   await expect(page.locator("#mainContent h1")).toHaveText("Trip memories");
   await expect(page.locator(".memory-card")).toHaveCount(1);

@@ -811,6 +811,12 @@ if(!node)return;
 node.dataset.state=status;
 $('syncStatusText').textContent=label;
 }
+window.addEventListener('offline',()=>setSyncStatus('error','Offline'));
+window.addEventListener('online',()=>{
+if(!state.user||!state.trip)return;
+setSyncStatus('connecting','Reconnecting…');
+loadTripData({silent:true});
+});
 function showError(error, fallback='Something went wrong. Please try again.') {
 console.error(error);
 toast(error?.message || fallback);
@@ -1062,7 +1068,27 @@ setSyncStatus('error','Sync issue');
 console.warn(error);
 }),450);
 }
-async function loadTripData({silent=false}={}) {
+function renderWorkspaceLoadError(tripId,{silent=false}={}) {
+if(state.trip?.id!==tripId)return;
+setSyncStatus('error',navigator.onLine?'Sync issue':'Offline');
+// A workspace that is already on screen stays there; only the refresh failed.
+if(silent&&state.loadedTripId===tripId){toast('Could not refresh this trip. Showing the last loaded details.');return;}
+stopRealtime();
+state.loadedTripId=null;
+state.failedTripId=tripId;
+$('breadcrumbTrip').textContent=state.trip.name;
+$('mainContent').innerHTML='<div class="empty-state"><h2>We couldn\'t load this trip.</h2><p>Check your connection, then try again.</p><button id="retryWorkspaceLoad" class="btn btn-primary" type="button">Try again</button></div>';
+$('retryWorkspaceLoad').addEventListener('click',()=>loadTripData());
+}
+async function loadTripData(options={}) {
+const tripId=state.trip?.id;
+try{await fetchTripData(options);}
+catch(error){
+console.warn('Could not load the trip workspace.',error);
+if(state.user)renderWorkspaceLoadError(tripId,options);
+}
+}
+async function fetchTripData({silent=false}={}) {
 const id=state.trip?.id;
 const userId=state.user?.id;
 if(!id||!userId)return;
@@ -1141,6 +1167,8 @@ await loadNotificationPreferences(id);
 if(!isCurrent())return;
 state.options=options;
 state.votes=votes;
+state.loadedTripId=id;
+state.failedTripId=null;
 subscribeRealtime();
 $('breadcrumbTrip').textContent=state.trip.name;
 renderTripList();
@@ -1164,6 +1192,8 @@ state.user=null;
 state.profile=null;
 state.trips=[];
 state.trip=null;
+state.loadedTripId=null;
+state.failedTripId=null;
 state.role=null;
 state.members=[];
 state.itinerary=[];
@@ -1230,6 +1260,7 @@ if (state.view==='archive') {
   return;
 }
 if (!state.trip) { renderNoTrips(); return; }
+if (state.failedTripId===state.trip.id) { renderWorkspaceLoadError(state.trip.id); return; }
 if (state.view==='overview') renderOverview();
 if (state.view==='itinerary') renderItinerary();
 if (state.view==='calendar') renderCalendar();
@@ -1578,8 +1609,8 @@ ${state.tasks.slice(0,5).map(t=>`<label class="task-line ${t.is_done?'done':''}"
 ${upcomingReservations.length?upcomingReservations.map(r=>`<div class="history-item"><div class="history-dot">▣</div><div class="history-copy"><b>${esc(r.title)}</b><small>${r.start_at?esc(new Date(r.start_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):'Date to be confirmed'} · ${esc(r.status)}</small></div></div>`).join(''):'<div class="empty-inline">No upcoming reservations yet.</div>'}
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">KEEP THE CONVERSATION HERE</div><h3>Trip notes</h3></div><span class="soft-tag">CREW SPACE</span></div>
-<div class="comment-list">${state.comments.slice(0,4).map(c=>`<div class="comment"><span class="avatar">${esc(initials(memberName(c.author_id)))}</span><div class="comment-body"><b>${esc(memberName(c.author_id))}</b><small>${esc(new Date(c.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small><p>${esc(c.body)}</p>${!state.trip?.archived_at&&(c.author_id===state.user.id||isOwner())?`<div class="comment-actions"><button type="button" class="small-action" data-edit-comment="${c.id}">Edit</button><button type="button" class="small-action" data-delete-comment="${c.id}">Delete</button></div>`:''}</div></div>`).join('')||'<div class="empty-inline">A place for updates, reminders and little ideas.</div>'}</div>
-${state.trip?.archived_at?'<p class="subtle-note">This trip is archived and read-only. Restore it to post notes.</p>':'<form id="commentForm" class="comment-form"><input name="body" maxlength="2000" placeholder="Leave a note for the crew…" required><button type="submit">Send</button></form><p class="subtle-note">Unsent notes are saved privately in this browser for 14 days.</p>'}
+<div class="comment-list">${state.comments.slice(0,4).map(c=>`<div class="comment"><span class="avatar">${esc(initials(memberName(c.author_id)))}</span><div class="comment-body"><b>${esc(memberName(c.author_id))}</b><small>${esc(new Date(c.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small><p>${esc(c.body)}</p>${!state.trip?.archived_at&&canEdit()&&(c.author_id===state.user.id||isOwner())?`<div class="comment-actions"><button type="button" class="small-action" data-edit-comment="${c.id}">Edit</button><button type="button" class="small-action" data-delete-comment="${c.id}">Delete</button></div>`:''}</div></div>`).join('')||'<div class="empty-inline">A place for updates, reminders and little ideas.</div>'}</div>
+${state.trip?.archived_at?'<p class="subtle-note">This trip is archived and read-only. Restore it to post notes.</p>':!canEdit()?'<p class="subtle-note">You have view-only access. Owners and editors can post trip notes.</p>':'<form id="commentForm" class="comment-form"><input name="body" maxlength="2000" placeholder="Leave a note for the crew…" required><button type="submit">Send</button></form><p class="subtle-note">Unsent notes are saved privately in this browser for 14 days.</p>'}
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">WORKSPACE HISTORY</div><h3>Recent activity</h3></div><span class="soft-tag">LIVE</span></div>
 ${state.activityEvents.slice(0,8).map(event=>`<div class="history-item"><div class="history-dot">${event.action==='created'?'+':event.action==='removed'?'−':'↻'}</div><div class="history-copy"><b>${esc(event.summary)}</b><small>${esc(event.actor_name||'Trip member')} · ${esc(new Date(event.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small></div></div>`).join('')||'<div class="empty-inline">Trip changes will appear here as your crew updates the workspace.</div>'}
@@ -1944,12 +1975,15 @@ document.querySelectorAll('[data-edit-reservation]').forEach(b=>b.addEventListen
 document.querySelectorAll('[data-delete-reservation]').forEach(b=>b.addEventListener('click',()=>deleteRow('reservations',b.dataset.deleteReservation)));
 }
 function renderPolls() {
-$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">DECIDE AS A CREW</div><h1>Group polls</h1><p class="page-subtitle">Get everyone's vote before you lock in the plan.</p></div><div class="view-actions">${canEdit()?'<button class="btn btn-primary" data-action="add-poll"><span class="btn-plus" aria-hidden="true">+</span> Create a poll</button>':''}</div></div><div class="poll-grid">${state.polls.map(p=>{const opts=state.options.filter(o=>o.poll_id===p.id);const votes=state.votes.filter(v=>v.poll_id===p.id);const myVote=votes.find(v=>v.user_id===state.user.id);return `<section class="panel poll-card"><div class="panel-heading"><div><div class="eyebrow small">${p.is_closed?'POLL CLOSED':'CREW VOTE'}</div><h3>${esc(p.question)}</h3></div><div style="display:flex;align-items:center;gap:7px"><span class="status ${p.is_closed?'cancelled':'confirmed'}">${p.is_closed?'CLOSED':'OPEN'}</span>${canEdit()?`<button type="button" class="small-action" data-edit-poll="${p.id}">Edit</button>`:''}</div></div>${opts.map(o=>{const count=votes.filter(v=>v.option_id===o.id).length;const pct=votes.length?Math.round(count/votes.length*100):0;return `<div class="poll-option"><div class="poll-option-top"><b>${esc(o.label)}</b><small>${count} vote${count===1?'':'s'} · ${pct}%</small></div><div class="poll-track"><i style="width:${pct}%"></i></div>${!p.is_closed&&!state.trip?.archived_at?`<button class="poll-vote" data-vote="${p.id}" data-option="${o.id}">${myVote?.option_id===o.id?'Your vote ✓':'Vote for this'}</button>`:''}</div>`;}).join('')||'<div class="empty-inline">No options were added to this poll.</div>'}</section>`;}).join('')||`<div class="empty-state"><div class="empty-symbol">◉</div><h2>Let the group decide.</h2><p>Make a quick poll for dinner spots, activities, travel dates, or anything your crew can't agree on.</p>${canEdit()?'<button class="btn btn-primary" data-action="add-poll">Create your first poll ↗</button>':''}</div>`}</div>`;
+$('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">DECIDE AS A CREW</div><h1>Group polls</h1><p class="page-subtitle">Get everyone's vote before you lock in the plan.</p></div><div class="view-actions">${canEdit()?'<button class="btn btn-primary" data-action="add-poll"><span class="btn-plus" aria-hidden="true">+</span> Create a poll</button>':''}</div></div><div class="poll-grid">${state.polls.map(p=>{const opts=state.options.filter(o=>o.poll_id===p.id);const votes=state.votes.filter(v=>v.poll_id===p.id);const myVote=votes.find(v=>v.user_id===state.user.id);return `<section class="panel poll-card"><div class="panel-heading"><div><div class="eyebrow small">${p.is_closed?'POLL CLOSED':'CREW VOTE'}</div><h3>${esc(p.question)}</h3></div><div style="display:flex;align-items:center;gap:7px"><span class="status ${p.is_closed?'cancelled':'confirmed'}">${p.is_closed?'CLOSED':'OPEN'}</span>${canEdit()?`<button type="button" class="small-action" data-edit-poll="${p.id}">Edit</button>`:''}</div></div>${opts.map(o=>{const count=votes.filter(v=>v.option_id===o.id).length;const pct=votes.length?Math.round(count/votes.length*100):0;return `<div class="poll-option"><div class="poll-option-top"><b>${esc(o.label)}</b><small>${count} vote${count===1?'':'s'} · ${pct}%</small></div><div class="poll-track"><i style="width:${pct}%"></i></div>${!p.is_closed&&!state.trip?.archived_at&&canEdit()?`<button class="poll-vote" data-vote="${p.id}" data-option="${o.id}">${myVote?.option_id===o.id?'Your vote ✓':'Vote for this'}</button>`:''}</div>`;}).join('')||'<div class="empty-inline">No options were added to this poll.</div>'}</section>`;}).join('')||`<div class="empty-state"><div class="empty-symbol">◉</div><h2>Let the group decide.</h2><p>Make a quick poll for dinner spots, activities, travel dates, or anything your crew can't agree on.</p>${canEdit()?'<button class="btn btn-primary" data-action="add-poll">Create your first poll ↗</button>':''}</div>`}</div>`;
 bindCommonActions();
 document.querySelectorAll('[data-edit-poll]').forEach(b=>b.addEventListener('click',()=>{const poll=state.polls.find(p=>p.id===b.dataset.editPoll);if(poll)openPollModal(poll);}));
-document.querySelectorAll('[data-vote]').forEach(b=>b.addEventListener('click',async()=>{
-try { const {error}=await db.from('poll_votes').upsert({poll_id:b.dataset.vote,option_id:b.dataset.option,user_id:state.user.id},{onConflict:'poll_id,user_id'}); if(error)throw error; toast('Your vote is in!'); await loadTripData({silent:true}); }
+document.querySelectorAll('[data-vote]').forEach(button=>button.addEventListener('click',async()=>{
+if(!canEdit()||state.trip?.archived_at||button.dataset.voting==='true')return;
+button.dataset.voting='true';setBusy(button,true,'Saving…');
+try { const {error}=await db.from('poll_votes').upsert({poll_id:button.dataset.vote,option_id:button.dataset.option,user_id:state.user.id},{onConflict:'poll_id,user_id'}); if(error)throw error; toast('Your vote is in!'); await loadTripData({silent:true}); }
 catch(error){showError(error);}
+finally{button.dataset.voting='false';setBusy(button,false);}
 }));
 }
 async function loadFiles() {
@@ -2359,6 +2393,8 @@ await deleteLocalDraftsForTrip(state.user.id,tripId).catch(error=>console.warn('
 tripLoadSequence++;
 stopRealtime();
 state.trip=null;
+state.loadedTripId=null;
+state.failedTripId=null;
 state.role=null;
 state.members=[];
 state.itinerary=[];
@@ -2566,7 +2602,7 @@ finally{if(!button.disabled)setBusy(button,false);}
 });
 }
 function openCommentModal(comment) {
-if(state.trip?.archived_at||!comment||!(comment.author_id===state.user.id||isOwner()))return;
+if(!canEdit()||!comment||!(comment.author_id===state.user.id||isOwner()))return;
 const html='<form class="modal-form"><div class="field"><label>TRIP NOTE</label><textarea name="body" maxlength="2000" rows="4" required>'+esc(comment.body)+'</textarea></div><p class="helper-note">The original author is preserved and the updated note remains visible to trip members.</p><button class="btn btn-primary modal-submit" type="submit">Save note ↗</button></form>';
 openModal('Edit trip note','KEEP THE CREW IN THE LOOP',html,async form=>{
 const body=String(form.get('body')||'').trim();
@@ -2577,16 +2613,21 @@ closeModal();await loadTripData({silent:true});toast('Trip note updated.');
 });
 }
 async function deleteComment(comment) {
-if(state.trip?.archived_at||!comment||!(comment.author_id===state.user.id||isOwner()))return;
+if(!canEdit()||!comment||!(comment.author_id===state.user.id||isOwner()))return;
 if(!confirm('Delete this trip note? This cannot be undone.'))return;
 try{const {error}=await db.from('trip_comments').delete().eq('id',comment.id).eq('trip_id',state.trip.id);if(error)throw error;toast('Trip note deleted.');await loadTripData({silent:true});}
 catch(error){showError(error,'Could not delete this trip note.');}
 }
 async function submitComment(event) {
-if(state.trip?.archived_at)return;
-event.preventDefault();const input=event.currentTarget.elements.body;const body=input.value.trim();if(!body)return;
-try{const {error}=await db.from('trip_comments').insert({trip_id:state.trip.id,body,author_id:state.user.id});if(error)throw error;await clearLocalDraftForm(event.currentTarget);input.value='';await loadTripData({silent:true});toast('Note shared with the crew.');}
+event.preventDefault();
+const form=event.currentTarget;
+if(!canEdit()||!state.trip||!state.user||form.dataset.submitting==='true')return;
+const input=form.elements.body;const body=input.value.trim();if(!body)return;
+const button=form.querySelector('button');
+form.dataset.submitting='true';setBusy(button,true,'Sending…');
+try{const {error}=await db.from('trip_comments').insert({trip_id:state.trip.id,body,author_id:state.user.id});if(error)throw error;await clearLocalDraftForm(form);input.value='';await loadTripData({silent:true});toast('Note shared with the crew.');}
 catch(error){showError(error,'Could not post your note.');}
+finally{form.dataset.submitting='false';setBusy(button,false);}
 }
 async function deleteRow(table,id) {
 if(!canEdit())return;

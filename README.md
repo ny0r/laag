@@ -98,6 +98,12 @@ Reminder checks scan the member's trips when a workspace loads, when the user re
 - If browser storage is unavailable or full, Laag displays a warning. When possible it preserves text fields even if selected files cannot be stored.
 - No database migration, runtime dependency, paid storage service, or plan upgrade is required.
 
+## V2.2 read-only viewers and reliability
+
+- Viewers can read trip notes and poll results, but only owners and editors can post notes or vote. Row Level Security enforces this.
+- A failed trip load offers a retry, the sync indicator shows when the device is offline, and repeat note or vote submissions are blocked while saving.
+- Requires migration `20261223000000_v2_2_strict_viewer_read_only.sql`.
+
 ## Trip deletion
 
 Trip owners can permanently delete a trip from **Edit trip**. The owner must type the exact trip name to confirm. Laag first marks the trip as pending deletion (which blocks new file uploads), removes its private Storage files through the Storage API in batches, and then invokes an owner-only database function. Related trip records are removed by foreign-key cascades. If cleanup is interrupted, the trip remains available to the owner so deletion can be retried.

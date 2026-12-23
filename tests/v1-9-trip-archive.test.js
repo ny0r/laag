@@ -87,9 +87,9 @@ test('V1.9 UI exposes an archive list, owner restore, and read-only archived tri
   assert.match(app,/db\.rpc\('archive_trip'/);
   assert.match(app,/db\.rpc\('restore_trip'/);
   assert.match(app,/function restoreTrip\(tripId\)/);
-  assert.match(app,/if\(state\.trip\?\.archived_at\)return;/);
-  assert.ok(app.includes('!p.is_closed&&!state.trip?.archived_at?`<button class="poll-vote"'),'Archived polls must not offer vote actions.');
-  assert.ok(['1.9.0','2.0.0','2.1.0'].includes(pkg.version));
+  assert.match(app,/async function submitComment\(event\)[\s\S]{0,120}if\(!canEdit\(\)/);
+  assert.ok(app.includes('!p.is_closed&&!state.trip?.archived_at&&canEdit()?`<button class="poll-vote"'),'Archived polls must not offer vote actions.');
+  assert.ok(['1.9.0','2.0.0','2.1.0','2.2.0'].includes(pkg.version));
   assert.equal(pkg.dependencies,undefined);
   assert.ok(pkg.scripts['test:security'].includes('tests/v1-9-trip-archive.test.js'));
 });
