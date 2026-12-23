@@ -285,11 +285,11 @@ export async function runLiveStorageMatrix(env = process.env, fetchImpl = global
     log('PASS: viewer and non-member cannot delete a member file.');
 
     await expectOk(await accounts.editor.session.removeObjects([ownerPath]), 'Editor delete');
+    await expectDenied(await accounts.owner.session.downloadObject(ownerPath), 'Owner download after editor delete');
     createdPaths.splice(createdPaths.indexOf(ownerPath), 1);
     await expectOk(await accounts.owner.session.removeObjects([editorPath]), 'Owner delete');
-    createdPaths.splice(createdPaths.indexOf(editorPath), 1);
-    await expectDenied(await accounts.owner.session.downloadObject(ownerPath), 'Owner download after editor delete');
     await expectDenied(await accounts.owner.session.downloadObject(editorPath), 'Editor download after owner delete');
+    createdPaths.splice(createdPaths.indexOf(editorPath), 1);
     log('PASS: owner/editor can delete shared files through the Storage API.');
   } catch (error) {
     testError = error;
@@ -301,10 +301,9 @@ export async function runLiveStorageMatrix(env = process.env, fetchImpl = global
           'Temporary Storage cleanup'
         );
         const remainingResponse = await accounts.owner.session.listObjects(prefix);
-        if (remainingResponse.ok) {
-          const remaining = await readArray(remainingResponse, 'Storage cleanup verification');
-          if (remaining.length) throw new Error('Temporary Storage cleanup left ' + remaining.length + ' object(s).');
-        }
+        await expectOk(remainingResponse, 'Storage cleanup listing');
+        const remaining = await readArray(remainingResponse, 'Storage cleanup verification');
+        if (remaining.length) throw new Error('Temporary Storage cleanup left ' + remaining.length + ' object(s).');
         log('PASS: temporary Storage objects removed and cleanup verified.');
       } catch (error) {
         cleanupError = error;
