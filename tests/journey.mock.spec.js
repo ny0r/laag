@@ -735,6 +735,7 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   expect(hasHorizontalOverflow).toBe(false);
 
   await page.evaluate(() => window.__laagSetMockUser({ id: "mock-user-1", email: "planner@example.test" }));
+  await page.locator('[data-mobile-view="overview"]').click();
   await expect(page.getByRole("button", { name: "Edit trip" })).toBeVisible();
   const beforeArchiveData=await page.evaluate(()=>({
     trips:window.__laagMockStore.trips.length,
