@@ -31,16 +31,18 @@ test('uploads use non-upsert Storage API requests and exact file bytes', async (
     ...base,
     fetchImpl: async (url, options) => {
       captured = { url: String(url), options };
-      return new Response(JSON.stringify({ Key: 'trip-files/test.txt' }), { status: 200 });
+      return new Response(JSON.stringify({ Key: 'trip-files/test.png' }), { status: 200 });
     }
   });
 
-  const response = await session.uploadObject('trip-id/_test/file.txt', 'test bytes');
+  const imageBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/7s8AAAAASUVORK5CYII=', 'base64');
+  const response = await session.uploadObject('trip-id/_test/file.png', imageBytes);
   assert.equal(response.status, 200);
-  assert.equal(captured.url, 'https://example.supabase.co/storage/v1/object/trip-files/trip-id/_test/file.txt');
+  assert.equal(captured.url, 'https://example.supabase.co/storage/v1/object/trip-files/trip-id/_test/file.png');
   assert.equal(captured.options.method, 'POST');
   assert.equal(captured.options.headers['x-upsert'], 'false');
-  assert.equal(captured.options.body, 'test bytes');
+  assert.equal(captured.options.headers['content-type'], 'image/png');
+  assert.ok(Buffer.from(captured.options.body).equals(imageBytes));
 });
 
 test('object listing is scoped to the supplied trip test prefix', async () => {
@@ -117,6 +119,7 @@ test('secret keys and service-role JWTs are rejected before any request', () => 
 
 test('four-role live Storage flow exercises transfers, denied writes, and exact cleanup', async () => {
   const tripId = '11111111-1111-4111-8111-111111111111';
+  const imageBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/7s8AAAAASUVORK5CYII=', 'base64');
   const identities = {
     'owner-test@example.test': { token: 'token-owner', id: 'user-owner', role: 'owner' },
     'editor-test@example.test': { token: 'token-editor', id: 'user-editor', role: 'editor' },
@@ -183,7 +186,7 @@ test('four-role live Storage flow exercises transfers, denied writes, and exact 
       if (!['owner', 'editor'].includes(identity.role)) {
         return Response.json({ message: 'forbidden' }, { status: 403 });
       }
-      storedObjects.set(path, options.body);
+      storedObjects.set(path, Buffer.from(options.body));
       return Response.json({ Key: path });
     }
 
