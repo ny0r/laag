@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const BUCKET = 'trip-files';
+const TEST_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/7s8AAAAASUVORK5CYII=', 'base64');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function assertPublicApiKey(anonKey) {
@@ -91,11 +92,11 @@ export function createSession({ supabaseUrl, anonKey, accessToken, fetchImpl = g
         })
       });
     },
-    uploadObject(path, body) {
+    uploadObject(path, body, contentType = 'image/png') {
       return request('/storage/v1/object/' + BUCKET + '/' + encodedStoragePath(path), {
         method: 'POST',
         headers: {
-          'content-type': 'text/plain; charset=utf-8',
+          'content-type': contentType,
           'cache-control': '60',
           'x-upsert': 'false'
         },
@@ -154,9 +155,9 @@ async function expectDenied(response, label) {
   if (response.ok) throw new Error(label + ' unexpectedly succeeded.');
 }
 
-async function readText(response, label) {
+async function readBytes(response, label) {
   await expectOk(response, label);
-  return response.text();
+  return Buffer.from(await response.arrayBuffer());
 }
 
 async function readArray(response, label) {
@@ -205,10 +206,10 @@ export async function runLiveStorageMatrix(env = process.env, fetchImpl = global
   const createdPaths = [];
   const runId = randomUUID();
   const prefix = tripId + '/_laag-v22-storage-check/' + runId;
-  const ownerPath = storagePath(prefix, 'owner-upload.txt');
-  const editorPath = storagePath(prefix, 'editor-upload.txt');
-  const viewerPath = storagePath(prefix, 'viewer-must-not-upload.txt');
-  const nonMemberPath = storagePath(prefix, 'nonmember-must-not-upload.txt');
+  const ownerPath = storagePath(prefix, 'owner-upload.png');
+  const editorPath = storagePath(prefix, 'editor-upload.png');
+  const viewerPath = storagePath(prefix, 'viewer-must-not-upload.png');
+  const nonMemberPath = storagePath(prefix, 'nonmember-must-not-upload.png');
   let testError = null;
   let cleanupError = null;
 
@@ -238,19 +239,19 @@ export async function runLiveStorageMatrix(env = process.env, fetchImpl = global
     assert.equal(outsiderMemberships.length, 0, 'A non-member must not have a membership row.');
     log('PASS: non-member cannot see the trip or membership.');
 
-    const ownerUpload = await accounts.owner.session.uploadObject(ownerPath, 'Laag V2.2 owner Storage API test ' + runId);
+    const ownerUpload = await accounts.owner.session.uploadObject(ownerPath, TEST_PNG);
     if (ownerUpload.ok) createdPaths.push(ownerPath);
     await expectOk(ownerUpload, 'Owner file upload');
 
-    const editorUpload = await accounts.editor.session.uploadObject(editorPath, 'Laag V2.2 editor Storage API test ' + runId);
+    const editorUpload = await accounts.editor.session.uploadObject(editorPath, TEST_PNG);
     if (editorUpload.ok) createdPaths.push(editorPath);
     await expectOk(editorUpload, 'Editor file upload');
 
-    const viewerUpload = await accounts.viewer.session.uploadObject(viewerPath, 'Viewer upload must be rejected ' + runId);
+    const viewerUpload = await accounts.viewer.session.uploadObject(viewerPath, TEST_PNG);
     if (viewerUpload.ok) createdPaths.push(viewerPath);
     await expectDenied(viewerUpload, 'Viewer file upload');
 
-    const outsiderUpload = await accounts['non-member'].session.uploadObject(nonMemberPath, 'Non-member upload must be rejected ' + runId);
+    const outsiderUpload = await accounts['non-member'].session.uploadObject(nonMemberPath, TEST_PNG);
     if (outsiderUpload.ok) createdPaths.push(nonMemberPath);
     await expectDenied(outsiderUpload, 'Non-member file upload');
     log('PASS: owner/editor can upload; viewer/non-member uploads are denied.');
@@ -258,14 +259,11 @@ export async function runLiveStorageMatrix(env = process.env, fetchImpl = global
     for (const key of ['owner', 'editor', 'viewer']) {
       const visible = await readArray(await accounts[key].session.listObjects(prefix), key + ' Storage listing');
       const names = visible.map(item => item.name);
-      assert.ok(names.includes('owner-upload.txt'), key + ' should list the owner file.');
-      assert.ok(names.includes('editor-upload.txt'), key + ' should list the editor file.');
-      for (const [path, expected] of [
-        [ownerPath, 'Laag V2.2 owner Storage API test ' + runId],
-        [editorPath, 'Laag V2.2 editor Storage API test ' + runId]
-      ]) {
-        const actual = await readText(await accounts[key].session.downloadObject(path), key + ' download ' + path);
-        assert.equal(actual, expected, key + ' should download the exact file contents.');
+      assert.ok(names.includes('owner-upload.png'), key + ' should list the owner file.');
+      assert.ok(names.includes('editor-upload.png'), key + ' should list the editor file.');
+      for (const path of [ownerPath, editorPath]) {
+        const actual = await readBytes(await accounts[key].session.downloadObject(path), key + ' download ' + path);
+        assert.ok(actual.equals(TEST_PNG), key + ' should download the exact PNG bytes.');
       }
     }
     log('PASS: owner/editor/viewer can list and download member files through the private Storage API.');
@@ -282,12 +280,14 @@ export async function runLiveStorageMatrix(env = process.env, fetchImpl = global
     // Verify the object is still downloadable instead of relying only on the HTTP status.
     await accounts.viewer.session.removeObjects([ownerPath]);
     await accounts['non-member'].session.removeObjects([ownerPath]);
-    const stillPresent = await readText(await accounts.owner.session.downloadObject(ownerPath), 'Owner file after denied delete attempts');
-    assert.equal(stillPresent, 'Laag V2.2 owner Storage API test ' + runId);
+    const stillPresent = await readBytes(await accounts.owner.session.downloadObject(ownerPath), 'Owner file after denied delete attempts');
+    assert.ok(stillPresent.equals(TEST_PNG), 'The owner file should survive viewer/non-member delete attempts.');
     log('PASS: viewer and non-member cannot delete a member file.');
 
     await expectOk(await accounts.editor.session.removeObjects([ownerPath]), 'Editor delete');
+    createdPaths.splice(createdPaths.indexOf(ownerPath), 1);
     await expectOk(await accounts.owner.session.removeObjects([editorPath]), 'Owner delete');
+    createdPaths.splice(createdPaths.indexOf(editorPath), 1);
     await expectDenied(await accounts.owner.session.downloadObject(ownerPath), 'Owner download after editor delete');
     await expectDenied(await accounts.owner.session.downloadObject(editorPath), 'Editor download after owner delete');
     log('PASS: owner/editor can delete shared files through the Storage API.');
