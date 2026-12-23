@@ -35,7 +35,7 @@ test('uploads use non-upsert Storage API requests and exact file bytes', async (
     }
   });
 
-  const imageBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/7s8AAAAASUVORK5CYII=', 'base64');
+  const imageBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNgYGBgAAAABQABeqhXUAAAAABJRU5ErkJggg==', 'base64');
   const response = await session.uploadObject('trip-id/_test/file.png', imageBytes);
   assert.equal(response.status, 200);
   assert.equal(captured.url, 'https://example.supabase.co/storage/v1/object/trip-files/trip-id/_test/file.png');
@@ -119,7 +119,7 @@ test('secret keys and service-role JWTs are rejected before any request', () => 
 
 test('four-role live Storage flow exercises transfers, denied writes, and exact cleanup', async () => {
   const tripId = '11111111-1111-4111-8111-111111111111';
-  const imageBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/7s8AAAAASUVORK5CYII=', 'base64');
+  const imageBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNgYGBgAAAABQABeqhXUAAAAABJRU5ErkJggg==', 'base64');
   const identities = {
     'owner-test@example.test': { token: 'token-owner', id: 'user-owner', role: 'owner' },
     'editor-test@example.test': { token: 'token-editor', id: 'user-editor', role: 'editor' },
