@@ -400,6 +400,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:600px){.archived-trip-banner{align-items:flex-start;flex-direction:column}.archived-trip-banner .btn{width:100%}.archive-card{padding:17px}}
 .crew-controls{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;flex-wrap:wrap}.crew-controls .small-action{white-space:nowrap}.crew-controls .small-action,.crew-controls .role-select{min-height:44px}
 @media(max-width:600px){.crew-member{flex-wrap:wrap}.crew-member .member-detail{min-width:calc(100% - 50px)}.crew-controls{width:calc(100% - 42px);margin-left:42px;justify-content:flex-start}}
+/* Overview polish: compact trip picker, readable secondary text, tidier phone layout */
+.sidebar .trip-list{align-content:start}
+body .eyebrow.small,body .stat-top,body .workspace-label,body .trip-list-head{font-size:11px;color:#636369}
+body .stat-note,body .subtle-note,body .budget-line,body .empty-inline{font-size:12px;color:#6a6a70}
+body .comment-body b{font-size:12px}
+body .comment-body p{font-size:13px}
+body .comment-body small{font-size:11px;color:#6a6a70}
+body .empty-inline strong{font-size:13px}
+@media(min-width:801px){
+  body .comment-actions .small-action{min-height:28px;padding:3px 9px;font-size:11px;color:#55555b}
+}
+@media(max-width:600px){
+  body .welcome-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px}
+  body .welcome-actions .btn{white-space:nowrap;justify-content:center;padding-inline:4px}
+  body .welcome-actions .btn-primary{grid-column:1/-1;order:-1}
+  body .stat-value{font-size:clamp(18px,5.6vw,25px)}
+  body .trip-hero .hero-side{display:none}
+}
 </style>
 </head>
 <body>
@@ -1592,7 +1610,7 @@ paintMain(`
 </div>
 <div class="content-grid">
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">THE GOOD STUFF</div><h3>Coming up on the itinerary</h3></div><button class="inline-link" data-action="view-itinerary">View itinerary ↗</button></div>
-${nextActivities.length?`<div class="activity-list">${nextActivities.map(a=>`<div class="activity-row"><div class="activity-time">${a.start_time?esc(a.start_time.slice(0,5)):'Time TBD'}<br><span>${esc(dateLabel(a.activity_date,{month:'short',day:'numeric'}))}</span></div><span class="timeline-dot"></span><div class="activity-detail"><b>${esc(a.title)}</b><p>${esc(a.location||a.notes||'Details to come')}</p></div><div class="activity-cost">${Number(a.cost)?money(a.cost):''}</div></div>`).join('')}</div>`:'<div class="empty-inline"><strong>No itinerary plans yet.</strong>Add the first activity and let the fun begin.</div>'}
+${nextActivities.length?`<div class="activity-list">${nextActivities.map(a=>`<div class="activity-row"><div class="activity-time">${a.start_time?esc(a.start_time.slice(0,5)):'Time TBD'}<br><span>${esc(dateLabel(a.activity_date,{month:'short',day:'numeric'}))}</span></div><span class="timeline-dot"></span><div class="activity-detail"><b>${esc(a.title)}</b><p>${esc(a.location||a.notes||'Details to come')}</p></div><div class="activity-cost">${Number(a.cost)?money(a.cost):''}</div></div>`).join('')}</div>`:state.itinerary.length?'<div class="empty-inline"><strong>Nothing coming up.</strong>Earlier plans are still in the itinerary.</div>':'<div class="empty-inline"><strong>No itinerary plans yet.</strong>Add the first activity and let the fun begin.</div>'}
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">YOUR TRAVEL CREW</div><h3>Who’s coming along</h3></div><button class="inline-link" data-action="view-crew">See all ↗</button></div>
 ${state.members.slice(0,5).map(m=>`<div class="crew-mini"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="crew-text"><b>${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.role)}</small></span><span class="role-tag">${esc(m.role.toUpperCase())}</span></div>`).join('')||'<div class="empty-inline">Your crew will appear here.</div>'}
