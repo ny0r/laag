@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased] — Profile settings
+
+- Add a profile photo, phone and home city from the account menu. People who share a trip can see them.
+- Requires migration `20261224233159_v2_3_profile_settings.sql` before the app is deployed (applied to production).
+
 ## [Unreleased] — V2.2.0 draft
 
 ### Security
