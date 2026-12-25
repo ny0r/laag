@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased] — Install and share
+
+- Laag can be added to a phone home screen with its own icon.
+- Invite links have a Share button where the browser supports it.
+
 ## [Unreleased] — Google sign-in
 
 - Add a privacy policy page (`/privacy.html`), linked from the sign-in page.
