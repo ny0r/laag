@@ -453,6 +453,16 @@ body .footer-note{font-size:11px;color:#7a7a80}
 .auth-preview li{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
 .auth-preview li b{width:44px;color:#216347}
 @media (max-height:860px){.auth-preview{display:none}}
+
+/* Profile photos and settings */
+.avatar{position:relative;overflow:hidden}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.profile-photo-row{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.avatar.avatar-large{flex:none;width:76px;height:76px;font-size:22px}
+.profile-photo-pick{display:inline-flex;cursor:pointer;position:relative}
+.profile-photo-pick:focus-within{outline:2px solid #216347;outline-offset:2px}
+.member-detail small{display:block}
+.visually-hidden-file{position:absolute;opacity:0;width:1px;height:1px}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23ffb37a%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23ee6c4d%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2218%22%20fill=%22url%28%23g%29%22/%3E%3Cpath%20d=%22M20%2015v26a8%208%200%200%200%208%208h6%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%228%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22%23173e36%22%20d=%22M45%2025c-6.1%200-11%204.8-11%2010.8%200%207.7%2011%2017.2%2011%2017.2s11-9.5%2011-17.2C56%2029.8%2051.1%2025%2045%2025z%22/%3E%3Ccircle%20cx=%2245%22%20cy=%2236%22%20r=%224%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
 </head>
@@ -507,7 +517,7 @@ body .footer-note{font-size:11px;color:#7a7a80}
       <div class="sidebar-bottom">
         <div class="sidebar-tip"><span>✦</span><div><b>A little planning goes a long way.</b><small>Keep the details here. Enjoy the moment out there.</small></div></div>
         <button id="profileButton" class="profile-button"><span id="userAvatar" class="avatar avatar-me">?</span><span class="profile-copy"><b id="userName">Traveler</b><small id="userEmail">you@example.com</small></span><span class="profile-menu">···</span></button>
-        <div id="profileMenu" class="profile-menu-pop" hidden><button id="signOut">Sign out</button></div>
+        <div id="profileMenu" class="profile-menu-pop" hidden><button id="profileSettings" type="button">Profile settings</button><button id="signOut">Sign out</button></div>
       </div>
     </aside>
 
@@ -561,6 +571,7 @@ let tripLoadSequence = 0;
 let modalReturnFocus = null;
 let realtimeTripId = null;
 let realtimePollKey = null;
+const avatarUrls = new Map();
 const esc = (value='') => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const initials = (name='Traveler') => name.trim().split(/\s+/).slice(0,2).map(x => x[0] || '').join('').toUpperCase() || 'T';
 const today = () => {
@@ -1052,8 +1063,91 @@ state.profile = created;
 }
 $('userName').textContent = state.profile.display_name;
 $('userEmail').textContent = state.user.email || '';
-$('userAvatar').textContent = initials(state.profile.display_name);
+await signAvatars([state.profile]);
+paintOwnProfile();
 }
+async function signAvatars(profiles) {
+const paths=profiles.map(p=>p?.avatar_url).filter(Boolean);
+if(!paths.length)return;
+// A missing photo must never block the trip from loading; initials show instead.
+try{
+const {data}=await db.storage.from('avatars').createSignedUrls(paths,3600);
+(data||[]).forEach(item=>{if(item.signedUrl)avatarUrls.set(item.path,item.signedUrl);});
+}catch(error){console.warn('Profile photos unavailable',error);}
+}
+function avatarInner(profile) {
+const url=profile?.avatar_url&&avatarUrls.get(profile.avatar_url);
+return esc(initials(profile?.display_name||'Traveler'))+(url?`<img src="${esc(url)}" alt="">`:'');
+}
+const profileOf = (id) => state.members.find(m=>m.user_id===id)?.profile || (id===state.user?.id?state.profile:null) || {display_name:memberName(id)};
+function paintOwnProfile() {
+$('userName').textContent = state.profile.display_name;
+$('userEmail').textContent = state.user.email || '';
+$('userAvatar').innerHTML = avatarInner(state.profile);
+}
+// Resize and re-encode in the browser: keeps uploads small and drops photo metadata such as location.
+async function squareJpeg(file) {
+const image=await createImageBitmap(file).catch(()=>{throw new Error('That image could not be read. Try a JPG or PNG.');});
+const side=Math.min(image.width,image.height),canvas=document.createElement('canvas');
+canvas.width=canvas.height=320;
+const context=canvas.getContext('2d');
+context.fillStyle='#fff';context.fillRect(0,0,320,320);
+context.drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,0,0,320,320);
+image.close();
+return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not prepare that photo.')),'image/jpeg',.86));
+}
+function openProfileSettings() {
+$('profileMenu').hidden=true;
+const p=state.profile,userId=state.user.id;
+let photo=null,removePhoto=false,previewUrl='';
+openModal('Profile settings','YOUR DETAILS',`<form class="modal-form">
+<div class="profile-photo-row"><span class="avatar avatar-large" id="profilePreview">${avatarInner(p)}</span><div><label class="btn btn-outline btn-small profile-photo-pick">Choose photo<input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden-file"></label> <button type="button" class="text-button" id="profilePhotoRemove"${p.avatar_url?'':' hidden'}>Remove</button></div></div>
+<div class="field"><label>YOUR NAME</label><input name="display_name" required maxlength="60" autocomplete="name" value="${esc(p.display_name||'')}"></div>
+<div class="field"><label>PHONE (OPTIONAL)</label><input name="phone" type="tel" maxlength="30" autocomplete="tel" value="${esc(p.phone||'')}"></div>
+<div class="field"><label>HOME CITY (OPTIONAL)</label><input name="home_city" maxlength="80" autocomplete="address-level2" value="${esc(p.home_city||'')}"></div>
+<p class="helper-note">Signed in as ${esc(state.user.email||'')}. People who share a trip with you can see your photo and these details.</p>
+<button class="btn btn-primary btn-wide" type="submit">Save profile</button></form>`,async form=>{
+const name=String(form.get('display_name')||'').trim();
+if(!name)throw new Error('Enter your name.');
+const changes={display_name:name,phone:String(form.get('phone')||'').trim(),home_city:String(form.get('home_city')||'').trim(),updated_at:new Date().toISOString()};
+const oldPath=state.profile.avatar_url;
+let newPath='';
+if(photo){
+newPath=`${userId}/${crypto.randomUUID()}.jpg`;
+const {error}=await db.storage.from('avatars').upload(newPath,photo,{contentType:'image/jpeg',upsert:false});
+if(error)throw error;
+changes.avatar_url=newPath;
+}else if(removePhoto)changes.avatar_url=null;
+const {data,error}=await db.from('profiles').update(changes).eq('id',userId).select().single();
+if(error){if(newPath)await db.storage.from('avatars').remove([newPath]);throw error;}
+if(state.user?.id!==userId)return;
+if(oldPath&&oldPath!==data.avatar_url)await db.storage.from('avatars').remove([oldPath]);
+state.profile=data;
+await signAvatars([data]);
+state.members=state.members.map(m=>m.user_id===userId?{...m,profile:data}:m);
+if(previewUrl)URL.revokeObjectURL(previewUrl);
+closeModal();paintOwnProfile();render();toast('Profile saved.');
+});
+$('profilePhoto').addEventListener('change',async event=>{
+const file=event.target.files?.[0];
+if(!file)return;
+try{
+photo=await squareJpeg(file);removePhoto=false;
+if(previewUrl)URL.revokeObjectURL(previewUrl);
+previewUrl=URL.createObjectURL(photo);
+$('profilePreview').innerHTML=`<img src="${previewUrl}" alt="">`;
+$('profilePhotoRemove').hidden=false;
+}catch(error){showError(error);}
+});
+$('profilePhotoRemove').addEventListener('click',()=>{
+photo=null;removePhoto=true;$('profilePhoto').value='';
+$('profilePreview').textContent=initials(state.profile.display_name);
+$('profilePhotoRemove').hidden=true;
+});
+}
+$('profileSettings').addEventListener('click',openProfileSettings);
+// If a signed photo link has expired, fall back to the initials underneath.
+document.addEventListener('error',event=>{if(event.target.matches?.('.avatar img'))event.target.remove();},true);
 async function hashToken(token) {
 const bytes = new TextEncoder().encode(token);
 const digest = await crypto.subtle.digest('SHA-256',bytes);
@@ -1188,10 +1282,12 @@ const role=members.find(m=>m.user_id===userId)?.role||null;
 const userIds=[...new Set([...members.map(m=>m.user_id),...expenses.map(e=>e.paid_by_user_id),...tasks.map(t=>t.assigned_to).filter(Boolean)])];
 let nextMembers=members;
 if(userIds.length){
-const {data,error}=await db.from('profiles').select('id,display_name,avatar_url').in('id',userIds);
+const {data,error}=await db.from('profiles').select('id,display_name,avatar_url,phone,home_city').in('id',userIds);
 if(!isCurrent())return;
 if(error){setSyncStatus('error','Sync issue');throw error;}
 const byId=Object.fromEntries((data||[]).map(p=>[p.id,p]));
+await signAvatars(data||[]);
+if(!isCurrent())return;
 nextMembers=members.map(m=>({...m,profile:byId[m.user_id]||{display_name:'Traveler'}}));
 }else nextMembers=[];
 const expenseIds=expenses.map(e=>e.id);
@@ -1380,7 +1476,7 @@ $('mainContent').querySelectorAll('[data-action="new-trip"]').forEach(b=>b.addEv
 function avatarStack() {
 const people = state.members.slice(0,5);
 if (!people.length) return '';
-return `<div class="avatar-stack">${people.map(m=>`<span class="avatar" title="${esc(m.profile?.display_name||'Traveler')}">${esc(initials(m.profile?.display_name))}</span>`).join('')}</div>`;
+return `<div class="avatar-stack">${people.map(m=>`<span class="avatar" title="${esc(m.profile?.display_name||'Traveler')}">${avatarInner(m.profile)}</span>`).join('')}</div>`;
 }
 function getSettlementSuggestions() {
   const balances=getBalances(), cents=value=>Math.round(Number(value||0)*100);
@@ -1666,7 +1762,7 @@ paintMain(`
 ${nextActivities.length?`<div class="activity-list">${nextActivities.map(a=>`<div class="activity-row"><div class="activity-time">${a.start_time?esc(a.start_time.slice(0,5)):'Time TBD'}<br><span>${esc(dateLabel(a.activity_date,{month:'short',day:'numeric'}))}</span></div><span class="timeline-dot"></span><div class="activity-detail"><b>${esc(a.title)}</b><p>${esc(a.location||a.notes||'Details to come')}</p></div><div class="activity-cost">${Number(a.cost)?money(a.cost):''}</div></div>`).join('')}</div>`:state.itinerary.length?'<div class="empty-inline"><strong>Nothing coming up.</strong>Earlier plans are still in the itinerary.</div>':'<div class="empty-inline"><strong>No itinerary plans yet.</strong>Add the first activity and let the fun begin.</div>'}
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">YOUR TRAVEL CREW</div><h3>Who’s coming along</h3></div><button class="inline-link" data-action="view-crew">See all ↗</button></div>
-${state.members.slice(0,5).map(m=>`<div class="crew-mini"><span class="avatar">${esc(initials(m.profile?.display_name))}</span><span class="crew-text"><b>${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.role)}</small></span><span class="role-tag">${esc(m.role.toUpperCase())}</span></div>`).join('')||'<div class="empty-inline">Your crew will appear here.</div>'}
+${state.members.slice(0,5).map(m=>`<div class="crew-mini"><span class="avatar">${avatarInner(m.profile)}</span><span class="crew-text"><b>${esc(m.profile?.display_name||'Traveler')}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.role)}</small></span><span class="role-tag">${esc(m.role.toUpperCase())}</span></div>`).join('')||'<div class="empty-inline">Your crew will appear here.</div>'}
 <div class="section-gap"><div class="panel-heading"><div><div class="eyebrow small">BUDGET CHECK</div><h3>Trip spending</h3></div></div><div class="budget-line"><span>${money(spent)} spent</span><span>${budget?money(budget):'No budget set'}</span></div><div class="budget-bar"><i style="width:${pct}%"></i></div><div class="budget-line"><span>${budget?`${pct.toFixed(0)}% of budget used`:'Set a budget to track spending'}</span><span>${budget?budgetStatus(budget,spent,'left'):''}</span></div></div>
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">ONE LESS THING TO REMEMBER</div><h3>Trip checklist</h3></div><button class="inline-link" data-action="view-checklists">Open list ↗</button></div>
@@ -1676,7 +1772,7 @@ ${state.tasks.slice(0,5).map(t=>`<label class="task-line ${t.is_done?'done':''}"
 ${upcomingReservations.length?upcomingReservations.map(r=>`<div class="history-item"><div class="history-dot">▣</div><div class="history-copy"><b>${esc(r.title)}</b><small>${r.start_at?esc(new Date(r.start_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):'Date to be confirmed'} · ${esc(r.status)}</small></div></div>`).join(''):'<div class="empty-inline">No upcoming reservations yet.</div>'}
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">KEEP THE CONVERSATION HERE</div><h3>Trip notes</h3></div><span class="soft-tag">CREW SPACE</span></div>
-<div class="comment-list">${state.comments.slice(0,4).map(c=>`<div class="comment"><span class="avatar">${esc(initials(memberName(c.author_id)))}</span><div class="comment-body"><b>${esc(memberName(c.author_id))}</b><small>${esc(new Date(c.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small><p>${esc(c.body)}</p>${!state.trip?.archived_at&&canEdit()&&(c.author_id===state.user.id||isOwner())?`<div class="comment-actions"><button type="button" class="small-action" data-edit-comment="${c.id}">Edit</button><button type="button" class="small-action" data-delete-comment="${c.id}">Delete</button></div>`:''}</div></div>`).join('')||'<div class="empty-inline">A place for updates, reminders and little ideas.</div>'}</div>
+<div class="comment-list">${state.comments.slice(0,4).map(c=>`<div class="comment"><span class="avatar">${avatarInner(profileOf(c.author_id))}</span><div class="comment-body"><b>${esc(memberName(c.author_id))}</b><small>${esc(new Date(c.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small><p>${esc(c.body)}</p>${!state.trip?.archived_at&&canEdit()&&(c.author_id===state.user.id||isOwner())?`<div class="comment-actions"><button type="button" class="small-action" data-edit-comment="${c.id}">Edit</button><button type="button" class="small-action" data-delete-comment="${c.id}">Delete</button></div>`:''}</div></div>`).join('')||'<div class="empty-inline">A place for updates, reminders and little ideas.</div>'}</div>
 ${state.trip?.archived_at?'<p class="subtle-note">This trip is archived and read-only. Restore it to post notes.</p>':canEdit()?'<form id="commentForm" class="comment-form"><input name="body" maxlength="2000" placeholder="Leave a note for the crew…" required><button type="submit">Send</button></form><p class="subtle-note">Unsent notes are saved privately in this browser for 14 days.</p>':'<p class="subtle-note">You have view-only access. Owners and editors can post trip notes.</p>'}
 </div>
 <div class="panel"><div class="panel-heading"><div><div class="eyebrow small">WORKSPACE HISTORY</div><h3>Recent activity</h3></div><span class="soft-tag">LIVE</span></div>
@@ -2006,7 +2102,7 @@ const categoryRows=categoryTotals.map(([category,amount])=>`<div class="budget-b
 const memberSpendRows=state.members.map(member=>{
   const paid=state.expenses.filter(expense=>expense.paid_by_user_id===member.user_id).reduce((total,expense)=>total+Number(expense.amount||0),0);
   const balance=Number(balances[member.user_id]||0);
-  return `<div class="budget-member-row"><span class="avatar">${esc(initials(member.profile?.display_name||'Traveler'))}</span><span class="budget-member-name">${esc(member.profile?.display_name||'Traveler')}${member.user_id===state.user.id?' <small>(you)</small>':''}</span><span class="budget-member-paid"><small>Paid</small><b>${money(paid)}</b></span><span class="budget-member-net ${balance>=0?'positive':'negative'}"><small>Net</small><b>${balance>=0?'+':'−'}${money(Math.abs(balance))}</b></span></div>`;
+  return `<div class="budget-member-row"><span class="avatar">${avatarInner(member.profile)}</span><span class="budget-member-name">${esc(member.profile?.display_name||'Traveler')}${member.user_id===state.user.id?' <small>(you)</small>':''}</span><span class="budget-member-paid"><small>Paid</small><b>${money(paid)}</b></span><span class="budget-member-net ${balance>=0?'positive':'negative'}"><small>Net</small><b>${balance>=0?'+':'−'}${money(Math.abs(balance))}</b></span></div>`;
 }).join('')||'<p class="budget-empty">Add trip members to compare contributions.</p>';
 const budgetDashboard=`<section class="budget-dashboard panel" aria-labelledby="budgetDashboardTitle">
   <div class="budget-dashboard-head"><div><div class="eyebrow small">BUDGET AT A GLANCE</div><h3 id="budgetDashboardTitle">Trip budget</h3><p class="budget-dashboard-subtitle">${budget>0?(remaining>=0?money(remaining)+' left to spend':money(Math.abs(remaining))+' over budget'):'Set a trip budget to track spending.'}</p></div><span class="budget-usage-pill ${budget>0&&remaining<0?'over':''}">${budgetPercent===null?'No budget':budgetPercent+'% used'}</span></div>
@@ -2256,7 +2352,7 @@ function renderCrew() {
    const memberControl=canTransfer
      ? `<div class="crew-controls"><select class="role-select" data-member-role="${esc(m.user_id)}" aria-label="Role for ${esc(name)}"><option value="editor" ${m.role==='editor'?'selected':''}>Editor</option><option value="viewer" ${m.role==='viewer'?'selected':''}>Viewer</option></select><button type="button" class="small-action" data-transfer-owner="${esc(m.user_id)}" data-member-name="${esc(name)}">Make owner</button><button type="button" class="small-action" data-remove-member="${esc(m.user_id)}">Remove</button></div>`
      : `<span class="role-tag">${esc(m.role.toUpperCase())}</span>`;
-   return `<div class="crew-member"><span class="avatar">${esc(initials(name))}</span><span class="member-detail"><b>${esc(name)}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.user_id===state.user.id?state.user.email:'Trip member')} · Joined ${esc(dateLabel(m.joined_at))}</small></span>${memberControl}</div>`;
+   return `<div class="crew-member"><span class="avatar">${avatarInner(m.profile)}</span><span class="member-detail"><b>${esc(name)}${m.user_id===state.user.id?' (you)':''}</b><small>${esc(m.user_id===state.user.id?state.user.email:'Trip member')} · Joined ${esc(dateLabel(m.joined_at))}</small>${[m.profile?.home_city,m.profile?.phone].filter(Boolean).length?`<small>${esc([m.profile?.home_city,m.profile?.phone].filter(Boolean).join(' · '))}</small>`:''}</span>${memberControl}</div>`;
  }).join('');
  $('mainContent').innerHTML = `<div class="view-header"><div><div class="eyebrow">THE PEOPLE MAKE THE TRIP</div><h1>Your travel crew</h1><p class="page-subtitle">Manage your crew, update access, or hand the trip to another member.</p></div><div class="view-actions">${isOwner()?'<button class="btn btn-primary" data-action="invite">♧ Invite friends</button>':''}</div></div><div class="panel"><div class="panel-heading"><div><div class="eyebrow small">TRIP MEMBERS</div><h3>${state.members.length} ${state.members.length===1?'traveler':'travelers'}</h3></div><span class="soft-tag">${esc(state.role||'member').toUpperCase()}</span></div><div class="crew-table">${rows}</div><p class="subtle-note">Owners manage members and trip access. Editors can update trip plans. Viewers can browse. Transferring ownership is immediate: you become an editor, while the selected member becomes the owner.</p></div>${isOwner()?'<div class="panel section-gap"><div class="panel-heading"><div><div class="eyebrow small">ACCESS CONTROL</div><h3>Active invitation links</h3></div><span class="soft-tag">OWNER ONLY</span></div><div id="activeInviteList" class="invite-list"><p class="subtle-note">Loading invitations…</p></div></div>':''}`;
  bindCommonActions();
