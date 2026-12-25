@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Google sign-in
+
+- Add a privacy policy page (`/privacy.html`), linked from the sign-in page.
+- "Continue with Google" appears on the sign-in page once the Google provider is enabled in Supabase.
+- New Google accounts use the Google name (migration `v2_4_google_display_name`).
+
 ## [Unreleased] — Profile settings
 
 - Add a profile photo, phone and home city from the account menu. People who share a trip can see them.
