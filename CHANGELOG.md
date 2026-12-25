@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased] — Expense receipts
+
+- Attach an optional receipt photo or PDF to an expense; everyone on the trip can view it.
+- Requires migration `v2_5_expense_receipts` before the app is deployed (applied to production).
+
 ## [Unreleased] — Link preview
 
 - Shared Laag links show a preview image with the logo.
