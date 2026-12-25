@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased] — Link preview
+
+- Shared Laag links show a preview image with the logo.
+
 ## [Unreleased] — Install and share
 
 - Laag can be added to a phone home screen with its own icon.
