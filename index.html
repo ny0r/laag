@@ -895,6 +895,7 @@ window.addEventListener('offline',()=>{
 });
 window.addEventListener('online',()=>{
   if(!state.user)return;
+  if(!state.trip){setSyncStatus('synced','Cloud synced');return;}
   setSyncStatus('connecting','Back online · syncing…');
   loadTripData({silent:true}).catch(error=>{
     setSyncStatus('error','Sync issue');
@@ -1215,7 +1216,7 @@ state.trip = state.trips.find(t => t.id === state.trip.id) || null;
 if (!state.trip && state.trips.length) state.trip = state.trips.find(t => !t.archived_at && !t.deletion_started_at) || state.trips[0];
 renderTripList();
 if (state.trip) await loadTripData();
-else { stopRealtime(); state.members=[]; render(); }
+else { stopRealtime(); state.members=[]; render(); setSyncStatus('synced','Cloud synced'); }
 }
 function renderTripList() {
 $('tripList').innerHTML = state.trips.length ? state.trips.map(trip => `
