@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#173e36">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Laag">
   <meta name="description" content="Laag helps friends plan trips together with shared itineraries, budgets, bookings, polls and private trip files.">
   <title>Laag — Group trips, together.</title>
   <meta property="og:title" content="Laag — Group trips, together.">
@@ -2776,7 +2779,7 @@ async function restoreTrip(tripId) {
 async function openInviteModal() {
 if(!isOwner()){toast('Only the trip owner can create invitations.');return;}
 const tripId=state.trip.id;
-openModal('Bring your crew along','GOOD TIMES ARE BETTER TOGETHER',`<div class="invite-panel"><b>Private invitation link</b><p>Each link can be used once and expires after seven days. Anyone holding it can join as an editor, so share it only with someone you trust.</p><div id="inviteResult" hidden><input id="inviteUrlInput" aria-label="Invitation link" readonly><button class="btn btn-outline btn-small" id="copyInvite" type="button">Copy link</button></div></div><button class="btn btn-primary btn-wide" id="createInvite" type="button">Create invite link ↗</button><p class="subtle-note" id="inviteFeedback" role="status" aria-live="polite">The invitation link is shown only after it has been created.</p>`);
+openModal('Bring your crew along','GOOD TIMES ARE BETTER TOGETHER',`<div class="invite-panel"><b>Private invitation link</b><p>Each link can be used once and expires after seven days. Anyone holding it can join as an editor, so share it only with someone you trust.</p><div id="inviteResult" hidden><input id="inviteUrlInput" aria-label="Invitation link" readonly><button class="btn btn-primary btn-small" id="shareInvite" type="button" hidden>Share link</button> <button class="btn btn-outline btn-small" id="copyInvite" type="button">Copy link</button></div></div><button class="btn btn-primary btn-wide" id="createInvite" type="button">Create invite link ↗</button><p class="subtle-note" id="inviteFeedback" role="status" aria-live="polite">The invitation link is shown only after it has been created.</p>`);
 $('createInvite').addEventListener('click',async()=>{
 const button=$('createInvite');
 if(state.trip?.id!==tripId||!isOwner())return;
@@ -2791,6 +2794,15 @@ const url=new URL(window.location.pathname,window.location.origin);
 url.searchParams.set('invite',raw);
 $('inviteUrlInput').value=url.toString();
 $('inviteResult').hidden=false;
+// Phones (and some desktop browsers) can hand the link straight to a chat app.
+if(typeof navigator.share==='function'){
+const share=$('shareInvite');
+share.hidden=false;
+share.addEventListener('click',async()=>{
+try{await navigator.share({title:'Join my trip on Laag',text:'Join our trip on Laag:',url:url.toString()});}
+catch(error){if(error.name!=='AbortError')toast('Sharing did not work. Copy the link instead.');}
+});
+}
 $('inviteFeedback').textContent='Link created. It can be used once before it expires in seven days.';
 button.textContent='Invitation created';
 button.disabled=true;
