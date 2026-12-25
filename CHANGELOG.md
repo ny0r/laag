@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased] — Consistent type and dropdowns
+
+- Text sizes across the app follow one scale, with nothing under 11px.
+- Dropdown lists and the desktop date picker match the site style.
+
 ## [Unreleased] — Expense receipts
 
 - Attach an optional receipt photo or PDF to an expense; everyone on the trip can view it.
