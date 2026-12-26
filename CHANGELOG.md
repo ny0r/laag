@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Banners, remove buttons, in-site popups
+
+- Owners can pick a built-in trip banner or upload a photo (migration `v2_6_trip_cover`).
+- Expenses, polls and calendar entries can be removed.
+- Confirmations appear inside the site instead of browser popups.
+
 ## [Unreleased] — Even form height
 
 - Add and edit forms are the same height as Edit trip details.
