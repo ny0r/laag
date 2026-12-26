@@ -519,6 +519,13 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=datetime-local]::
 .date-pop-time input{flex:1}
 .date-pop-foot{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .date-pop .date-pop-foot button{padding:6px 10px;font-weight:700;color:#216347}
+
+/* Add and edit forms share the height of "Edit trip details"; the save button sits at the bottom. */
+.modal:has(form.modal-form [type=submit]){display:flex;flex-direction:column;min-height:min(820px,calc(100dvh - 40px))}
+.modal:has(form.modal-form [type=submit])>*{flex-shrink:0}
+.modal:has(form.modal-form [type=submit]) #modalBody{flex:1 0 auto;display:flex;flex-direction:column}
+#modalBody>form.modal-form:has([type=submit]){flex:1 0 auto;display:flex;flex-direction:column}
+#modalBody>form.modal-form>[type=submit]:last-child{margin-top:auto}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23ffb37a%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23ee6c4d%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2218%22%20fill=%22url%28%23g%29%22/%3E%3Cpath%20d=%22M20%2015v26a8%208%200%200%200%208%208h6%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%228%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22%23173e36%22%20d=%22M45%2025c-6.1%200-11%204.8-11%2010.8%200%207.7%2011%2017.2%2011%2017.2s11-9.5%2011-17.2C56%2029.8%2051.1%2025%2045%2025z%22/%3E%3Ccircle%20cx=%2245%22%20cy=%2236%22%20r=%224%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
 </head>

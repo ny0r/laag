@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased] — Even form height
+
+- Add and edit forms are the same height as Edit trip details.
+
 ## [Unreleased] — Consistent type and dropdowns
 
 - Text sizes across the app follow one scale, with nothing under 11px.
