@@ -289,8 +289,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   // V2.0: hand ownership to an existing member. The current owner becomes an editor.
   await page.locator('.nav-link[data-view="crew"]').click();
   await expect(page.locator('[data-transfer-owner="mock-user-2"]')).toBeVisible();
-  page.once("dialog", dialog => dialog.accept());
   await page.locator('[data-transfer-owner="mock-user-2"]').click();
+  await page.locator('#confirmAccept').click();
   await expect(page.locator("#toast")).toContainText("Ownership transferred to Demo Traveler. You are now an editor.");
   const ownershipHandover = await page.evaluate(() => {
     const store = window.__laagMockStore;
@@ -360,8 +360,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   expect(calendarFile).toContain("SUMMARY:Mock beach walk");
   expect(calendarFile).toContain("SUMMARY:Flight to Cebu");
   expect(calendarFile).toContain("DTEND:20261229T100000");
-  page.once("dialog", dialog => dialog.accept());
   await page.locator('[data-calendar-event="activity-1"]').dragTo(page.locator('[data-calendar-date="2026-12-26"]'));
+  await page.locator('#confirmAccept').click();
   await expect(page.locator("#toast")).toContainText("Activity moved with an overlap.");
   expect(await page.evaluate(() => window.__laagMockStore.itinerary_items.find(item => item.id === "activity-1").activity_date)).toBe("2026-12-26");
 
@@ -427,8 +427,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await page.getByRole("button", { name: "Save repayment changes" }).click();
   await expect(page.locator("#toast")).toContainText("Repayment updated");
   expect(await page.evaluate(() => window.__laagMockStore.settlements[0].amount)).toBe(200);
-  page.once("dialog", dialog => dialog.accept());
   await page.locator('[data-delete-settlement="settlement-1"]').click();
+  await page.locator('#confirmAccept').click();
   await expect(page.locator("#mainContent")).toContainText("No repayments recorded yet");
   await page.locator('[data-action="settlement"]').click();
   await page.locator('#modalBody input[name="amount"]').fill("125");
@@ -460,8 +460,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
 
   await page.locator('.nav-link[data-view="crew"]').click();
   await expect(page.locator("#activeInviteList")).toContainText("Unused invite");
-  page.once("dialog", dialog => dialog.accept());
   await page.locator('[data-revoke-invite]').click();
+  await page.locator('#confirmAccept').click();
   await expect(page.locator("#activeInviteList")).toContainText("No unused invitation links");
   const revokedInviteCount = await page.evaluate(() => window.__laagMockStore.trip_invites.length);
   expect(revokedInviteCount).toBe(0);
@@ -517,8 +517,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator(".memory-card")).toContainText("Golden hour in Cebu");
   await page.locator('[data-photo-preview]').click();
   await expect(page.locator("#memoryCaption")).toHaveValue("Golden hour in Cebu");
-  page.once("dialog", dialog => dialog.accept());
   await page.locator("#deleteMemoryPhoto").click();
+  await page.locator('#confirmAccept').click();
   await expect(page.locator(".memory-card")).toHaveCount(0);
   expect(await page.evaluate(() => window.__laagMockStore.trip_photos.length)).toBe(0);
   expect(await page.evaluate(() => window.__laagMockStore.storageFiles.length)).toBe(filesBeforePhotoUpload);
@@ -539,8 +539,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   const storedOnce = await page.evaluate(() => window.__laagMockStore.storageFiles.length);
   expect(storedOnce).toBe(1);
 
-  page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await page.locator('#confirmAccept').click();
   await expect(page.locator(".file-card")).toHaveCount(0);
   const removedCount = await page.evaluate(() => window.__laagMockStore.storageFiles.length);
   expect(removedCount).toBe(0);
@@ -577,8 +577,8 @@ test("runs sign-up, trip creation, and invite-link UI with an isolated Supabase 
   await expect(page.locator("#mainContent")).toContainText("Meet by the main lobby");
   const changedNote = await page.evaluate(() => window.__laagMockStore.trip_comments[0].body);
   expect(changedNote).toBe("Meet by the main lobby");
-  page.once("dialog", dialog => dialog.accept());
   await page.locator('[data-delete-comment="comment-1"]').click();
+  await page.locator('#confirmAccept').click();
   await expect(page.locator("#mainContent")).toContainText("A place for updates, reminders and little ideas.");
   expect(await page.evaluate(() => window.__laagMockStore.trip_comments)).toHaveLength(0);
 
