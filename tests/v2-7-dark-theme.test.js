@@ -5,9 +5,14 @@ import { darkTheme } from '../scripts/dark-theme.mjs';
 
 const app = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
-test('the app offers light, dark and device themes', () => {
-  for (const choice of ['light', 'dark', 'system']) assert.match(app, new RegExp(`data-theme-option="${choice}"`));
-  assert.match(app, /localStorage\.getItem\('laag-theme'\) \|\| 'light'/);
+test('the theme is chosen with the header switch only', () => {
+  assert.doesNotMatch(app, /data-theme-option|class="theme-choice"/);
+  assert.match(app, /saved\(\) === 'dark' \? 'dark' : 'light'/);
+});
+
+test('the profile photo can be moved and zoomed before saving', () => {
+  assert.match(app, /id="photoCanvas"/);
+  assert.match(app, /id="photoZoom" type="range"/);
 });
 
 test('the dark theme is built from the light styles', () => {

@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased] — Walkthrough fixes
+
+- The calendar's Add activity button works and fills in the selected day.
+- The calendar opens on the trip's dates.
+- Saving an activity outside the trip dates asks first.
+- Titles made only of spaces are refused.
+- The phone header stays on one line.
+
+## [Unreleased] — Photo move and zoom
+
+- Profile photos can be dragged and zoomed before saving, and the current photo can be adjusted.
+- The theme block is gone from the profile menu; the top bar switch is the only theme control.
+
 ## [Unreleased] — Theme switch and logo shortcut
 
 - Dark mode on/off switch in the top bar.
