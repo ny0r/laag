@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Back button, discard check and field messages
+
+- Each tab has its own address, so refresh and the browser Back button stay in the app.
+- Closing a changed form asks before discarding.
+- Field errors use the site's own messages.
+
 ## [Unreleased] — Walkthrough fixes
 
 - The calendar's Add activity button works and fills in the selected day.
