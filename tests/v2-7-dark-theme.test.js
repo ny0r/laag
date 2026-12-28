@@ -16,3 +16,12 @@ test('the dark theme is built from the light styles', () => {
   assert.match(css, /\.pick\{background:hsla\(0,0%,11\.5%,1\) url\("a\.svg"\) no-repeat\}/);
   assert.match(css, /\.on\{color:#fff;background:#287a58\}/);
 });
+
+test('light mode tells the browser to draw its own controls light', () => {
+  assert.match(app, /<meta name="color-scheme" content="light">/);
+});
+
+test('the header has a theme switch and the logo opens the Overview', () => {
+  assert.match(app, /id="themeToggle"[^>]*role="switch"/);
+  assert.match(app, /\$\('brandHome'\)\.addEventListener\('click',\(\)=>navigate\('overview'\)\)/);
+});

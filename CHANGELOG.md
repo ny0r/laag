@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Theme switch and logo shortcut
+
+- Dark mode on/off switch in the top bar.
+- The logo opens the Overview.
+- Fixed light mode on devices set to dark: the profile name was invisible and some fields were dark.
+
 ## [Unreleased] — Dark theme
 
 - Light, Dark and Auto (follow the device) themes, chosen from the profile menu and remembered on each device.
