@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Web security hardening
+
+- A Content Security Policy limits which scripts run and which hosts the app can contact.
+- Other sites can no longer load the app inside a frame.
+- Escaped the one unescaped database value on the Reservations tab (the database already limited what it could hold).
+
 ## [Unreleased] — Back button, discard check and field messages
 
 - Each tab has its own address, so refresh and the browser Back button stay in the app.
