@@ -20,23 +20,20 @@
   <meta name="color-scheme" content="light">
   <script>
     (function () {
-      var query = window.matchMedia('(prefers-color-scheme: dark)');
-      function saved() { try { return localStorage.getItem('laag-theme') || 'light'; } catch (error) { return 'light'; } }
-      var choice = saved();
+      function saved() { try { return localStorage.getItem('laag-theme'); } catch (error) { return null; } }
+      var choice = saved() === 'dark' ? 'dark' : 'light';
       function apply() {
-        var dark = choice === 'dark' || (choice === 'system' && query.matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        document.documentElement.dataset.themeChoice = choice;
+        var dark = choice === 'dark';
+        document.documentElement.dataset.theme = choice;
         var bar = document.querySelector('meta[name="theme-color"]');
         if (bar) bar.content = dark ? '#111413' : '#173e36';
         window.dispatchEvent(new Event('laag-themechange'));
       }
       window.setLaagTheme = function (next) {
-        choice = next;
-        try { localStorage.setItem('laag-theme', next); } catch (error) {}
+        choice = next === 'dark' ? 'dark' : 'light';
+        try { localStorage.setItem('laag-theme', choice); } catch (error) {}
         apply();
       };
-      query.addEventListener('change', apply);
       apply();
     })();
   </script>
@@ -566,8 +563,9 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=datetime-local]::
 .cover-thumb{display:block;height:78px;border-radius:11px;background:linear-gradient(105deg,#163c34,#4c7560) center/cover;border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
 .cover-option input:checked+.cover-thumb{border-color:#216347}
 .cover-option input:focus-visible+.cover-thumb{outline:3px solid rgba(40,122,88,.58);outline-offset:2px}
-.theme-choice{padding:8px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}.theme-choice>span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.theme-choice>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.profile-menu-pop .theme-choice button{text-align:center;padding:7px 4px;border:1px solid var(--line);border-radius:7px;color:var(--ink)}.profile-menu-pop .theme-choice button[aria-pressed="true"]{background:var(--mint);color:var(--green);border-color:var(--green);font-weight:800}
-button.sidebar-brand{border:0;background:transparent;text-align:left;width:100%;cursor:pointer}.theme-toggle{position:relative;flex:none;width:52px;height:30px;padding:0;border:1px solid var(--line);border-radius:99px;background:#e9e9ee}.theme-toggle>span{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);display:grid;place-items:center;font-size:13px;line-height:1;transition:transform .2s}.theme-toggle>span:before{content:"☀";color:#b8702f}.theme-toggle[aria-checked="true"]{background:#287a58}.theme-toggle[aria-checked="true"]>span{transform:translateX(22px)}.theme-toggle[aria-checked="true"]>span:before{content:"☾";color:#216347}@media(max-width:360px){.topbar .breadcrumb{font-size:0}.topbar .breadcrumb i{display:none}.topbar .breadcrumb b{font-size:12px}}
+button.sidebar-brand{border:0;background:transparent;text-align:left;width:100%;cursor:pointer}.theme-toggle{position:relative;flex:none;width:52px;height:30px;padding:0;border:1px solid var(--line);border-radius:99px;background:#e9e9ee}.theme-toggle>span{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);display:grid;place-items:center;font-size:13px;line-height:1;transition:transform .2s}.theme-toggle>span:before{content:"☀";color:#b8702f}.theme-toggle[aria-checked="true"]{background:#287a58}.theme-toggle[aria-checked="true"]>span{transform:translateX(22px)}.theme-toggle[aria-checked="true"]>span:before{content:"☾";color:#216347}
+.photo-editor{display:grid;justify-items:center;gap:8px;margin-bottom:8px}.photo-editor canvas{width:220px;height:220px;border-radius:50%;border:1px solid var(--line);cursor:grab;touch-action:none}.photo-editor canvas:active{cursor:grabbing}.photo-zoom{display:flex;align-items:center;gap:10px;width:min(100%,260px);font-size:12px;color:var(--muted)}.photo-zoom input{flex:1;accent-color:#287a58}
+@media(max-width:600px){.topbar .breadcrumb{font-size:12px;flex:1;min-width:0;margin-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar .breadcrumb span,.topbar .breadcrumb i{display:none}.topbar-right{flex:none;gap:8px}.topbar-right .btn{white-space:nowrap}}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23ffb37a%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23ee6c4d%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2218%22%20fill=%22url%28%23g%29%22/%3E%3Cpath%20d=%22M20%2015v26a8%208%200%200%200%208%208h6%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%228%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22%23173e36%22%20d=%22M45%2025c-6.1%200-11%204.8-11%2010.8%200%207.7%2011%2017.2%2011%2017.2s11-9.5%2011-17.2C56%2029.8%2051.1%2025%2045%2025z%22/%3E%3Ccircle%20cx=%2245%22%20cy=%2236%22%20r=%224%22%20fill=%22%23fff%22/%3E%3C/svg%3E">
 </head>
@@ -623,7 +621,7 @@ button.sidebar-brand{border:0;background:transparent;text-align:left;width:100%;
       <div class="sidebar-bottom">
         <div class="sidebar-tip"><span>✦</span><div><b>A little planning goes a long way.</b><small>Keep the details here. Enjoy the moment out there.</small></div></div>
         <button id="profileButton" class="profile-button"><span id="userAvatar" class="avatar avatar-me">?</span><span class="profile-copy"><b id="userName">Traveler</b><small id="userEmail">you@example.com</small></span><span class="profile-menu">···</span></button>
-        <div id="profileMenu" class="profile-menu-pop" hidden><div class="theme-choice" role="group" aria-label="Theme"><span>Theme</span><div><button type="button" data-theme-option="light">Light</button><button type="button" data-theme-option="dark">Dark</button><button type="button" data-theme-option="system">Auto</button></div></div><button id="profileSettings" type="button">Profile settings</button><button id="signOut">Sign out</button></div>
+        <div id="profileMenu" class="profile-menu-pop" hidden><button id="profileSettings" type="button">Profile settings</button><button id="signOut">Sign out</button></div>
       </div>
     </aside>
 
@@ -670,6 +668,7 @@ reservations: [], polls: [], options: [], votes: [], comments: [], activityEvent
 const views = ['overview','itinerary','calendar','memories','expenses','checklists','reservations','decisions','files','crew','archive'];
 let calendarCursor = new Date();
 let calendarSelectedDate = '';
+let calendarTripKey = '';
 let calendarMode = 'month';
 let toastTimer = null;
 let refreshTimer = null;
@@ -1215,23 +1214,56 @@ $('userName').textContent = state.profile.display_name;
 $('userEmail').textContent = state.user.email || '';
 $('userAvatar').innerHTML = avatarInner(state.profile);
 }
-// Resize and re-encode in the browser: keeps uploads small and drops photo metadata such as location.
-async function squareJpeg(file) {
-const image=await createImageBitmap(file).catch(()=>{throw new Error('That image could not be read. Try a JPG or PNG.');});
-const side=Math.min(image.width,image.height),canvas=document.createElement('canvas');
-canvas.width=canvas.height=320;
-const context=canvas.getContext('2d');
-context.fillStyle='#fff';context.fillRect(0,0,320,320);
-context.drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,0,0,320,320);
-image.close();
+// Re-encoding in the browser keeps uploads small and drops photo metadata such as location.
+async function loadPhoto(file) {
+return createImageBitmap(file).catch(()=>{throw new Error('That image could not be read. Try a JPG or PNG.');});
+}
+function canvasJpeg(canvas) {
 return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not prepare that photo.')),'image/jpeg',.86));
+}
+// Drag to move and zoom to resize. What the canvas shows is exactly what gets saved.
+function photoCropper(canvas,slider) {
+const context=canvas.getContext('2d');
+let image=null,x=0,y=0,zoom=1,drag=null,changed=false;
+const side=()=>Math.min(image.width,image.height)/zoom;
+function draw() {
+const size=side();
+x=Math.min(Math.max(x,size/2),image.width-size/2);
+y=Math.min(Math.max(y,size/2),image.height-size/2);
+context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
+context.drawImage(image,x-size/2,y-size/2,size,size,0,0,canvas.width,canvas.height);
+}
+function move(dx,dy) {
+if(!image)return;
+const scale=side()/(canvas.clientWidth||canvas.width);
+x-=dx*scale;y-=dy*scale;changed=true;draw();
+}
+function setZoom(value) {
+if(!image)return;
+zoom=Math.min(4,Math.max(1,value));slider.value=zoom;changed=true;draw();
+}
+canvas.addEventListener('pointerdown',event=>{drag=[event.clientX,event.clientY];canvas.setPointerCapture(event.pointerId);});
+canvas.addEventListener('pointermove',event=>{if(!drag)return;move(event.clientX-drag[0],event.clientY-drag[1]);drag=[event.clientX,event.clientY];});
+['pointerup','pointercancel'].forEach(type=>canvas.addEventListener(type,()=>drag=null));
+canvas.addEventListener('wheel',event=>{event.preventDefault();setZoom(zoom-event.deltaY*.002);},{passive:false});
+canvas.addEventListener('keydown',event=>{
+const step={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[event.key];
+if(step){event.preventDefault();move(step[0],step[1]);}
+});
+slider.addEventListener('input',()=>setZoom(Number(slider.value)));
+return {
+load(next,isNew){image=next;zoom=1;slider.value=1;x=image.width/2;y=image.height/2;changed=isNew;draw();},
+clear(){image=null;changed=false;},
+result(){return image&&changed?canvasJpeg(canvas):null;}
+};
 }
 function openProfileSettings() {
 $('profileMenu').hidden=true;
 const p=state.profile,userId=state.user.id;
-let photo=null,removePhoto=false,previewUrl='';
+let removePhoto=false;
 openModal('Profile settings','YOUR DETAILS',`<form class="modal-form">
-<div class="profile-photo-row"><span class="avatar avatar-large" id="profilePreview">${avatarInner(p)}</span><div><label class="btn btn-outline btn-small profile-photo-pick">Choose photo<input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden-file"></label> <button type="button" class="text-button" id="profilePhotoRemove"${p.avatar_url?'':' hidden'}>Remove</button></div></div>
+<div class="profile-photo-row"><span class="avatar avatar-large" id="profilePreview">${avatarInner(p)}</span><div><label class="btn btn-outline btn-small profile-photo-pick">Choose photo<input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden-file"></label> <button type="button" class="text-button" id="profilePhotoRemove"${p.avatar_url?'':' hidden'}>Remove</button> <button type="button" class="text-button" id="profilePhotoAdjust"${p.avatar_url&&avatarUrls.get(p.avatar_url)?'':' hidden'}>Adjust</button></div></div>
+<div class="photo-editor" id="photoEditor" hidden><canvas id="photoCanvas" width="320" height="320" tabindex="0" aria-label="Photo position. Drag, or use the arrow keys."></canvas><label class="photo-zoom"><span>Zoom</span><input id="photoZoom" type="range" min="1" max="4" step="0.01" value="1"></label><p class="helper-note">Drag the photo to move it.</p></div>
 <div class="field"><label>YOUR NAME</label><input name="display_name" required maxlength="60" autocomplete="name" value="${esc(p.display_name||'')}"></div>
 <div class="field"><label>PHONE (OPTIONAL)</label><input name="phone" type="tel" maxlength="30" autocomplete="tel" value="${esc(p.phone||'')}"></div>
 <div class="field"><label>HOME CITY (OPTIONAL)</label><input name="home_city" maxlength="80" autocomplete="address-level2" value="${esc(p.home_city||'')}"></div>
@@ -1242,6 +1274,7 @@ if(!name)throw new Error('Enter your name.');
 const changes={display_name:name,phone:String(form.get('phone')||'').trim(),home_city:String(form.get('home_city')||'').trim(),updated_at:new Date().toISOString()};
 const oldPath=state.profile.avatar_url;
 let newPath='';
+const photo=await cropper.result();
 if(photo){
 newPath=`${userId}/${crypto.randomUUID()}.jpg`;
 const {error}=await db.storage.from('avatars').upload(newPath,photo,{contentType:'image/jpeg',upsert:false});
@@ -1255,24 +1288,30 @@ if(oldPath&&oldPath!==data.avatar_url)await db.storage.from('avatars').remove([o
 state.profile=data;
 await signAvatars([data]);
 state.members=state.members.map(m=>m.user_id===userId?{...m,profile:data}:m);
-if(previewUrl)URL.revokeObjectURL(previewUrl);
 closeModal();paintOwnProfile();render();toast('Profile saved.');
 });
+const cropper=photoCropper($('photoCanvas'),$('photoZoom'));
+function editPhoto(image,isNew){
+$('photoEditor').hidden=false;$('profilePreview').hidden=true;$('profilePhotoAdjust').hidden=true;$('profilePhotoRemove').hidden=false;
+cropper.load(image,isNew);
+}
 $('profilePhoto').addEventListener('change',async event=>{
 const file=event.target.files?.[0];
 if(!file)return;
+try{const image=await loadPhoto(file);removePhoto=false;editPhoto(image,true);}catch(error){showError(error);}
+});
+$('profilePhotoAdjust').addEventListener('click',async()=>{
 try{
-photo=await squareJpeg(file);removePhoto=false;
-if(previewUrl)URL.revokeObjectURL(previewUrl);
-previewUrl=URL.createObjectURL(photo);
-$('profilePreview').innerHTML=`<img src="${previewUrl}" alt="">`;
-$('profilePhotoRemove').hidden=false;
+const response=await fetch(avatarUrls.get(state.profile.avatar_url));
+if(!response.ok)throw new Error('Could not open your current photo. Choose it again instead.');
+editPhoto(await loadPhoto(await response.blob()),false);
 }catch(error){showError(error);}
 });
 $('profilePhotoRemove').addEventListener('click',()=>{
-photo=null;removePhoto=true;$('profilePhoto').value='';
+removePhoto=true;cropper.clear();$('profilePhoto').value='';
+$('photoEditor').hidden=true;$('profilePreview').hidden=false;
 $('profilePreview').textContent=initials(state.profile.display_name);
-$('profilePhotoRemove').hidden=true;
+$('profilePhotoRemove').hidden=true;$('profilePhotoAdjust').hidden=true;
 });
 }
 $('profileSettings').addEventListener('click',openProfileSettings);
@@ -2074,6 +2113,14 @@ toast(conflicts.length?'Activity moved with an overlap.':'Activity rescheduled.'
 }catch(error){showError(error,'Could not reschedule this activity.');}
 }
 function renderCalendar() {
+// Each trip opens on today while it is running, otherwise on its first day.
+const tripKey=state.trip?state.trip.id+'|'+(state.trip.start_date||''):'';
+if(tripKey!==calendarTripKey){
+calendarTripKey=tripKey;
+const now=today(),start=state.trip?.start_date,end=state.trip?.end_date||start;
+calendarSelectedDate=start&&(now<start||now>end)?start:now;
+calendarCursor=calendarParseDate(calendarSelectedDate)||new Date();
+}
 if(!calendarSelectedDate)calendarSelectedDate=today();
 const selectedDate=calendarParseDate(calendarSelectedDate)||new Date();
 const monthStart=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),1);
@@ -2110,6 +2157,7 @@ const unscheduled=state.itinerary.filter(item=>!item.activity_date);
 const unscheduledHtml=unscheduled.length?'<div class="panel calendar-unscheduled"><div class="panel-heading"><div><div class="eyebrow small">NEEDS A DATE</div><h3>Unscheduled ideas</h3></div><span class="soft-tag">'+unscheduled.length+' items</span></div><div class="calendar-unscheduled-list">'+unscheduled.map(item=>'<div class="calendar-unscheduled-row"><span>'+esc(item.title)+'</span>'+(canEdit()?'<button type="button" class="small-action" data-calendar-edit-activity="'+esc(item.id)+'">Set date / edit</button><button type="button" class="small-action" data-calendar-remove="'+esc(item.id)+'" data-calendar-remove-type="activity">Remove</button>':'')+'</div>').join('')+'</div></div>':'';
 $('mainContent').innerHTML='<div class="view-header"><div><div class="eyebrow">MAKE EVERY DAY COUNT</div><h1>Calendar & routes</h1><p class="page-subtitle">See activities and bookings together, move plans to another day, and share your schedule with your calendar app.</p></div><div class="view-actions"><button class="btn btn-outline" type="button" id="calendarExport">Export .ics</button>'+(canEdit()?'<button class="btn btn-primary" type="button" data-action="add-activity"><span class="btn-plus" aria-hidden="true">+</span> Add activity</button>':'')+'</div></div><div class="calendar-shell"><section class="panel calendar-panel"><div class="calendar-toolbar"><div class="calendar-month-label"><h2>'+esc(rangeLabel)+'</h2><span>'+rangeEventCount+' scheduled items</span></div><div class="calendar-controls"><button type="button" class="small-action" id="calendarToday">Today</button><button type="button" class="small-action" id="calendarPrev" aria-label="Previous month">←</button><button type="button" class="small-action" id="calendarNext" aria-label="Next month">→</button></div></div><div class="calendar-mode-switch" role="group" aria-label="Calendar view">'+['month','week','day'].map(mode=>'<button type="button" class="small-action '+(calendarMode===mode?'active':'')+'" data-calendar-mode="'+mode+'" aria-pressed="'+(calendarMode===mode)+'">'+mode.charAt(0).toUpperCase()+mode.slice(1)+'</button>').join('')+'</div><div class="calendar-weekdays">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day=>'<span>'+day+'</span>').join('')+'</div><div class="calendar-grid mode-'+calendarMode+'">'+days+'</div>'+(canEdit()?'<p class="calendar-hint">Drag an itinerary activity to another date to reschedule it. Reservations stay fixed; edit them from the day details.</p>':'<p class="calendar-hint">You have read-only calendar access. Ask an owner or editor to change the schedule.</p>')+'</section><aside class="panel calendar-day-panel"><div class="panel-heading"><div><div class="eyebrow small">DAY PLAN</div><h3>'+esc(selectedDateLabel)+'</h3></div><span class="soft-tag">'+selectedEvents.length+' events</span></div><div class="calendar-selected-events">'+selectedHtml+'</div>'+(routeUrl?'<a class="btn btn-outline calendar-route-button" href="'+esc(routeUrl)+'" target="_blank" rel="noopener">Open day route in Google Maps ↗</a>':'<p class="subtle-note">Add locations to activities or bookings to build a route for this day.</p>')+'</aside></div>'+unscheduledHtml+'<div class="footer-note">Good plans leave room for the unexpected. <span>✦</span></div>';
 $('calendarExport').addEventListener('click',exportTripCalendar);
+bindCommonActions();
 function shiftCalendarRange(delta) {
 const current=calendarParseDate(calendarSelectedDate)||new Date();
 let target;
@@ -2740,7 +2788,10 @@ if(onSubmit)form.addEventListener('submit',async event=>{
 event.preventDefault();
 const button=form.querySelector('[type="submit"]');
 setBusy(button,true);
-try{await onSubmit(new FormData(form));}
+try{
+const blank=[...form.querySelectorAll('input[required]:not([type]),input[required][type="text"],textarea[required]')].find(control=>control.value&&!control.value.trim());
+if(blank){blank.focus();throw new Error('Type something other than spaces.');}
+await onSubmit(new FormData(form));}
 catch(error){showError(error);}
 finally{setBusy(button,false);}
 });
@@ -2887,10 +2938,14 @@ const editing=!!item;
 const categories=['activity','food','transport','stay','flight','free time'];
 if(item?.category&&!categories.includes(item.category))categories.push(item.category);
 const categoryOptions=categories.map(value=>'<option value="'+esc(value)+'" '+((item?.category||'activity')===value?'selected':'')+'>'+esc(value)+'</option>').join('');
-const html='<form class="modal-form"><div class="field"><label>ACTIVITY</label><input name="title" required maxlength="160" value="'+esc(item?.title||'')+'" placeholder="e.g. Sunset at the beach"></div><div class="form-row"><div class="field"><label>DATE</label><input type="date" name="activity_date" value="'+esc(item?.activity_date||'')+'"></div><div class="field"><label>CATEGORY</label><select name="category">'+categoryOptions+'</select></div></div><div class="form-row"><div class="field"><label>START TIME</label><input type="time" name="start_time" value="'+esc(item?.start_time?String(item.start_time).slice(0,5):'')+'"></div><div class="field"><label>END TIME</label><input type="time" name="end_time" value="'+esc(item?.end_time?String(item.end_time).slice(0,5):'')+'"></div></div><div class="field"><label>LOCATION</label><input name="location" value="'+esc(item?.location||'')+'" placeholder="Place or meeting point"></div><div class="field"><label>ESTIMATED COST</label><input type="number" min="0" step="0.01" name="cost" value="'+(item?.cost??'')+'" placeholder="0.00"></div><div class="field"><label>NOTES</label><textarea name="notes" rows="2" placeholder="Helpful details for the group">'+esc(item?.notes||'')+'</textarea></div><button class="btn btn-primary modal-submit" type="submit">'+(editing?'Save changes ↗':'Add to itinerary ↗')+'</button></form>';
+const html='<form class="modal-form"><div class="field"><label>ACTIVITY</label><input name="title" required maxlength="160" value="'+esc(item?.title||'')+'" placeholder="e.g. Sunset at the beach"></div><div class="form-row"><div class="field"><label>DATE</label><input type="date" name="activity_date" value="'+esc(item?item.activity_date||'':state.view==='calendar'?calendarSelectedDate:'')+'"></div><div class="field"><label>CATEGORY</label><select name="category">'+categoryOptions+'</select></div></div><div class="form-row"><div class="field"><label>START TIME</label><input type="time" name="start_time" value="'+esc(item?.start_time?String(item.start_time).slice(0,5):'')+'"></div><div class="field"><label>END TIME</label><input type="time" name="end_time" value="'+esc(item?.end_time?String(item.end_time).slice(0,5):'')+'"></div></div><div class="field"><label>LOCATION</label><input name="location" value="'+esc(item?.location||'')+'" placeholder="Place or meeting point"></div><div class="field"><label>ESTIMATED COST</label><input type="number" min="0" step="0.01" name="cost" value="'+(item?.cost??'')+'" placeholder="0.00"></div><div class="field"><label>NOTES</label><textarea name="notes" rows="2" placeholder="Helpful details for the group">'+esc(item?.notes||'')+'</textarea></div><button class="btn btn-primary modal-submit" type="submit">'+(editing?'Save changes ↗':'Add to itinerary ↗')+'</button></form>';
 openModal(editing?'Edit itinerary activity':'Add an itinerary activity','MAKE SOME MEMORIES',html,async form=>{
 const start=form.get('start_time')||null,end=form.get('end_time')||null;
 if(start&&end&&end<=start)throw new Error('End time should be later than the start time.');
+const date=form.get('activity_date')||null,first=state.trip.start_date,last=state.trip.end_date||first;
+if(date&&first&&date!==item?.activity_date&&(date<first||date>last)){
+if(!await confirmDialog({title:'That date is outside your trip',message:'The trip runs '+dateLabel(first)+' to '+dateLabel(last)+'. Save this activity anyway?',confirmLabel:'Save anyway',danger:false}))return;
+}
 const payload={title:String(form.get('title')).trim(),activity_date:form.get('activity_date')||null,start_time:start,end_time:end,location:String(form.get('location')||'').trim(),category:String(form.get('category')||'activity'),cost:Number(form.get('cost')||0),notes:String(form.get('notes')||'').trim(),updated_at:new Date().toISOString()};
 let result;
 if(editing)result=await db.from('itinerary_items').update(payload).eq('id',item.id).eq('trip_id',state.trip.id).select('id').single();
@@ -3185,11 +3240,10 @@ if(item){deleteRow(item.dataset.quickRemove,item.dataset.id);return;}
 const photo=event.target.closest?.('[data-remove-photo]');
 if(photo)deleteMemoryPhoto(photo.dataset.removePhoto);
 });
-function showThemeChoice(){document.querySelectorAll('[data-theme-option]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeOption===document.documentElement.dataset.themeChoice)));$('themeToggle').setAttribute('aria-checked',String(document.documentElement.dataset.theme==='dark'));}
+function showThemeChoice(){$('themeToggle').setAttribute('aria-checked',String(document.documentElement.dataset.theme==='dark'));}
 window.addEventListener('laag-themechange',showThemeChoice);
 $('themeToggle').addEventListener('click',()=>window.setLaagTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 $('brandHome').addEventListener('click',()=>navigate('overview'));
-document.addEventListener('click',event=>{const option=event.target.closest('[data-theme-option]');if(!option)return;window.setLaagTheme(option.dataset.themeOption);showThemeChoice();});
 showThemeChoice();
 window.addEventListener('pagehide',()=>{savePendingLocalDrafts().catch(error=>console.warn('Final local draft save failed.',error));});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')savePendingLocalDrafts().catch(error=>console.warn('Background local draft save failed.',error));});
