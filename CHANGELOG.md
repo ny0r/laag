@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased] — Dark theme
+
+- Light, Dark and Auto (follow the device) themes, chosen from the profile menu and remembered on each device.
+- The dark styles are generated from the light ones at build time (`scripts/dark-theme.mjs`).
+
 ## [Unreleased] — Banners, remove buttons, in-site popups
 
 - Owners can pick a built-in trip banner or upload a photo (migration `v2_6_trip_cover`).
