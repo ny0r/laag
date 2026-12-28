@@ -2,7 +2,7 @@
 // Every colour declaration is repeated under :root[data-theme="dark"] (changed or not) to keep the cascade order.
 const DARK = ':root[data-theme="dark"]';
 const COLOUR_PROPERTY = /^(color|fill|stroke|background(-color|-image)?|border(-(top|right|bottom|left))?(-color)?|outline(-color)?|accent-color|caret-color)$/;
-const KEEP = /\.(brand-mark|avatar)\b/;
+const KEEP = /\.(brand-mark|avatar)\b|\.theme-toggle\S*>span/; // same colours in both themes
 const COLOUR = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\bwhite\b|var\(--(ink|white|surface|green2?|paper)\)/gi;
 
 const BASE = `${DARK}{color-scheme:dark;--ink:#ececee;--muted:#a1a1a8;--line:rgba(235,235,245,.14);--paper:#111413;--surface:#1c201e;--mint:#1d3328;--lime:#284234;--peach:#3a2a20;--blue:#1e2836;--green:#2f8a64;--green2:#267353;--shadow:0 8px 28px rgba(0,0,0,.45)}`;
