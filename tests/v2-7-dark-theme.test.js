@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { darkTheme } from '../scripts/dark-theme.mjs';
+
+const app = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+test('the app offers light, dark and device themes', () => {
+  for (const choice of ['light', 'dark', 'system']) assert.match(app, new RegExp(`data-theme-option="${choice}"`));
+  assert.match(app, /localStorage\.getItem\('laag-theme'\) \|\| 'light'/);
+});
+
+test('the dark theme is built from the light styles', () => {
+  const css = darkTheme('<style>.card{background:#fff;color:#1d1d1f}.pick{background:#fff url("a.svg") no-repeat}.on{color:#fff;background:#287a58}</style></head>');
+  assert.match(css, /\.card\{background:hsla\(0,0%,11\.5%,1\);color:hsla\([^)]*91%,1\)\}/);
+  assert.match(css, /\.pick\{background:hsla\(0,0%,11\.5%,1\) url\("a\.svg"\) no-repeat\}/);
+  assert.match(css, /\.on\{color:#fff;background:#287a58\}/);
+});
